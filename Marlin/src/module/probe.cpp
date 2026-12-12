@@ -36,6 +36,9 @@
 #include "endstops.h"
 
 #include "../gcode/gcode.h"
+#ifdef PROBE_FAIL_SCRIPT_ABORT
+  #include "../gcode/queue.h"
+#endif
 #include "../lcd/marlinui.h"
 #if ENABLED(CREALITY_RTS)
   #include "../lcd/rts/lcd_rts.h"
@@ -1061,6 +1064,10 @@ float Probe::probe_at_point(
       LCD_MESSAGE(MSG_LCD_PROBING_FAILED);
       #if DISABLED(G29_RETRY_AND_RECOVER)
         SERIAL_ERROR_MSG(STR_ERR_PROBING_FAILED);
+      #endif
+      #ifdef PROBE_FAIL_SCRIPT_ABORT
+        // Drop the rest of a running menu script and run the abort commands instead
+        if (queue.injected_commands_P) queue.inject(F(PROBE_FAIL_SCRIPT_ABORT));
       #endif
     }
     else {
