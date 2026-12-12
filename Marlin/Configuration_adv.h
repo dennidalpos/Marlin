@@ -4305,30 +4305,37 @@
 #define CUSTOM_MENU_MAIN
 #if ENABLED(CUSTOM_MENU_MAIN)
   #define CUSTOM_MENU_MAIN_TITLE "Funzioni Q5"
-  #define CUSTOM_MENU_MAIN_SCRIPT_DONE "M117 Comando eseguito"
+  //#define CUSTOM_MENU_MAIN_SCRIPT_DONE "M117 User Script Done"
   #define CUSTOM_MENU_MAIN_SCRIPT_AUDIBLE_FEEDBACK
   #define CUSTOM_MENU_MAIN_SCRIPT_RETURN     // Return to status screen after a script
   #define CUSTOM_MENU_MAIN_ONLY_IDLE         // Only show custom menu when the machine is idle
 
-  // FLSUN Q5 stock clip-on probe: PAUSE_BEFORE_DEPLOY_STOW asks to attach it before probing and to
-  // remove it afterwards (between G33 and G29 it asks again: leave it attached and confirm).
-  // Bed at 60°C, nozzle cold. Delta calibration, full UBL mesh in slot 0, fade 10 mm, save.
+  // FLSUN Q5 stock clip-on probe: attach it, then confirm. No other prompt until the end.
+  // Bed at 60°C, nozzle cold. Center height (G33 P1), full delta calibration, full UBL mesh in
+  // slot 0, fade 10 mm, save, raise the effector, beep: remove the probe.
+  // A probing failure aborts the rest (PROBE_FAIL_SCRIPT_ABORT).
   #define MAIN_MENU_ITEM_1_DESC "Calibrazione automatica"
-  #define MAIN_MENU_ITEM_1_GCODE "M190 S60\nM420 S0\nG28\nG33\nG28\nG29 P1\nG29 P3\nG29 P3\nG29 S0\nG29 A\nG29 F10\nM140 S0\nM500"
+  #define MAIN_MENU_ITEM_1_GCODE "M190 S60\nM420 S0\nG28\nG33 P1\nG33\nG28\nG29 P1\nG29 P3\nG29 P3\nG29 S0\nG29 A\nG29 F10\nM140 S0\nM500\nG0 X0 Y0 Z50 F3000\nM117 Togli la sonda\nM300 S1000 P500"
   #define MAIN_MENU_ITEM_1_CONFIRM          // Show a confirmation dialog before this action
   //#define MAIN_MENU_ITEM_1_IMMEDIATE        // Skip the queue and execute immediately. Rarely needed.
 
   // Hold the delta arms: power X/Y/Z and disable the idle timeout until unlocked.
   #define MAIN_MENU_ITEM_2_DESC "Blocca motori"
-  #define MAIN_MENU_ITEM_2_GCODE "M17 X Y Z\nM84 S0"
+  #define MAIN_MENU_ITEM_2_GCODE "M17 X Y Z\nM84 S0\nM117 Motori bloccati"
   //#define MAIN_MENU_ITEM_2_CONFIRM
   //#define MAIN_MENU_ITEM_2_IMMEDIATE
 
   // Release the motors (the effector drops) and restore the idle timeout.
   #define MAIN_MENU_ITEM_3_DESC "Sblocca motori"
-  #define MAIN_MENU_ITEM_3_GCODE "M84 S" STRINGIFY(DEFAULT_STEPPER_TIMEOUT_SEC) "\nM84"
+  #define MAIN_MENU_ITEM_3_GCODE "M84 S" STRINGIFY(DEFAULT_STEPPER_TIMEOUT_SEC) "\nM84\nM117 Motori sbloccati"
   #define MAIN_MENU_ITEM_3_CONFIRM
   //#define MAIN_MENU_ITEM_3_IMMEDIATE
+
+  /**
+   * FLSUN Q5 fork option: when probing fails while a menu script is running (injected
+   * G-code), replace the rest of the script with these commands, so nothing is saved.
+   */
+  #define PROBE_FAIL_SCRIPT_ABORT "M140 S0\nM104 S0\nM117 Sondaggio fallito: annullato\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300"
 
   //#define MAIN_MENU_ITEM_4_DESC "Heat Bed/Home/Level"
   //#define MAIN_MENU_ITEM_4_GCODE "M140 S" STRINGIFY(PREHEAT_2_TEMP_BED) "\nG28\nG29"
