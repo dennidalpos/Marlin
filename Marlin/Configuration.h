@@ -1103,17 +1103,17 @@
   #define DELTA_DIAGONAL_ROD 215.0        // (mm)
 
   // Distance between bed and nozzle Z home position
-  #define DELTA_HEIGHT 200.00             // (mm) Get this value from G33 auto calibrate
+  #define DELTA_HEIGHT 197.77             // (mm) FLSUN Q5: G33 2026-12-12 (stock default 200.00)
 
-  #define DELTA_ENDSTOP_ADJ { 0.0, 0.0, 0.0 } // (mm) Get these values from G33 auto calibrate
+  #define DELTA_ENDSTOP_ADJ { -0.56, 0.0, -1.47 } // (mm) FLSUN Q5: G33 2026-12-12
 
   // Horizontal distance bridged by diagonal push rods when effector is centered.
-  #define DELTA_RADIUS 107.5              // (mm) Get this value from G33 auto calibrate
+  #define DELTA_RADIUS 106.75             // (mm) FLSUN Q5: G33 2026-12-12 (stock default 107.5)
 
   // Trim adjustments for individual towers
   // tower angle corrections for X and Y tower / rotate XYZ so Z tower angle = 0
   // measured in degrees anticlockwise looking from above the printer
-  #define DELTA_TOWER_ANGLE_TRIM { 0.0, 0.0, 0.0 } // (mm) Get these values from G33 auto calibrate
+  #define DELTA_TOWER_ANGLE_TRIM { -0.28, 0.32, -0.05 } // (mm) FLSUN Q5: G33 2026-12-12
 
   // Delta radius and diagonal rod adjustments
   //#define DELTA_RADIUS_TRIM_TOWER       { 0.0, 0.0, 0.0 } // (mm)
@@ -1778,7 +1778,7 @@
  *     |    [-]    |
  *     O-- FRONT --+
  */
-#define NOZZLE_TO_PROBE_OFFSET { 0, 0, -19.42 } // (mm) X, Y, Z distance from Nozzle tip to Probe trigger-point
+#define NOZZLE_TO_PROBE_OFFSET { 0, 0, -19.72 } // (mm) X, Y, Z distance from Nozzle tip to Probe trigger-point. FLSUN Q5: -19.42 corrected by paper test 2026-12-12
 
 // Enable and set to use a specific tool for probing. Disable to allow any tool.
 #define PROBING_TOOL 0
