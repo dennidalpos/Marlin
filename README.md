@@ -17,6 +17,36 @@ per tenere il fork aggiornato.
 
 I branch delle stampanti sono impilati: ognuno contiene solo i propri commit sopra la base.
 
+## FLSUN Q5 con Robin Nano v1
+
+### Quale firmware scegliere
+
+Per la Q5 con driver di serie (TMC2208 standalone su X, Y e Z, A4988 su E0),
+scegli [ColorUI](../../tree/flsun-q5-colorui) per il menu touch a colori oppure
+[ClassicUI](../../tree/flsun-q5) per quello classico.
+Le varianti `4tmc` richiedono un TMC2208 standalone anche sull'estrusore.
+Verifica i driver installati prima di scegliere la build.
+
+### Blocco dei motori
+
+In tutte e quattro le varianti, XYZ restano alimentati dall'accensione, durante
+l'inattività e al termine di una stampa da SD. L'estrusore mantiene il timeout
+predefinito di 120 secondi. I comandi espliciti `M84` e `M18` restano validi.
+Controlla il G-code finale dello slicer perché un comando di rilascio senza
+assi specificati sblocca anche XYZ.
+
+### Verifica sulla stampante
+
+1. All'accensione verifica che l'effettore rimanga in posizione anche dopo
+   oltre 120 secondi di inattività. Controlla separatamente il timeout di E
+   dopo aver usato l'estrusore.
+2. A stampante ferma, sostieni l'effettore prima di confermare **Funzioni Q5 →
+   Sblocca motori**. Può scendere quando gli assi vengono rilasciati.
+3. Seleziona **Funzioni Q5 → Blocca motori** e verifica che XYZ tornino
+   a sostenere l'effettore. Ripeti l'homing dopo uno spostamento manuale.
+4. A calibrazione verificata, prova una stampa breve da SD senza comandi di
+   rilascio finali e controlla che XYZ rimangano attivi al termine.
+
 ## Aggiornamento
 
 **Automatico (GitHub Action):** ogni giorno alle 05:30 UTC il workflow
