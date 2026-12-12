@@ -1,0 +1,38 @@
+#
+# sync-upstream.yml
+# Fast-forward bugfix-2.1.x of this fork to MarlinFirmware/Marlin once a day.
+# The printer branches (flsun-q5*) are rebased locally with sync_fork.py.
+#
+
+name: Sync bugfix-2.1.x with Marlin
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 5 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    name: Merge upstream
+    if: github.repository == 'dennidalpos/Marlin'
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Fast-forward bugfix-2.1.x
+      env:
+        # A fine-grained token with Contents + Workflows write is only needed when Marlin
+        # changes its .github/workflows files (GITHUB_TOKEN may not update workflows).
+        GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+      run: |
+        if ! out=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/merge-upstream" -f branch=bugfix-2.1.x 2>&1); then
+          echo "::error::merge-upstream failed: $out"
+          echo "If Marlin changed workflow files, add a SYNC_TOKEN secret (Contents + Workflows: write)"
+          echo "or run 'python firmware/tools/sync_fork.py' locally."
+          exit 1
+        fi
+        echo "$out"
+        echo "### bugfix-2.1.x" >> "$GITHUB_STEP_SUMMARY"
+        echo "$out" | jq -r '"\(.merge_type): \(.message)"' >> "$GITHUB_STEP_SUMMARY"
