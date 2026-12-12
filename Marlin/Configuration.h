@@ -146,7 +146,7 @@
 //#define BLUETOOTH
 
 // Name displayed in the LCD "Ready" message and Info menu
-#define CUSTOM_MACHINE_NAME "FLSUN Q5"
+#define CUSTOM_MACHINE_NAME "FLSUN Q5 DIAG"
 //#define CONFIGURABLE_MACHINE_NAME // Add G-code M550 to set/report the machine name
 
 // Printer's unique ID, used by some programs to differentiate between machines.
@@ -1797,10 +1797,10 @@
 #define XY_PROBE_FEEDRATE      (2000) // (mm/min)
 
 // Feedrate for the first approach when double-probing (MULTIPLE_PROBING == 2)
-#define Z_PROBE_FEEDRATE_FAST (2000)  // (mm/min)
+#define Z_PROBE_FEEDRATE_FAST (120)   // (mm/min) DIAG: 2 mm/s as FLSUN Z_PROBE_SPEED
 
 // Feedrate for the "accurate" probe of each point
-#define Z_PROBE_FEEDRATE_SLOW (Z_PROBE_FEEDRATE_FAST / 4) // (mm/min) Override FLSUN Q5, da robin_nano_config.txt: Z_PROBE_SPEED
+#define Z_PROBE_FEEDRATE_SLOW (Z_PROBE_FEEDRATE_FAST / 2) // DIAG 1 mm/s. (mm/min) Override FLSUN Q5, da robin_nano_config.txt: Z_PROBE_SPEED
 
 /**
  * Probe Activation Switch
@@ -1878,7 +1878,7 @@
 //#define PROBE_OFFSET_XMAX  50   // (mm)
 //#define PROBE_OFFSET_YMIN -50   // (mm)
 //#define PROBE_OFFSET_YMAX  50   // (mm)
-#define PROBE_OFFSET_ZMIN   -20   // (mm)
+#define PROBE_OFFSET_ZMIN   -80   // (mm) DIAG: allow M851 Z-60 in RAM for the in-air G30 test
 #define PROBE_OFFSET_ZMAX    20   // (mm)
 
 // Enable the M48 repeatability test to test probe accuracy
@@ -2285,7 +2285,7 @@
  * Turn on with the command 'M111 S32'.
  * NOTE: Requires a lot of flash!
  */
-//#define DEBUG_LEVELING_FEATURE
+#define DEBUG_LEVELING_FEATURE
 
 #if ANY(MESH_BED_LEVELING, AUTO_BED_LEVELING_UBL, PROBE_MANUALLY)
   // Set a height for the start of manual adjustment

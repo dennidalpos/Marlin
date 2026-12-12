@@ -4314,8 +4314,8 @@
   // Bed at 60°C, nozzle cold. Center height (G33 P1), full delta calibration, full UBL mesh in
   // slot 0, fade 10 mm, save, raise the effector, beep: remove the probe.
   // A probing failure aborts the rest (PROBE_FAIL_SCRIPT_ABORT).
-  #define MAIN_MENU_ITEM_1_DESC "Calibrazione automatica"
-  #define MAIN_MENU_ITEM_1_GCODE "M190 S60\nM420 S0\nG28\nG33 P1\nG33\nG28\nG29 P1\nG29 P3\nG29 P3\nG29 S0\nG29 A\nG29 F10\nM140 S0\nM500\nG0 X0 Y0 Z50 F3000\nM117 Togli la sonda\nM300 S1000 P500"
+  #define MAIN_MENU_ITEM_1_DESC "Diag: stato sonda"
+  #define MAIN_MENU_ITEM_1_GCODE "M119"  // DIAG: no calibration and no M500 in this build
   #define MAIN_MENU_ITEM_1_CONFIRM          // Show a confirmation dialog before this action
   //#define MAIN_MENU_ITEM_1_IMMEDIATE        // Skip the queue and execute immediately. Rarely needed.
 
@@ -5048,7 +5048,7 @@
 //
 // M43 - display pin status, toggle pins, watch pins, watch endstops & toggle LED, test servo probe
 //
-//#define PINS_DEBUGGING
+#define PINS_DEBUGGING
 
 //
 // M265 - I2C Scanner
