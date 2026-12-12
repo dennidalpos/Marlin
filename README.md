@@ -56,7 +56,8 @@ l'ugello di x mm cambia l'offset sonda **oppure** l'altezza, mai entrambi.
 
 ### Menu
 
-Il menu **Funzioni Q5** (menu principale, a stampante ferma) ha quattro voci:
+Il menu **Funzioni Q5** (menu principale, a stampante ferma) ha le stesse voci, nello stesso ordine,
+in tutte e quattro le varianti:
 
 1. **Calibrazione automatica**: con la sonda agganciata, `G33` e mesh UBL, poi salva.
 2. **Altezza ugello** (con conferma): piano a 60 °C, home, sosta a 25 mm con il messaggio
@@ -64,8 +65,11 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma) ha quattro voci:
    *Sonda e livella → Babystep sonda Z* finché un foglio di carta frena leggermente.
 3. **Salva altezza ugello**: `M500`, l'effettore sale a 50 mm, piano spento.
 4. **Sblocca motori** (con conferma).
+5. **Calibra touch** (solo Color UI): tocca in ordine le 4 crocette; i valori si salvano da soli.
 
-Le voci 2 e 3 non sono ancora state provate sulla stampante. Per semplificare sono state tolte
+Se i tocchi attivano la voce accanto a quella premuta, il touch non è calibrato: prima di usare il
+menu tieni premuto 2-3 secondi un punto vuoto della schermata principale (oppure invia `M995`) e
+calibra. Le voci 2, 3 e 5 non sono ancora state provate sulla stampante. Per semplificare sono state tolte
 la scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa
 software, la procedura guidata dell'offset sonda (restano il babystep Z e *Offset Z sonda*) e la
 calibrazione delta manuale (la fa `G33` con la sonda).
