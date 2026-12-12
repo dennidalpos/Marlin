@@ -1358,9 +1358,9 @@
  * The default timeout duration can be overridden with M18 and M84. Set to 0 for No Timeout.
  */
 #define DEFAULT_STEPPER_TIMEOUT_SEC 120
-#define DISABLE_IDLE_X
-#define DISABLE_IDLE_Y
-#define DISABLE_IDLE_Z    // Disable if the nozzle could fall onto your printed part!
+//#define DISABLE_IDLE_X
+//#define DISABLE_IDLE_Y
+//#define DISABLE_IDLE_Z    // Disable if the nozzle could fall onto your printed part!
 //#define DISABLE_IDLE_I
 //#define DISABLE_IDLE_J
 //#define DISABLE_IDLE_K
@@ -1866,7 +1866,7 @@
 
   #define SD_PROCEDURE_DEPTH 1              // Increase if you need more nested M32 calls
 
-  #define SD_FINISHED_STEPPERRELEASE true   // Disable steppers when SD Print is finished
+  #define SD_FINISHED_STEPPERRELEASE false   // Disable steppers when SD Print is finished
   #define SD_FINISHED_RELEASECOMMAND "M84"  // Use "M84XYE" to keep Z enabled so your bed stays in place
 
   // Reverse SD sort to show "more recent" files first, according to the card's FAT.
@@ -4276,7 +4276,7 @@
  *
  * Execute certain G-code commands immediately after power-on.
  */
-//#define STARTUP_COMMANDS "M17 Z"
+#define STARTUP_COMMANDS "M17 X Y Z"
 
 /**
  * G-code Macros
@@ -4321,13 +4321,13 @@
 
   // Hold the delta arms: power X/Y/Z and disable the idle timeout until unlocked.
   #define MAIN_MENU_ITEM_2_DESC "Blocca motori"
-  #define MAIN_MENU_ITEM_2_GCODE "M17 X Y Z\nM84 S0\nM117 Motori bloccati"
+  #define MAIN_MENU_ITEM_2_GCODE "M17 X Y Z\nM117 Motori bloccati"
   //#define MAIN_MENU_ITEM_2_CONFIRM
   //#define MAIN_MENU_ITEM_2_IMMEDIATE
 
   // Release the motors (the effector drops) and restore the idle timeout.
   #define MAIN_MENU_ITEM_3_DESC "Sblocca motori"
-  #define MAIN_MENU_ITEM_3_GCODE "M84 S" STRINGIFY(DEFAULT_STEPPER_TIMEOUT_SEC) "\nM84\nM117 Motori sbloccati"
+  #define MAIN_MENU_ITEM_3_GCODE "M84 X Y Z\nM117 Motori sbloccati"
   #define MAIN_MENU_ITEM_3_CONFIRM
   //#define MAIN_MENU_ITEM_3_IMMEDIATE
 
