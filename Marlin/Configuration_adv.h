@@ -4302,27 +4302,32 @@
 // @section custom main menu
 
 // Custom Menu: Main Menu
-//#define CUSTOM_MENU_MAIN
+#define CUSTOM_MENU_MAIN
 #if ENABLED(CUSTOM_MENU_MAIN)
-  //#define CUSTOM_MENU_MAIN_TITLE "Custom Commands"
-  #define CUSTOM_MENU_MAIN_SCRIPT_DONE "M117 User Script Done"
+  #define CUSTOM_MENU_MAIN_TITLE "Funzioni Q5"
+  #define CUSTOM_MENU_MAIN_SCRIPT_DONE "M117 Comando eseguito"
   #define CUSTOM_MENU_MAIN_SCRIPT_AUDIBLE_FEEDBACK
-  //#define CUSTOM_MENU_MAIN_SCRIPT_RETURN   // Return to status screen after a script
+  #define CUSTOM_MENU_MAIN_SCRIPT_RETURN     // Return to status screen after a script
   #define CUSTOM_MENU_MAIN_ONLY_IDLE         // Only show custom menu when the machine is idle
 
-  #define MAIN_MENU_ITEM_1_DESC "Home & UBL Info"
-  #define MAIN_MENU_ITEM_1_GCODE "G28\nG29 W"
-  //#define MAIN_MENU_ITEM_1_CONFIRM          // Show a confirmation dialog before this action
+  // FLSUN Q5 stock clip-on probe: PAUSE_BEFORE_DEPLOY_STOW asks to attach it before probing and to
+  // remove it afterwards (between G33 and G29 it asks again: leave it attached and confirm).
+  // Bed at 60°C, nozzle cold. Delta calibration, full UBL mesh in slot 0, fade 10 mm, save.
+  #define MAIN_MENU_ITEM_1_DESC "Calibrazione automatica"
+  #define MAIN_MENU_ITEM_1_GCODE "M190 S60\nM420 S0\nG28\nG33\nG28\nG29 P1\nG29 P3\nG29 P3\nG29 S0\nG29 A\nG29 F10\nM140 S0\nM500"
+  #define MAIN_MENU_ITEM_1_CONFIRM          // Show a confirmation dialog before this action
   //#define MAIN_MENU_ITEM_1_IMMEDIATE        // Skip the queue and execute immediately. Rarely needed.
 
-  #define MAIN_MENU_ITEM_2_DESC "Preheat for " PREHEAT_1_LABEL
-  #define MAIN_MENU_ITEM_2_GCODE "M140 S" STRINGIFY(PREHEAT_1_TEMP_BED) "\nM104 S" STRINGIFY(PREHEAT_1_TEMP_HOTEND)
+  // Hold the delta arms: power X/Y/Z and disable the idle timeout until unlocked.
+  #define MAIN_MENU_ITEM_2_DESC "Blocca motori"
+  #define MAIN_MENU_ITEM_2_GCODE "M17 X Y Z\nM84 S0"
   //#define MAIN_MENU_ITEM_2_CONFIRM
   //#define MAIN_MENU_ITEM_2_IMMEDIATE
 
-  //#define MAIN_MENU_ITEM_3_DESC "Preheat for " PREHEAT_2_LABEL
-  //#define MAIN_MENU_ITEM_3_GCODE "M140 S" STRINGIFY(PREHEAT_2_TEMP_BED) "\nM104 S" STRINGIFY(PREHEAT_2_TEMP_HOTEND)
-  //#define MAIN_MENU_ITEM_3_CONFIRM
+  // Release the motors (the effector drops) and restore the idle timeout.
+  #define MAIN_MENU_ITEM_3_DESC "Sblocca motori"
+  #define MAIN_MENU_ITEM_3_GCODE "M84 S" STRINGIFY(DEFAULT_STEPPER_TIMEOUT_SEC) "\nM84"
+  #define MAIN_MENU_ITEM_3_CONFIRM
   //#define MAIN_MENU_ITEM_3_IMMEDIATE
 
   //#define MAIN_MENU_ITEM_4_DESC "Heat Bed/Home/Level"
