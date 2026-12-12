@@ -1673,7 +1673,7 @@
    *  - The difference is used to set the probe Z offset.
    */
   #if ANY(HAS_MARLINUI_MENU, HAS_TFT_LVGL_UI)
-    #define PROBE_OFFSET_WIZARD
+    //#define PROBE_OFFSET_WIZARD             // FLSUN Q5: off, use babystep Z or Probe Z offset
     #if ENABLED(PROBE_OFFSET_WIZARD)
       /**
        * Enable to init the Probe Z-Offset when starting the Wizard.
@@ -1746,7 +1746,7 @@
   //#define GENERIC_BACK_MENU_ITEM
 
   // Insert a menu for preheating at the top level to allow for quick access
-  #define PREHEAT_SHORTCUT_MENU_ITEM
+  //#define PREHEAT_SHORTCUT_MENU_ITEM     // FLSUN Q5: off, Temperature > Preheat is enough
 
   // Add Configuration > Debug Menu > Endstop Test for endstop/probe/runout testing
   //#define LCD_ENDSTOP_TEST
@@ -4367,16 +4367,16 @@
   #define MAIN_MENU_ITEM_1_CONFIRM          // Show a confirmation dialog before this action
   //#define MAIN_MENU_ITEM_1_IMMEDIATE        // Skip the queue and execute immediately. Rarely needed.
 
-  // Hold the delta arms: power X/Y/Z and disable the idle timeout until unlocked.
-  #define MAIN_MENU_ITEM_2_DESC "Blocca motori"
-  #define MAIN_MENU_ITEM_2_GCODE "M17 X Y Z\nM117 Motori bloccati"
-  //#define MAIN_MENU_ITEM_2_CONFIRM
+  // Release X/Y/Z (the effector drops), with confirmation. X/Y/Z are held from startup
+  // (STARTUP_COMMANDS), so no "lock" item is needed: homing powers them again.
+  #define MAIN_MENU_ITEM_2_DESC "Sblocca motori"
+  #define MAIN_MENU_ITEM_2_GCODE "M84 X Y Z\nM117 Motori sbloccati"
+  #define MAIN_MENU_ITEM_2_CONFIRM
   //#define MAIN_MENU_ITEM_2_IMMEDIATE
 
-  // Release the motors (the effector drops) and restore the idle timeout.
-  #define MAIN_MENU_ITEM_3_DESC "Sblocca motori"
-  #define MAIN_MENU_ITEM_3_GCODE "M84 X Y Z\nM117 Motori sbloccati"
-  #define MAIN_MENU_ITEM_3_CONFIRM
+  //#define MAIN_MENU_ITEM_3_DESC "Preheat for " PREHEAT_2_LABEL
+  //#define MAIN_MENU_ITEM_3_GCODE "M140 S" STRINGIFY(PREHEAT_2_TEMP_BED) "\nM104 S" STRINGIFY(PREHEAT_2_TEMP_HOTEND)
+  //#define MAIN_MENU_ITEM_3_CONFIRM
   //#define MAIN_MENU_ITEM_3_IMMEDIATE
 
   /**
