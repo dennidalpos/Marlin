@@ -33,19 +33,39 @@ Verifica i driver installati prima di scegliere la build.
 
 > [!WARNING]
 > Su una Q5 con driver di serie e ColorUI la sonda ha toccato il piano, ma i
-> motori hanno continuato a spingere. La causa è ancora da verificare. Se la
-> discesa non si arresta al contatto, interrompi la prova e non ripetere il
-> sondaggio finché il problema non è risolto. Il test statico con `M119`
-> da solo non verifica l'arresto durante la discesa.
+> motori hanno continuato a spingere. La causa era il cablaggio della sonda:
+> dopo la riparazione l'arresto durante la discesa è stato verificato in aria
+> (12/12/2026). Se la discesa non si arresta al contatto, interrompi la prova
+> e controlla spinotto e cavo della sonda. Il test statico con `M119` da solo
+> non verifica l'arresto durante la discesa.
 >
 > **Funzioni Q5 → Calibrazione automatica** salva la mesh nello slot 0
 > (`G29 S0`) e le impostazioni in EEPROM (`M500`) al termine della procedura.
 > Evita questa voce per le prove in sola RAM.
 
+### Valori calibrati
+
+Le quattro varianti usano come valori predefiniti la calibrazione della mia Q5 del 12/12/2026:
+`G33` (altezza 197,77 mm, raggio 106,75 mm, finecorsa -0,56 / 0 / -1,47, angoli torri
+-0,28 / 0,32 / -0,05) e offset Z della sonda -19,72 mm, corretto con la prova della carta.
+Valgono dopo `M502` o con una EEPROM nuova; su un'altra Q5 vanno ricalibrati.
+La mesh UBL resta solo in EEPROM.
+
+Su questa delta con sonda, la Z dopo l'home vale *altezza delta − offset sonda*: per abbassare
+l'ugello di x mm cambia l'offset sonda **oppure** l'altezza, mai entrambi.
+
 ### Menu
 
-Il menu **Funzioni Q5** (menu principale, a stampante ferma) ha due voci:
-**Calibrazione automatica** e **Sblocca motori** (con conferma). Per semplificare sono state tolte
+Il menu **Funzioni Q5** (menu principale, a stampante ferma) ha quattro voci:
+
+1. **Calibrazione automatica**: con la sonda agganciata, `G33` e mesh UBL, poi salva.
+2. **Altezza ugello** (con conferma): piano a 60 °C, home, sosta a 25 mm con il messaggio
+   *Togli la sonda*; dopo il tocco/clic l'ugello scende a Z0 al centro. Regola con
+   *Sonda e livella → Babystep sonda Z* finché un foglio di carta frena leggermente.
+3. **Salva altezza ugello**: `M500`, l'effettore sale a 50 mm, piano spento.
+4. **Sblocca motori** (con conferma).
+
+Le voci 2 e 3 non sono ancora state provate sulla stampante. Per semplificare sono state tolte
 la scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa
 software, la procedura guidata dell'offset sonda (restano il babystep Z e *Offset Z sonda*) e la
 calibrazione delta manuale (la fa `G33` con la sonda).
