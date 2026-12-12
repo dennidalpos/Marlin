@@ -4367,28 +4367,33 @@
   #define MAIN_MENU_ITEM_1_CONFIRM          // Show a confirmation dialog before this action
   //#define MAIN_MENU_ITEM_1_IMMEDIATE        // Skip the queue and execute immediately. Rarely needed.
 
-  // Release X/Y/Z (the effector drops), with confirmation. X/Y/Z are held from startup
-  // (STARTUP_COMMANDS), so no "lock" item is needed: homing powers them again.
-  #define MAIN_MENU_ITEM_2_DESC "Sblocca motori"
-  #define MAIN_MENU_ITEM_2_GCODE "M84 X Y Z\nM117 Motori sbloccati"
+  // Nozzle height (first layer), with confirmation. Bed at 60°C, home, stop at Z25 and wait
+  // until the clip-on probe is removed (it hangs ~19 mm below the nozzle), then nozzle to Z0
+  // at the center. Adjust with Main > Probe and Level > Babystep probe Z (BABYSTEP_ZPROBE_OFFSET
+  // changes M851) until a sheet of paper drags lightly, then use "Salva altezza ugello".
+  #define MAIN_MENU_ITEM_2_DESC "Altezza ugello"
+  #define MAIN_MENU_ITEM_2_GCODE "M190 S60\nG28\nG0 X0 Y0 Z25 F3000\nM0 Togli la sonda\nG0 Z0 F600\nM117 Sonda e livella: Babystep sonda Z"
   #define MAIN_MENU_ITEM_2_CONFIRM
   //#define MAIN_MENU_ITEM_2_IMMEDIATE
 
-  //#define MAIN_MENU_ITEM_3_DESC "Preheat for " PREHEAT_2_LABEL
-  //#define MAIN_MENU_ITEM_3_GCODE "M140 S" STRINGIFY(PREHEAT_2_TEMP_BED) "\nM104 S" STRINGIFY(PREHEAT_2_TEMP_HOTEND)
+  // Save the nozzle height (probe Z offset) and everything else, raise, bed off.
+  #define MAIN_MENU_ITEM_3_DESC "Salva altezza ugello"
+  #define MAIN_MENU_ITEM_3_GCODE "M500\nG0 Z50 F600\nM140 S0\nM117 Altezza salvata\nM300 S1000 P300"
   //#define MAIN_MENU_ITEM_3_CONFIRM
   //#define MAIN_MENU_ITEM_3_IMMEDIATE
+
+  // Release X/Y/Z (the effector drops), with confirmation. X/Y/Z are held from startup
+  // (STARTUP_COMMANDS), so no "lock" item is needed: homing powers them again.
+  #define MAIN_MENU_ITEM_4_DESC "Sblocca motori"
+  #define MAIN_MENU_ITEM_4_GCODE "M84 X Y Z\nM117 Motori sbloccati"
+  #define MAIN_MENU_ITEM_4_CONFIRM
+  //#define MAIN_MENU_ITEM_4_IMMEDIATE
 
   /**
    * FLSUN Q5 fork option: when probing fails while a menu script is running (injected
    * G-code), replace the rest of the script with these commands, so nothing is saved.
    */
   #define PROBE_FAIL_SCRIPT_ABORT "M140 S0\nM104 S0\nM117 Sondaggio fallito: annullato\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300"
-
-  //#define MAIN_MENU_ITEM_4_DESC "Heat Bed/Home/Level"
-  //#define MAIN_MENU_ITEM_4_GCODE "M140 S" STRINGIFY(PREHEAT_2_TEMP_BED) "\nG28\nG29"
-  //#define MAIN_MENU_ITEM_4_CONFIRM
-  //#define MAIN_MENU_ITEM_4_IMMEDIATE
 
   //#define MAIN_MENU_ITEM_5_DESC "Home & Info"
   //#define MAIN_MENU_ITEM_5_GCODE "G28\nM503"
