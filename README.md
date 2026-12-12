@@ -27,6 +27,17 @@ scegli [ColorUI](../../tree/flsun-q5-colorui) per il menu touch a colori oppure
 Le varianti `4tmc` richiedono un TMC2208 standalone anche sull'estrusore.
 Verifica i driver installati prima di scegliere la build.
 
+> [!WARNING]
+> Su una Q5 con driver di serie e ColorUI la sonda ha toccato il piano, ma i
+> motori hanno continuato a spingere. La causa è ancora da verificare. Se la
+> discesa non si arresta al contatto, interrompi la prova e non ripetere il
+> sondaggio finché il problema non è risolto. Il test statico con `M119`
+> da solo non verifica l'arresto durante la discesa.
+>
+> **Funzioni Q5 → Calibrazione automatica** salva la mesh nello slot 0
+> (`G29 S0`) e le impostazioni in EEPROM (`M500`) al termine della procedura.
+> Evita questa voce per le prove in sola RAM.
+
 ### Blocco dei motori
 
 In tutte e quattro le varianti, XYZ restano alimentati dall'accensione, durante
