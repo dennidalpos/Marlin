@@ -13,9 +13,13 @@ per tenere il fork aggiornato.
 | `flsun-q5-colorui` | come sopra, TFT Color UI | `flsun-q5` |
 | `flsun-q5-4tmc` | FLSUN Q5, TMC2208 anche su E0, Classic UI | `flsun-q5` |
 | `flsun-q5-4tmc-colorui` | FLSUN Q5, TMC2208 anche su E0, Color UI | `flsun-q5-colorui` |
+| `flsun-q5-diag` | FLSUN Q5 Color UI, build di diagnostica della sonda, **non per stampare** | `flsun-q5-colorui` (non in `STACK`) |
 | `fork-tools` | questo README, workflow e script (branch predefinito) | — |
 
-I branch delle stampanti sono impilati: ognuno contiene solo i propri commit sopra la base.
+I branch delle stampanti sono pensati come una pila: ognuno contiene solo i propri commit sopra
+la base. Al momento la pila è disallineata: le ultime modifiche comuni sono state applicate con
+`cherry-pick` su ogni branch. Prima del prossimo aggiornamento locale prova
+`sync_fork.py --no-push` e verifica che il contenuto dei branch non cambi.
 
 ## FLSUN Q5 con Robin Nano v1
 
@@ -38,6 +42,18 @@ Verifica i driver installati prima di scegliere la build.
 > (`G29 S0`) e le impostazioni in EEPROM (`M500`) al termine della procedura.
 > Evita questa voce per le prove in sola RAM.
 
+### Menu
+
+Il menu **Funzioni Q5** (menu principale, a stampante ferma) ha due voci:
+**Calibrazione automatica** e **Sblocca motori** (con conferma). Per semplificare sono state tolte
+la scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa
+software, la procedura guidata dell'offset sonda (restano il babystep Z e *Offset Z sonda*) e la
+calibrazione delta manuale (la fa `G33` con la sonda).
+
+Nelle varianti `4tmc` Linear Advance è disattivato: il TMC2208 standalone dell'estrusore lavora
+in stealthChop e potrebbe perdere passi. Nelle varianti di serie è attivo con K = 0, quindi senza
+effetto finché non viene calibrato con `M900`.
+
 ### Blocco dei motori
 
 In tutte e quattro le varianti, XYZ restano alimentati dall'accensione, durante
@@ -53,8 +69,9 @@ assi specificati sblocca anche XYZ.
    dopo aver usato l'estrusore.
 2. A stampante ferma, sostieni l'effettore prima di confermare **Funzioni Q5 →
    Sblocca motori**. Può scendere quando gli assi vengono rilasciati.
-3. Seleziona **Funzioni Q5 → Blocca motori** e verifica che XYZ tornino
-   a sostenere l'effettore. Ripeti l'homing dopo uno spostamento manuale.
+3. Esegui l'homing (`G28` o *Movimento → Home automatico*) e verifica che XYZ
+   tornino a sostenere l'effettore. Ripeti l'homing dopo ogni sblocco o
+   spostamento manuale.
 4. A calibrazione verificata, prova una stampa breve da SD senza comandi di
    rilascio finali e controlla che XYZ rimangano attivi al termine.
 
