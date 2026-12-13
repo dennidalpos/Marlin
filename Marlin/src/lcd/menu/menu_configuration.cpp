@@ -657,7 +657,7 @@ void menu_configuration() {
 
   SUBMENU(MSG_ADVANCED_SETTINGS, menu_advanced_settings);
 
-  #if IS_KINEMATIC
+  #if IS_KINEMATIC && DISABLED(HIDE_STOCK_CALIBRATION_MENUS)
     SUBMENU(MSG_KINEMATICS_SETTINGS, menu_kinematics_settings);
   #endif
 
@@ -669,7 +669,7 @@ void menu_configuration() {
   #endif
 
   if (!busy) {
-    #if ANY(DELTA_CALIBRATION_MENU, DELTA_AUTO_CALIBRATION)
+    #if ANY(DELTA_CALIBRATION_MENU, DELTA_AUTO_CALIBRATION) && DISABLED(HIDE_STOCK_CALIBRATION_MENUS)
       SUBMENU(MSG_DELTA_CALIBRATE, menu_delta_calibrate);
     #endif
 
