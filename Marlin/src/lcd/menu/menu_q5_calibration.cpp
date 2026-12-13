@@ -34,17 +34,59 @@
 #if ALL(HAS_MARLINUI_MENU, Q5_CALIBRATION_MENU)
 
 #include "menu_item.h"
+#include "../../MarlinCore.h"
 #include "../../gcode/queue.h"
 #include "../../module/planner.h"
+#include "../../module/delta.h"
+#include "../../feature/bedlevel/bedlevel.h"
 
-void lcd_delta_settings();          // menu_delta_calibrate.cpp
 void _ubl_goto_map_screen();        // menu_ubl.cpp
 void menu_advanced_temperature();   // menu_advanced.cpp
 
-// Queue a script and follow it on the status screen
-static void q5_run(FSTR_P const fgcode) {
-  queue.inject(fgcode);
+// A menu script still has commands to run. Injecting another one would replace them.
+bool q5_wizard_running() { return queue.injected_commands_P != nullptr; }
+
+// Replace the rest of the running script with Q5_WIZARD_ABORT. M303, M190 and M109 stop at
+// once (as with M108); G33 and G29 finish the command in progress first.
+void q5_abort_wizard() {
+  queue.inject(F(Q5_WIZARD_ABORT));
+  marlin.end_waiting();
+  ui.set_status(F("Interruzione in corso..."));
   ui.return_to_status();
+}
+
+// Queue a script and follow it on the status screen. Never over a running one.
+static void q5_run(FSTR_P const fgcode) {
+  if (!q5_wizard_running()) queue.inject(fgcode);
+  ui.return_to_status();
+}
+
+// Delta geometry. Unlike the stock screen, a change keeps the mesh (recalc only): small
+// corrections stay usable, after a large one redo the mesh.
+static void menu_q5_delta() {
+  START_MENU();
+  BACK_ITEM_F(F("Tarature manuali"));
+  EDIT_ITEM(float52sign, MSG_DELTA_HEIGHT, &delta_height, delta_height - 10, delta_height + 10, recalc_delta_settings);
+  #define Q5_EDIT_ENDSTOP_ADJ(LABEL,N) EDIT_ITEM_F(float43, F(LABEL), &delta_endstop_adj.N, -5, 0, recalc_delta_settings)
+  Q5_EDIT_ENDSTOP_ADJ("Ex", a);
+  Q5_EDIT_ENDSTOP_ADJ("Ey", b);
+  Q5_EDIT_ENDSTOP_ADJ("Ez", c);
+  EDIT_ITEM(float52sign, MSG_DELTA_RADIUS, &delta_radius, delta_radius - 5, delta_radius + 5, recalc_delta_settings);
+  #define Q5_EDIT_ANGLE_TRIM(LABEL,N) EDIT_ITEM_F(float43, F(LABEL), &delta_tower_angle_trim.N, -5, 5, recalc_delta_settings)
+  Q5_EDIT_ANGLE_TRIM("Tx", a);
+  Q5_EDIT_ANGLE_TRIM("Ty", b);
+  Q5_EDIT_ANGLE_TRIM("Tz", c);
+  EDIT_ITEM(float52sign, MSG_DELTA_DIAG_ROD, &delta_diagonal_rod, delta_diagonal_rod - 5, delta_diagonal_rod + 5, recalc_delta_settings);
+  END_MENU();
+}
+
+// Save the mesh to slot 0 only when a valid mesh is loaded (not after M502 or a reset mesh)
+static void q5_save_mesh() {
+  if (bedlevel.storage_slot < 0 || !bedlevel.mesh_is_valid()) {
+    ui.set_status(F("Nessuna mesh valida: non salvata"));
+    return ui.return_to_status();
+  }
+  q5_run(F("G29 S0\nM500\nM117 Mesh salvata"));
 }
 
 /**
@@ -90,12 +132,12 @@ static void menu_q5_manual() {
   START_MENU();
   BACK_ITEM_F(F(Q5_MENU_TITLE));
 
-  // Delta geometry (M665 H R L, M666 X Y Z, tower angles). A change clears the mesh in RAM.
-  SUBMENU_F(F("1 Delta: parametri"), lcd_delta_settings);
+  // Delta geometry (M665 H R L, M666 X Y Z, tower angles)
+  SUBMENU_F(F("1 Delta: parametri"), menu_q5_delta);
 
   // Mesh points with the nozzle and a sheet of paper (G29 P4), then save them to slot 0
   YESNO_ITEM_F(F("2 Mesh: modifica punti"), _ubl_goto_map_screen, nullptr, F("Sonda tolta?"));
-  YESNO_ITEM_F(F("3 Mesh: salva"), []{ q5_run(F("G29 S0\nM500\nM117 Mesh salvata")); }, nullptr, F("Salva mesh in slot 0?"));
+  YESNO_ITEM_F(F("3 Mesh: salva"), q5_save_mesh, nullptr, F("Salva mesh in slot 0?"));
 
   // Nozzle height: home, nozzle to Z0 at the center, -/+ screen (OK asks to save)
   YESNO_ITEM_F(F("4 Altezza ugello -/+"), []{ q5_run(F("G28\nG0 X0 Y0 Z5 F3000\nG0 Z0 F600\nM1851")); }, nullptr, F("Sonda tolta?"));

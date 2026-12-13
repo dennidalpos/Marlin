@@ -4346,6 +4346,8 @@
  *                        remove the clip-on probe, start), M117 shows the current step, and
  *                        the flows that change the nozzle height end on the -/+ screen
  *                        (M1851), whose OK asks to save. Cancel runs Q5_WIZARD_ABORT.
+ *                        While a wizard runs, Funzioni Q5 and Pause are hidden and the main
+ *                        menu shows "Interrompi taratura"; Stop print does the same.
  *  Tarature manuali      Numbered screens to set each calibration by hand, then save.
  *  Sblocca motori        Release X/Y/Z (the effector drops).
  *
@@ -4359,11 +4361,12 @@
 #if ENABLED(Q5_CALIBRATION_MENU)
   #define Q5_MENU_TITLE "Funzioni Q5"
 
-  // Run by Cancel in an M1852 prompt, in place of the rest of the wizard.
-  #define Q5_WIZARD_ABORT "M104 S0\nM140 S0\nM77\nM117 Taratura annullata\nM300 S880 P300"
+  // Run by Cancel in an M1852 prompt or by "Interrompi taratura", in place of the rest of the wizard.
+  // M501 reloads the saved settings and mesh, dropping what G33 / G29 changed in RAM.
+  #define Q5_WIZARD_ABORT "M104 S0\nM140 S0\nM107\nM77\nM501\nM117 Taratura annullata\nM300 S880 P300"
 
   // When probing fails in a wizard, replace the rest of the script with these commands, so nothing is saved.
-  #define PROBE_FAIL_SCRIPT_ABORT "M140 S0\nM104 S0\nM117 Sondaggio fallito: annullato\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300"
+  #define PROBE_FAIL_SCRIPT_ABORT "M140 S0\nM104 S0\nM501\nM117 Sondaggio fallito: annullato\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300"
 
   // Keep calibration only in this menu: hide Probe and Level, Configuration > Delta Calibration and
   // Configuration > Kinematics settings. G33, G29, M851 and M665 still work from a host.
@@ -4371,6 +4374,8 @@
 
   // Run by "Yes" when leaving the -/+ screen opened by M1851: save, raise, bed off.
   #define Q5_ZOFFSET_SAVE_GCODE "M500\nG0 Z50 F600\nM140 S0\nM117 Altezza salvata\nM300 S1000 P300"
+  // Run by "No": the offset is already put back; raise, bed off.
+  #define Q5_ZOFFSET_NOSAVE_GCODE "G0 Z50 F600\nM140 S0\nM117 Altezza non salvata"
 
   // Last step of the flows that change the nozzle height: unlock the menus, ask to remove the probe,
   // nozzle to Z0 at the center, then the -/+ screen (paper test).
