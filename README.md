@@ -67,31 +67,34 @@ modalità stampa (*Regola*), così non si avviano altre voci per errore.
 2. **Calibrazione completa** (circa 20 minuti): `G33 P1`, `G33` completo e mesh UBL completa nello
    slot 0, poi salva.
    Al termine di 1 e 2 l'effettore si ferma a 25 mm con *Togli la sonda*; dopo il tocco/clic
-   l'ugello scende a Z0 al centro e si continua con le voci 6-8 (prova della carta).
+   l'ugello scende a Z0 al centro e si continua con la prova della carta (voci 6 e 7).
 3. **Solo delta (G33)** e 4. **Solo mesh (G29)**: la singola calibrazione, poi salva, sale a 50 mm
    e chiede con un bip di togliere la sonda. Dopo *Solo delta* rifai *Altezza ugello*.
 5. **Altezza ugello**: solo la prova della carta. Piano a 60 °C, home, sosta a 25 mm con
    *Togli la sonda*, poi l'ugello scende a Z0 al centro.
-6. **Abbassa ugello 0.025** e 7. **Alza ugello 0.025**: `M290`, spostano l'ugello e aggiornano
-   l'offset della sonda (`M851`). Ripeti finché un foglio di carta frena leggermente; ogni tocco
-   riporta alla schermata principale. *Sonda e livella → Babystep sonda Z* fa lo stesso a passi più fini.
-8. **Salva altezza ugello**: `M500`, l'effettore sale a 50 mm, piano spento.
-9. **Sblocca motori** (con conferma).
-10. **Calibra touch** (solo Color UI): tocca in ordine le 4 crocette; i valori si salvano da soli.
+6. **Regola altezza ugello**: apre una schermata con i tasti **−** e **+** (babystep Z, 0,0125 mm
+   per tocco, aggiorna l'offset della sonda `M851`). Si resta sulla schermata finché un foglio di
+   carta frena leggermente, poi si torna indietro.
+7. **Salva altezza ugello**: `M500`, l'effettore sale a 50 mm, piano spento.
+8. **Sblocca motori** (con conferma).
+9. **Calibra touch** (solo Color UI): tocca in ordine le 4 crocette; i valori si salvano da soli.
 
-Le voci 1-5 e 9 chiedono conferma. Attenzione: *Configurazione → Calibrazione delta →
-Calibrazione automatica* (voce standard di Marlin) avvia `G33` con un solo tocco, senza conferma.
+Le voci 1-5 e 8 chiedono conferma. Per non confondere, i menu standard che ripetono la calibrazione
+sono nascosti (opzione del fork `HIDE_STOCK_CALIBRATION_MENUS`): *Sonda e livella*,
+*Configurazione → Calibrazione delta* (dove un solo tocco avviava `G33` senza conferma) e
+*Configurazione → Impostazioni cinematica*. Da host `G33`, `G29`, `M851` e `M665` funzionano come
+sempre. Durante la stampa il babystep resta in *Regola*.
 
 Nelle versioni precedenti `M190` nella voce *Altezza ugello* avviava il timer di stampa e il menu
-mostrava *Regola* / *Arresta stampa* al posto di *Sonda e livella* e *Funzioni Q5*.
+mostrava *Regola* / *Arresta stampa* al posto di *Funzioni Q5*.
 
 Se i tocchi attivano la voce accanto a quella premuta, il touch non è calibrato: prima di usare il
 menu tieni premuto 2-3 secondi un punto vuoto della schermata principale (oppure invia `M995`) e
 calibra. Il 13/12 sono stati provati *Calibra touch*, il percorso *Altezza ugello* → *Salva altezza
-ugello* e la presenza delle voci del menu a 7 voci; le calibrazioni rapida e completa, *Abbassa* /
-*Alza* e il menu che resta normale durante la prova della carta non ancora. Per semplificare sono state tolte
+ugello* e la presenza delle voci del menu a 7 voci di allora; le calibrazioni rapida e completa,
+*Regola altezza ugello* e i menu nascosti non ancora. Per semplificare sono state tolte
 la scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa
-software, la procedura guidata dell'offset sonda (restano il babystep Z e *Offset Z sonda*) e la
+software, la procedura guidata dell'offset sonda (resta *Regola altezza ugello*) e la
 calibrazione delta manuale (la fa `G33` con la sonda).
 
 Nelle varianti `4tmc` Linear Advance è disattivato: il TMC2208 standalone dell'estrusore lavora
