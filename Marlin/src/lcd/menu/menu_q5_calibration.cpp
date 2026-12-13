@@ -122,6 +122,9 @@ static void menu_q5_auto() {
   #if defined(Q5_AUTO_8_DESC) && defined(Q5_AUTO_8_GCODE)
     Q5_AUTO_ITEM(8);
   #endif
+  #if defined(Q5_AUTO_9_DESC) && defined(Q5_AUTO_9_GCODE)
+    Q5_AUTO_ITEM(9);
+  #endif
   END_MENU();
 }
 
