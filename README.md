@@ -39,9 +39,9 @@ Verifica i driver installati prima di scegliere la build.
 > e controlla spinotto e cavo della sonda. Il test statico con `M119` da solo
 > non verifica l'arresto durante la discesa.
 >
-> Le voci di calibrazione di **Funzioni Q5** (rapida, completa, solo delta,
-> solo mesh) salvano la mesh nello slot 0 (`G29 S0`) e le impostazioni in
-> EEPROM (`M500`). Evitale per le prove in sola RAM.
+> Le procedure di **Funzioni Q5 → Tarature automatiche** (flussi rapido e
+> completo, delta, mesh) salvano la mesh nello slot 0 (`G29 S0`) e le
+> impostazioni in EEPROM (`M500`). Evitale per le prove in sola RAM.
 
 ### Valori calibrati
 
@@ -56,51 +56,61 @@ l'ugello di x mm cambia l'offset sonda **oppure** l'altezza, mai entrambi.
 
 ### Menu
 
-Il menu **Funzioni Q5** (menu principale, a stampante ferma) ha le stesse voci, nello stesso ordine,
-in tutte e due le varianti, nell'ordine in cui si usano durante la taratura:
+Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q5_CALIBRATION_MENU`)
+è uguale nelle due varianti e ha tre voci: **Tarature automatiche**, **Tarature manuali** e
+**Sblocca motori** (con conferma). La guida passo per passo è in [`tools/q5/QUICKCONFIG.md`](tools/q5/QUICKCONFIG.md).
 
-Le voci 1-4 vanno confermate **con la sonda già agganciata**. Durante le misure il menu resta in
-modalità stampa (*Regola*), così non si avviano altre voci per errore.
+**Tarature automatiche:** procedure guidate e numerate che vanno avanti da sole fino alla fine.
 
-1. **Calibrazione rapida** (circa 3 minuti): altezza al centro (`G33 P1`), poi la mesh dello slot 0
-   viene ricaricata, riallineata con 3 punti (`G29 J`) e salvata. Serve una mesh buona già salvata.
-2. **Calibrazione completa** (circa 20 minuti): `G33 P1`, `G33` completo e mesh UBL completa nello
-   slot 0, poi salva.
-   Al termine di 1 e 2 l'effettore si ferma a 25 mm con *Togli la sonda*; dopo il tocco/clic
-   l'ugello scende a Z0 al centro e si apre da sola la schermata −/+ della voce 6 (`M1851`,
-   opzione del fork `CUSTOM_MENU_MAIN_ZOFFSET_GCODE`). *Indietro* chiede *Salva altezza ugello?*:
-   *Sì* esegue la voce 7, *No* esce senza salvare.
-3. **Solo delta (G33)** e 4. **Solo mesh (G29)**: la singola calibrazione, poi salva, sale a 50 mm
-   e chiede con un bip di togliere la sonda. Dopo *Solo delta* rifai *Altezza ugello*.
-5. **Altezza ugello**: solo la prova della carta. Piano a 60 °C, home, sosta a 25 mm con
-   *Togli la sonda*, poi l'ugello scende a Z0 al centro e si apre la schermata −/+ come sopra.
-6. **Regola altezza ugello**: apre una schermata con i tasti **−** e **+** (babystep Z, 0,0125 mm
-   per tocco, aggiorna l'offset della sonda `M851`). Si resta sulla schermata finché un foglio di
-   carta frena leggermente, poi si torna indietro.
-7. **Salva altezza ugello**: `M500`, l'effettore sale a 50 mm, piano spento.
-8. **Sblocca motori** (con conferma).
-9. **Calibra touch** (solo Color UI): tocca in ordine le 4 crocette; i valori si salvano da soli.
+- Quando serve un intervento (montare o togliere la sonda, avviare) compare una schermata con il
+  messaggio e i tasti **✓ Continua** / **✗ Annulla** (`M1852`). *Annulla* salta il resto: piano e
+  ugello spenti, timer fermo, niente salvato.
+- La riga di stato mostra il passo, per esempio `2/3 Mesh 3 punti`. Durante le misure il menu resta
+  in modalità stampa (*Regola*), così non si avviano altre voci per errore.
+- I flussi 1, 2, 3 e la voce 5 finiscono con *Togli la sonda*, l'ugello a Z0 al centro e la
+  schermata **−/+** (`M1851`, babystep Z, 0,0125 mm per tocco, aggiorna `M851`). **OK** chiede
+  *Salva altezza ugello?*: *Sì* salva, sale a 50 mm e spegne il piano; *No* spegne solo il piano.
 
-Le voci 1-5 e 8 chiedono conferma. Per non confondere, i menu standard che ripetono la calibrazione
-sono nascosti (opzione del fork `HIDE_STOCK_CALIBRATION_MENUS`): *Sonda e livella*,
-*Configurazione → Calibrazione delta* (dove un solo tocco avviava `G33` senza conferma) e
-*Configurazione → Impostazioni cinematica*. Da host `G33`, `G29`, `M851` e `M665` funzionano come
-sempre. Durante la stampa il babystep resta in *Regola*.
+| Voce | Cosa fa | Durata |
+| --- | --- | --- |
+| 1 Flusso rapido | `G33 P1`, mesh dello slot 0 riallineata con 3 punti (`G29 J`), altezza ugello | ~5 min |
+| 2 Flusso completo | PID ugello (210 °C, ventola accesa) e piano (60 °C), `G33`, mesh UBL completa, altezza ugello | ~45 min |
+| 3 Delta (G33) | `G33 P1` + `G33`, mesh salvata ricaricata, altezza ugello | ~10 min |
+| 4 Mesh (G29) | mesh UBL completa nello slot 0, fade 10 mm | ~10 min |
+| 5 Altezza ugello | piano a 60 °C, home, prova della carta | 2-3 min |
+| 6 PID ugello / 7 PID piano | `M303 … U1`, poi `M500` | 5-10 min |
+| 8 Calibra touch | `M995`, 4 crocette | 1 min |
 
-Nelle versioni precedenti `M190` nella voce *Altezza ugello* avviava il timer di stampa e il menu
-mostrava *Regola* / *Arresta stampa* al posto di *Funzioni Q5*.
+**Tarature manuali:** una voce per taratura; i valori cambiano in RAM finché non li salvi.
+
+| Voce | Cosa fa |
+| --- | --- |
+| 1 Delta: parametri | H, Ex/Ey/Ez, raggio, angoli torri, braccio. Azzera la mesh in RAM: poi rifai *4 Mesh* |
+| 2 Mesh: modifica punti | chiede *Sonda tolta?*, home, mappa dei punti con regolazione a carta (`G29 P4`) |
+| 3 Mesh: salva | `G29 S0` e `M500` |
+| 4 Altezza ugello -/+ | chiede *Sonda tolta?*, home, ugello a Z0 al centro, schermata −/+ |
+| 5 PID: valori | Kp, Ki, Kd di ugello e piano |
+| 6 E-steps | passi/mm dell'estrusore |
+| 7 Salva impostazioni | `M500` |
+| 8 Annulla modifiche | `M501`, con conferma |
+
+Per non confondere, i menu standard che ripetono la calibrazione sono nascosti (opzione del fork
+`HIDE_STOCK_CALIBRATION_MENUS`): *Sonda e livella*, *Configurazione → Calibrazione delta* (dove un
+solo tocco avviava `G33` senza conferma) e *Configurazione → Impostazioni cinematica*. Da host
+`G33`, `G29`, `M851` e `M665` funzionano come sempre. Durante la stampa il babystep resta in *Regola*.
 
 Se i tocchi attivano la voce accanto a quella premuta, il touch non è calibrato: prima di usare il
 menu tieni premuto 2-3 secondi un punto vuoto della schermata principale (oppure invia `M995`) e
-calibra. Il 13/12 sono stati provati *Calibra touch*, il percorso *Altezza ugello* → *Salva altezza
-ugello*, la presenza delle voci del menu a 7 voci di allora e, sulla build `521f1b97b0`, la
-*Calibrazione rapida* (`G33 P1`, `G29 J` su 3 punti, salvataggio, *Togli la sonda*). Senza sonda
-agganciata la calibrazione si annulla con *Sondaggio fallito* senza salvare nulla. Non ancora
-provati: la calibrazione completa, *Regola altezza ugello*, i menu nascosti e l'apertura
-automatica della schermata −/+ (`M1851`, build `ccdf586a0b`). Per semplificare sono state tolte
-la scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa
-software, la procedura guidata dell'offset sonda (resta *Regola altezza ugello*) e la
-calibrazione delta manuale (la fa `G33` con la sonda).
+calibra.
+
+**Stato delle prove.** Il 13/12, con il vecchio menu a voci singole (build `521f1b97b0`), sono stati
+provati *Calibra touch*, la prova della carta con salvataggio e la calibrazione rapida (`G33 P1`,
+`G29 J` su 3 punti, salvataggio, *Togli la sonda*); senza sonda agganciata la calibrazione si annulla
+con *Sondaggio fallito* senza salvare nulla. Il nuovo menu (build `2b2c745fa0`, `4tmc` `9b963a7859`)
+è compilato ma **non ancora provato sulla stampante**: prompt Continua/Annulla, schermata −/+ alla
+fine dei flussi, flusso completo con PID e voci manuali. Per semplificare sono state tolte la
+scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
+la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
 Nella variante `4tmc` Linear Advance è disattivato: il TMC2208 standalone dell'estrusore lavora
 in stealthChop e potrebbe perdere passi. Nella variante di serie è attivo con K = 0, quindi senza
