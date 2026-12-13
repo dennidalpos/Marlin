@@ -257,19 +257,34 @@ def render(folder, branch):
     notes.append(f"- **Linear Advance:** attivo con K = {adv.get('ADVANCE_K', '0').strip('{} ')}, cioè senza effetto finché non lo calibri con `M900 K<valore>` e `M500`.")
   elif tmc4:
     notes.append("- **Linear Advance:** disattivato: il TMC2208 standalone dell'estrusore lavora in stealthChop (impostato dall'hardware) e con Linear Advance potrebbe perdere passi.")
-  menu = adv.get("CUSTOM_MENU_MAIN_TITLE", "").strip('"') if "CUSTOM_MENU_MAIN" in adv else ""
-  items = [adv.get(f"MAIN_MENU_ITEM_{i}_DESC", "").strip('"') for i in range(1, 26)]
+  q5menu = "Q5_CALIBRATION_MENU" in adv
+  if q5menu:
+    menu = adv.get("Q5_MENU_TITLE", "").strip('"')
+    items = [adv.get(f"Q5_AUTO_{i}_DESC", "").strip('"') for i in range(1, 9)]
+  else:
+    menu = adv.get("CUSTOM_MENU_MAIN_TITLE", "").strip('"') if "CUSTOM_MENU_MAIN" in adv else ""
+    items = [adv.get(f"MAIN_MENU_ITEM_{i}_DESC", "").strip('"') for i in range(1, 26)]
   auto_cal = bool(menu) and "Calibrazione completa" in items and "Calibrazione rapida" in items
   nozzle_h = bool(menu) and "Altezza ugello" in items and "Salva altezza ugello" in items
-  if menu:
+  if q5menu:
+    notes.append(f"- **Menu *{menu}*** (menu principale, solo a stampante ferma): *Tarature automatiche* "
+                 "(procedure guidate numerate: " + "; ".join(f"*{x}*" for x in items if x) + "), *Tarature manuali* "
+                 "(*1 Delta: parametri*; *2 Mesh: modifica punti*; *3 Mesh: salva*; *4 Altezza ugello -/+*; *5 PID: valori*; "
+                 "*6 E-steps*; *7 Salva impostazioni*; *8 Annulla modifiche*) e *Sblocca motori*. "
+                 "XYZ restano alimentati dall'avvio, anche a riposo e dopo la stampa SD. L'estrusore mantiene il timeout di 120 s. "
+                 "Prima di confermare *Sblocca motori*, sostieni l'effettore perché può scendere. "
+                 "Anche M84 o M18 nello slicer possono sbloccare gli assi. Dopo uno sblocco o uno spostamento manuale "
+                 "ripeti l'homing, che riattiva anche XYZ.")
+  elif menu:
     notes.append(f"- **Menu *{menu}*** (menu principale, solo a stampante ferma): "
                  + "; ".join(f"*{x}*" for x in items if x) + ". "
                   + "XYZ restano alimentati dall'avvio, anche a riposo e dopo la stampa SD. L'estrusore mantiene il timeout di 120 s. "
                  "Prima di confermare *Sblocca motori*, sostieni l'effettore perché può scendere. "
                  "Anche M84 o M18 nello slicer possono sbloccare gli assi. Dopo uno sblocco o uno spostamento manuale "
                  "ripeti l'homing, che riattiva anche XYZ.")
-  if menu and "Calibra touch" in items:
-    notes.append(f"- **Touch:** se i tocchi non colpiscono la voce giusta, calibra con *{menu} → Calibra touch* "
+  touch_item = next((x for x in items if x.endswith("Calibra touch")), "")
+  if menu and touch_item:
+    notes.append(f"- **Touch:** se i tocchi non colpiscono la voce giusta, calibra con *{menu} → {'Tarature automatiche → ' if q5menu else ''}{touch_item}* "
                  "(o tieni premuto 2-3 s un punto vuoto della schermata principale, o `M995`): tocca in ordine le 4 crocette, "
                  "possibilmente con un pennino a punta morbida. I valori si salvano da soli. Se il touch è troppo sballato "
                  "per raggiungere la voce, usa la pressione lunga o `M995`.")
@@ -278,7 +293,33 @@ def render(folder, branch):
     notes.append("- **Menu semplificati:** niente scorciatoia *Preriscalda* (resta in *Temperatura*), niente voce per "
                  "disattivare i fine corsa software, niente procedura guidata dell'offset sonda e niente calibrazione "
                  "delta manuale (la fa `G33` con la sonda).")
-  if auto_cal:
+  if q5menu:
+    a = f"*{menu} → Tarature automatiche"
+    cal_steps = f"""2. Calibrazione da {a}* (guida breve: `QUICKCONFIG.md` in questa cartella). Ogni procedura va avanti da
+   sola fino alla fine: dove serve un tuo intervento compare una schermata con **✓ Continua** e **✗ Annulla**
+   (monta/togli la sonda), la riga di stato mostra il passo (es. `2/3 Mesh 3 punti`). *Annulla* spegne piano e ugello,
+   ferma il timer e non salva niente.
+   - *1 Flusso rapido* (controllo periodico, circa 5 minuti): monta la sonda, piano a 60 °C, `G33 P1`, la mesh dello
+     slot 0 viene ricaricata e riallineata con 3 punti (`G29 J`), `M500`, poi altezza ugello.
+   - *2 Flusso completo* (prima installazione o meccanica cambiata, circa 45 minuti): senza sonda PID ugello
+     (210 °C, ventola accesa) e piano (60 °C) con `M303 U1`, poi monta la sonda: `G33 P1`, `G33`,
+     mesh UBL completa (`G29 P1`, `G29 P3`) nello slot 0 con fade 10 mm, `M500`, poi altezza ugello.
+   - Singole: *3 Delta (G33)* (poi altezza ugello), *4 Mesh (G29)*, *5 Altezza ugello*, *6 PID ugello*, *7 PID piano*,
+     *8 Calibra touch*. Ognuna salva con `M500`.
+   - Se una misura fallisce compare **Sondaggio fallito: annullato** con tre bip: il resto viene saltato, piano e
+     ugello si spengono e non viene salvato niente. Controlla che la sonda sia agganciata e collegata e riprova.
+   - La sonda scende al massimo 5 mm oltre il punto atteso; senza sonda l'ugello resta comunque sopra il piano.
+   - I menu standard che ripetono la calibrazione (*Sonda e livella*, *Configurazione → Calibrazione delta* e
+     *Impostazioni cinematica*) sono nascosti. Da host `G33`, `G29`, `M851` e `M665` funzionano come sempre.
+3. Altezza dell'ugello (primo layer): chiude i flussi 1, 2, 3 e la voce 5. L'effettore si ferma a 25 mm e chiede di
+   togliere la sonda (sporge circa 19 mm sotto l'ugello); con ✓ l'ugello scende a Z0 al centro e si apre da sola la
+   schermata **−/+** (babystep Z, 0,0125 mm per tocco, aggiorna `M851`). Con un foglio di carta sotto l'ugello tocca
+   finché la carta frena leggermente, poi **OK**: **Salva altezza ugello?** *Sì* salva (`M500`), sale a 50 mm e spegne
+   il piano; *No* spegne solo il piano. A mano: *{menu} → Tarature manuali → 4 Altezza ugello -/+*.
+   - *{menu} → Tarature manuali*: i valori cambiano in RAM; *7 Salva impostazioni* li salva, *8 Annulla modifiche*
+     ricarica quelli salvati. *1 Delta: parametri* azzera la mesh in RAM: dopo, rifai *4 Mesh*.
+     *2 Mesh: modifica punti* (sonda tolta) corregge i singoli punti con la carta, poi *3 Mesh: salva*."""
+  elif auto_cal:
     cal_steps = f"""2. Calibrazione dal menu *{menu}* (guida breve: `QUICKCONFIG.md` in questa cartella):
    - **prima** aggancia la sonda stock sotto l'effettore (connettore inserito), **poi** conferma la voce.
    - *Calibrazione completa* (prima installazione o meccanica cambiata, circa 20 minuti): piano a 60 °C (ugello freddo),
@@ -392,10 +433,14 @@ Per ricompilare tutte le varianti e rigenerare questi file, dalla radice del rep
    `M502` azzera anche la mesh UBL attiva: la copia nello slot 0 resta, ricaricala con `G29 L0`, `G29 A` e `M500`.
    Se la meccanica o il piano sono cambiati, rifai i punti 2 e 3.""" if calibrated else "") + f"""
 {cal_steps}
-4. PID: `M303 E0 S210 C8 U1` (ugello) e `M303 E-1 S60 C8 U1` (piano), poi `M500`.
+""" + (f"""4. PID: *{menu} → Tarature automatiche → 6 PID ugello* e *7 PID piano* (già inclusi in *2 Flusso completo*);
+   i valori si vedono e si correggono in *Tarature manuali → 5 PID: valori*.""" if q5menu else
+"""4. PID: `M303 E0 S210 C8 U1` (ugello) e `M303 E-1 S60 C8 U1` (piano), poi `M500`.""") + f"""
 5. Test estrusore: scalda l'ugello, segna il filamento a 120 mm, estrudi 100 mm con `G91` e `G1 E100 F100`.
    - Se il filamento torna indietro, il verso è sbagliato.
-   - Se entra una lunghezza diversa da 100 mm: nuovi passi = {steps} × 100 / mm entrati, poi `M92 E<valore>` e `M500`.
+   - Se entra una lunghezza diversa da 100 mm: nuovi passi = {steps} × 100 / mm entrati, poi """ + (
+     f"*{menu} → Tarature manuali → 6 E-steps* e *7 Salva impostazioni* (o `M92 E<valore>` e `M500`)." if q5menu else
+     "`M92 E<valore>` e `M500`.") + """
 
 ## Note
 

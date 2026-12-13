@@ -1,54 +1,83 @@
 # FLSUN Q5 — Quick config
 
-Guida breve per ritarare la Q5. Tutto quello che serve è nel menu **Funzioni Q5** (menu principale, visibile solo a stampante ferma). Le altre voci di calibrazione standard di Marlin sono nascoste, così non ci si confonde.
+Guida breve per ritarare la Q5. Tutto è nel menu **Funzioni Q5** (menu principale, visibile solo a stampante ferma), diviso in due:
+
+- **Tarature automatiche:** procedure guidate e numerate. Partono, si fermano solo quando devi fare qualcosa e arrivano da sole alla fine.
+- **Tarature manuali:** una voce per ogni taratura, per correggere i valori a mano e poi salvarli.
+
+Le voci di calibrazione standard di Marlin sono nascoste, così non ci si confonde.
 
 ## Prima di tutto
 
-- **Sonda:** per *Calibrazione rapida*, *Calibrazione completa*, *Solo delta* e *Solo mesh* aggancia la sonda **prima** di confermare.
-- **Piano:** ogni voce scalda il piano a 60 °C. L'ugello resta freddo e pulito.
+- **Comandi a schermo:** quando serve un tuo intervento compare una schermata *Funzioni Q5* con il messaggio (per esempio *Monta la sonda*) e due tasti: **✓ Continua** e **✗ Annulla**. *Annulla* interrompe la procedura: piano e ugello si spengono e non viene salvato niente.
+- **Avanzamento:** la riga di stato mostra il passo in corso, per esempio `2/3 Mesh 3 punti`.
+- **Sonda:** la procedura chiede da sola quando agganciarla e quando toglierla. Fallo solo quando lo chiede.
+- **Piano:** le misure si fanno con il piano a 60 °C.
 - **Durante le misure** il menu mostra *Regola* / *Arresta stampa*: è normale, aspetta la fine.
 - **Se una misura fallisce** compaiono *Sondaggio fallito: annullato* e tre bip: non viene salvato niente. Controlla la sonda e riprova.
 - **Dopo un aggiornamento del firmware** controlla che la stampante ricordi ancora la sua taratura (vedi in fondo).
 
-## Quale voce usare
+## Tarature automatiche: quale usare
 
-| Situazione | Voce |
-| --- | --- |
-| Controllo periodico, stampe che partono male | **Calibrazione rapida** (circa 3 minuti) |
-| Prima installazione, stampante smontata o piano cambiato | **Calibrazione completa** (circa 20 minuti) |
-| Solo il primo layer (troppo schiacciato o staccato) | **Altezza ugello** |
-| Solo la geometria | **Solo delta**, poi **Altezza ugello** |
-| Solo il piano (vetro nuovo o deformato) | **Solo mesh** |
+| Situazione | Voce | Durata |
+| --- | --- | --- |
+| Controllo periodico, stampe che partono male | **1 Flusso rapido** | circa 5 minuti |
+| Prima installazione, stampante smontata o piano cambiato | **2 Flusso completo** | circa 45 minuti |
+| Solo la geometria | **3 Delta (G33)** (finisce con l'altezza ugello) | circa 10 minuti |
+| Solo il piano (vetro nuovo o deformato) | **4 Mesh (G29)** | circa 10 minuti |
+| Solo il primo layer (troppo schiacciato o staccato) | **5 Altezza ugello** | 2-3 minuti |
+| Temperatura che oscilla | **6 PID ugello**, **7 PID piano** | 5-10 minuti l'una |
+| Tocchi che non colpiscono la voce giusta | **8 Calibra touch** | 1 minuto |
 
-## Calibrazione rapida o completa
+### 1 Flusso rapido
 
-1. Aggancia la sonda.
-2. *Funzioni Q5 → Calibrazione rapida* (o *completa*) → conferma.
-3. Aspetta: la stampante misura e salva da sola.
-4. Si ferma in alto e compare **Togli la sonda**: toglila e tocca *Continua*. L'ugello scende sul piano.
-5. Continua con la **prova della carta**.
+1. *Funzioni Q5 → Tarature automatiche → 1 Flusso rapido*.
+2. **Monta la sonda** e tocca ✓.
+3. Piano a 60 °C, `1/3` altezza al centro (`G33 P1`), `2/3` la mesh salvata viene riallineata con 3 punti e salvata.
+4. `3/3`: si ferma in alto e chiede **Togli la sonda**: toglila e tocca ✓. L'ugello scende sul piano.
+5. Continua con la **prova della carta** (sotto).
+
+### 2 Flusso completo
+
+1. *Tarature automatiche → 2 Flusso completo*: chiede di **togliere la sonda** (serve per il PID con l'ugello caldo), ✓.
+2. `1/5` PID ugello (210 °C, ventola accesa), `2/5` PID piano (60 °C), salva.
+3. Chiede **Monta la sonda**: montala, ✓.
+4. `3/5` geometria delta (`G33`), `4/5` mesh completa, salva.
+5. `5/5`: **Togli la sonda**, ✓, poi la **prova della carta**.
 
 ## Prova della carta (altezza ugello)
 
-Ci arrivi dal punto 5 qui sopra, oppure da **Funzioni Q5 → Altezza ugello** (scalda il piano, si ferma in alto con *Togli la sonda*, poi scende sul piano).
+Chiude i flussi 1, 2, 3 e la voce 5. Si apre da sola la schermata con i tasti **−** e **+**.
 
 1. Metti un foglio di carta normale tra ugello e piano.
-2. Quando l'ugello è sul piano si apre da sola la schermata con i tasti **−** e **+** (a mano: *Funzioni Q5 → Regola altezza ugello*).
-   - **−** abbassa l'ugello, **+** lo alza (ogni tocco circa 0,01 mm).
-   - Muovi la carta mentre regoli: deve **frenare leggermente**, senza strapparsi.
-3. Tocca *Indietro*: compare **Salva altezza ugello?**
+2. **−** abbassa l'ugello, **+** lo alza (ogni tocco circa 0,01 mm). Muovi la carta mentre regoli: deve **frenare leggermente**, senza strapparsi.
+3. Tocca **OK**: compare **Salva altezza ugello?**
    - **Sì** salva, l'ugello sale e il piano si spegne.
-   - **No** esce senza salvare.
-   - Se sei entrato dal menu, invece, *Indietro* torna al menu: scegli tu *Salva altezza ugello*.
+   - **No** esce senza salvare e spegne il piano.
 
-Il primo layer si può correggere anche durante la stampa, da *Regola*, poi *Salva altezza ugello* a stampa finita.
+Il primo layer si può correggere anche durante la stampa, da *Regola*, poi *Tarature manuali → 7 Salva impostazioni* a stampa finita.
 
 **Non sbloccare i motori prima di salvare:** il salvataggio riesce, ma l'ugello non sale (*Home XYZ prima*).
 
+## Tarature manuali
+
+I valori cambiano subito ma solo in memoria: per tenerli usa **7 Salva impostazioni**; **8 Annulla modifiche** ricarica gli ultimi salvati.
+
+| Voce | Cosa fa |
+| --- | --- |
+| **1 Delta: parametri** | altezza H, finecorsa Ex/Ey/Ez, raggio, angoli torri Tx/Ty/Tz, braccio. Cambiarli azzera la mesh in memoria: dopo rifai *4 Mesh (G29)*. |
+| **2 Mesh: modifica punti** | chiede *Sonda tolta?*, fa l'homing e apre la mappa: scegli un punto, l'ugello ci va e regoli l'altezza con la carta. |
+| **3 Mesh: salva** | salva la mesh modificata nello slot 0 e le impostazioni. |
+| **4 Altezza ugello -/+** | chiede *Sonda tolta?*, homing, ugello al centro su Z0, poi la stessa schermata −/+ della prova della carta (senza scaldare il piano). |
+| **5 PID: valori** | Kp, Ki, Kd di ugello e piano. |
+| **6 E-steps** | passi/mm dell'estrusore (vedi *3. Passi estrusore* sotto). |
+| **7 Salva impostazioni** | `M500`. |
+| **8 Annulla modifiche** | `M501`, con conferma. |
+
 ## Altre voci
 
-- **Sblocca motori:** i motori si rilassano e l'effettore può scendere: sostienilo. Si ribloccano con l'homing.
-- **Calibra touch** (solo Color UI): tocca in ordine le 4 crocette. Se il touch è troppo sbagliato per arrivare alla voce, tieni premuto 2-3 secondi un punto vuoto della schermata principale.
+- **Sblocca motori** (in *Funzioni Q5*, con conferma): i motori si rilassano e l'effettore può scendere: sostienilo. Si ribloccano con l'homing.
+- **Calibra touch** (*Tarature automatiche → 8*): tocca in ordine le 4 crocette. Se il touch è troppo sbagliato per arrivare alla voce, tieni premuto 2-3 secondi un punto vuoto della schermata principale.
 
 ## Dopo un aggiornamento del firmware
 
@@ -56,9 +85,9 @@ Collega la stampante a Pronterface o OctoPrint e invia `M503`. Se `M851` non è 
 
 `G29 L0`, `M420 S1`, `M851 Z<tuo valore>`, `M500`
 
-Oppure rifai la **Calibrazione rapida** con la prova della carta.
+Oppure rifai **1 Flusso rapido** con la prova della carta.
 
-Se è stato inviato `M502` (impostazioni di fabbrica), ricalibra anche il touch: *Funzioni Q5 → Calibra touch* oppure `M995`.
+Se è stato inviato `M502` (impostazioni di fabbrica), ricalibra anche il touch: *Tarature automatiche → 8 Calibra touch* oppure `M995`.
 
 ## Tarature per una stampa ottimale
 
@@ -67,10 +96,10 @@ Vanno fatte **in quest'ordine**: ognuna parte dal risultato della precedente. Se
 | # | Taratura | Cosa corregge | Dove | Quando |
 | --- | --- | --- | --- | --- |
 | 1 | Controlli meccanici | giochi, cinghie, giunti | a mano | prima di tutto, poi ogni tanto |
-| 2 | PID ugello e piano | temperatura che oscilla | `M303` | una volta; se cambi hotend, termistore, resistenza o ventola |
-| 3 | Passi estrusore (E-steps) | quanto filamento entra davvero | `M92 E` | una volta; se cambi estrusore |
-| 4 | Geometria delta (G33) | errori della macchina: altezza, torri, raggio | *Solo delta* o *Calibrazione completa* | dopo interventi meccanici o al piano |
-| 5 | Mesh del piano (G29) | avvallamenti e bombature del piano | *Solo mesh* o *Calibrazione completa* | piano nuovo o deformato; ogni tanto |
+| 2 | PID ugello e piano | temperatura che oscilla | *6 PID ugello*, *7 PID piano* | una volta; se cambi hotend, termistore, resistenza o ventola |
+| 3 | Passi estrusore (E-steps) | quanto filamento entra davvero | *Tarature manuali → 6 E-steps* | una volta; se cambi estrusore |
+| 4 | Geometria delta (G33) | errori della macchina: altezza, torri, raggio | *3 Delta (G33)* o *2 Flusso completo* | dopo interventi meccanici o al piano |
+| 5 | Mesh del piano (G29) | avvallamenti e bombature del piano | *4 Mesh (G29)* o *2 Flusso completo* | piano nuovo o deformato; ogni tanto |
 | 6 | Altezza ugello | distanza del primo layer | prova della carta | dopo ogni calibrazione; cambio ugello |
 | 7 | Primo layer di prova | conferma dell'altezza ugello | stampa di prova | dopo la 6 |
 | 8 | Flusso | differenze tra filamenti | slicer | per ogni filamento |
@@ -88,7 +117,7 @@ Insegna al firmware a tenere la temperatura ferma, senza oscillazioni che rendon
 
 - Ugello: `M303 E0 S210 C8 U1` (ventola del pezzo accesa come in stampa).
 - Piano: `M303 E-1 S60 C8 U1`.
-- Poi `M500`. Si trova anche nel menu *Avanzate*.
+- Poi `M500`. Dal display: *Tarature automatiche → 6 PID ugello* e *7 PID piano* (salvano da sole); i valori in *Tarature manuali → 5 PID: valori*.
 
 ### 3. Passi estrusore (E-steps)
 
@@ -99,7 +128,7 @@ Verifica che quando il firmware chiede 100 mm di filamento ne entrino davvero 10
 3. `G1 E100 F100` e aspetta che finisca.
 4. Misura quanto manca al segno: filamento estruso = 120 − misura.
 5. Nuovo valore = valore attuale (`M503`, riga `M92`, di serie 367) × 100 / filamento estruso.
-6. `M92 E<nuovo valore>`, `M500`.
+6. `M92 E<nuovo valore>`, `M500`, oppure *Tarature manuali → 6 E-steps* e *7 Salva impostazioni*.
 
 ### 4. Geometria delta (G33)
 
@@ -110,7 +139,7 @@ Misura il piano con la sonda e corregge altezza (H), finecorsa delle torri e rag
 Misura una griglia di punti e salva le irregolarità **del piano**. Nei primi strati il firmware le compensa (il *fade* a 10 mm toglie la correzione salendo).
 
 - **Differenza con G33:** G33 corregge la **macchina**, la mesh corregge il **piano**. Non usare la mesh per nascondere una geometria sbagliata.
-- La *Calibrazione rapida* non rifà la mesh: ri-inclina quella salvata con 3 punti.
+- *1 Flusso rapido* non rifà la mesh: ri-inclina quella salvata con 3 punti.
 
 ### 6. Altezza ugello
 
@@ -127,9 +156,9 @@ Stampa un quadrato sottile di un solo strato, grande quasi quanto il piano.
 | Linee tonde e separate, si staccano | ugello alto | − (abbassa) |
 | Linee piatte, unite, superficie liscia | giusto | niente |
 | Linee trasparenti, creste o graffi | ugello basso | + (alza) |
-| Giusto al centro, sbagliato ai bordi | geometria o mesh | *Calibrazione completa* |
+| Giusto al centro, sbagliato ai bordi | geometria o mesh | *2 Flusso completo* |
 
-Puoi regolare anche durante la stampa da *Regola*, poi *Salva altezza ugello* a stampa finita.
+Puoi regolare anche durante la stampa da *Regola*, poi *Tarature manuali → 7 Salva impostazioni* a stampa finita.
 
 ### 8. Flusso (nello slicer)
 
