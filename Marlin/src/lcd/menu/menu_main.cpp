@@ -163,7 +163,15 @@ void menu_configuration();
         _CUSTOM_ITEM_MAIN_CONFIRM(N); \
       else \
         _CUSTOM_ITEM_MAIN(N); \
+      _CUSTOM_ZOFFSET_AFTER(N); \
     }while(0)
+
+    // FLSUN Q5 fork option: the probe Z offset screen (-/+) as an item, after item N
+    #if ENABLED(BABYSTEP_ZPROBE_OFFSET) && defined(CUSTOM_MENU_MAIN_ZOFFSET_AFTER)
+      #define _CUSTOM_ZOFFSET_AFTER(N) do{ if (N == CUSTOM_MENU_MAIN_ZOFFSET_AFTER) SUBMENU_F(F(CUSTOM_MENU_MAIN_ZOFFSET_DESC), lcd_babystep_zoffset); }while(0)
+    #else
+      #define _CUSTOM_ZOFFSET_AFTER(N) NOOP
+    #endif
 
     #if HAS_CUSTOM_ITEM_MAIN(1)
       CUSTOM_ITEM_MAIN(1);
@@ -424,7 +432,7 @@ void menu_main() {
 
     SUBMENU(MSG_MOTION, menu_motion);
 
-    #if ANY(HAS_LEVELING, HAS_BED_PROBE, ASSISTED_TRAMMING_WIZARD, LCD_BED_TRAMMING)
+    #if ANY(HAS_LEVELING, HAS_BED_PROBE, ASSISTED_TRAMMING_WIZARD, LCD_BED_TRAMMING) && DISABLED(HIDE_STOCK_CALIBRATION_MENUS)
       SUBMENU(MSG_PROBE_AND_LEVEL, menu_probe_level);
     #endif
   }
