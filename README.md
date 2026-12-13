@@ -93,8 +93,11 @@ mostrava *Regola* / *Arresta stampa* al posto di *Funzioni Q5*.
 Se i tocchi attivano la voce accanto a quella premuta, il touch non è calibrato: prima di usare il
 menu tieni premuto 2-3 secondi un punto vuoto della schermata principale (oppure invia `M995`) e
 calibra. Il 13/12 sono stati provati *Calibra touch*, il percorso *Altezza ugello* → *Salva altezza
-ugello* e la presenza delle voci del menu a 7 voci di allora; le calibrazioni rapida e completa,
-*Regola altezza ugello* e i menu nascosti non ancora. Per semplificare sono state tolte
+ugello*, la presenza delle voci del menu a 7 voci di allora e, sulla build `521f1b97b0`, la
+*Calibrazione rapida* (`G33 P1`, `G29 J` su 3 punti, salvataggio, *Togli la sonda*). Senza sonda
+agganciata la calibrazione si annulla con *Sondaggio fallito* senza salvare nulla. Non ancora
+provati: la calibrazione completa, *Regola altezza ugello*, i menu nascosti e l'apertura
+automatica della schermata −/+ (`M1851`, build `ccdf586a0b`). Per semplificare sono state tolte
 la scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa
 software, la procedura guidata dell'offset sonda (resta *Regola altezza ugello*) e la
 calibrazione delta manuale (la fa `G33` con la sonda).
