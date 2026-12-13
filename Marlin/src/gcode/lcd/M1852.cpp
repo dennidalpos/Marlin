@@ -32,13 +32,13 @@
 #include "../../lcd/menu/menu_item.h"
 
 static char q5_prompt_msg[32];
-static bool q5_prompt_cancel;
+static bool q5_prompt_waiting, q5_prompt_cancel;
 
 static void q5_prompt_screen() {
   MenuItem_confirm::select_screen(
     GET_TEXT_F(MSG_BUTTON_CONTINUE), GET_TEXT_F(MSG_BUTTON_CANCEL),
-    []{ marlin.user_resume(); },
-    []{ q5_prompt_cancel = true; marlin.user_resume(); },
+    []{ q5_prompt_waiting = false; },
+    []{ q5_prompt_cancel = true; q5_prompt_waiting = false; },
     F(Q5_MENU_TITLE), q5_prompt_msg
   );
 }
@@ -47,18 +47,27 @@ static void q5_prompt_screen() {
  * M1852 <message>: Continue / Cancel prompt on the display. FLSUN Q5 fork.
  *
  * Waits for moves to finish, shows the message with Continue and Cancel, and waits.
- * Continue (or M108) goes on with the next command. Cancel replaces the rest of the
- * running wizard with Q5_WIZARD_ABORT (heaters off, job timer stopped).
+ * Continue goes on with the next command. Cancel replaces the rest of the running
+ * wizard with Q5_WIZARD_ABORT (heaters off, job timer stopped).
+ *
+ * It does not use marlin.wait_for_user: while that is set, the Color UI turns any
+ * touch into a plain click (Continue) and the Cancel button is never seen.
  */
 void GcodeSuite::M1852() {
   planner.synchronize();
 
   strncpy(q5_prompt_msg, parser.string_arg ?: "", sizeof(q5_prompt_msg) - 1);   // Last byte stays 0
   q5_prompt_cancel = false;
+  q5_prompt_waiting = true;
 
-  ui.selection = true;                        // Continue preselected for encoder UIs
+  ui.selection = false;                       // Encoder UIs: Cancel preselected
   ui.goto_screen(q5_prompt_screen);
-  marlin.wait_for_user_response(0, true);     // Keep the steppers on while the probe is handled
+
+  KEEPALIVE_STATE(PAUSED_FOR_USER);
+  while (q5_prompt_waiting) {
+    if (ui.currentScreen != q5_prompt_screen) ui.goto_screen(q5_prompt_screen); // Keep the prompt up
+    marlin.idle(true);                        // Keep the steppers on while the probe is handled
+  }
   ui.return_to_status();
 
   if (q5_prompt_cancel) queue.inject(F(Q5_WIZARD_ABORT));
