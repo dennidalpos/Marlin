@@ -9,9 +9,7 @@ per tenere il fork aggiornato.
 | Branch | Contenuto | Base |
 | --- | --- | --- |
 | `bugfix-2.1.x` | Marlin pubblico, **mai modificato** | upstream |
-| `flsun-q5` | FLSUN Q5, Robin Nano v1, TMC2208 standalone X/Y/Z, Classic UI | `bugfix-2.1.x` |
-| `flsun-q5-colorui` | come sopra, TFT Color UI | `flsun-q5` |
-| `flsun-q5-4tmc` | FLSUN Q5, TMC2208 anche su E0, Classic UI | `flsun-q5` |
+| `flsun-q5-colorui` | FLSUN Q5, Robin Nano v1, TMC2208 standalone X/Y/Z, TFT Color UI | `bugfix-2.1.x` |
 | `flsun-q5-4tmc-colorui` | FLSUN Q5, TMC2208 anche su E0, Color UI | `flsun-q5-colorui` |
 | `flsun-q5-diag` | FLSUN Q5 Color UI, build di diagnostica della sonda, **non per stampare** | `flsun-q5-colorui` (non in `STACK`) |
 | `fork-tools` | questo README, workflow e script (branch predefinito) | — |
@@ -21,14 +19,16 @@ la base. Al momento la pila è disallineata: le ultime modifiche comuni sono sta
 `cherry-pick` su ogni branch. Prima del prossimo aggiornamento locale prova
 `sync_fork.py --no-push` e verifica che il contenuto dei branch non cambi.
 
+Le varianti Classic UI (`flsun-q5`, `flsun-q5-4tmc`) sono state eliminate il 13/12/2026: le modifiche
+comuni sono già nei branch Color UI (ultimi commit: `flsun-q5` 70636e27f1, `flsun-q5-4tmc` 25a653a70e).
+
 ## FLSUN Q5 con Robin Nano v1
 
 ### Quale firmware scegliere
 
 Per la Q5 con driver di serie (TMC2208 standalone su X, Y e Z, A4988 su E0),
-scegli [ColorUI](../../tree/flsun-q5-colorui) per il menu touch a colori oppure
-[ClassicUI](../../tree/flsun-q5) per quello classico.
-Le varianti `4tmc` richiedono un TMC2208 standalone anche sull'estrusore.
+scegli [ColorUI](../../tree/flsun-q5-colorui).
+La variante [4tmc](../../tree/flsun-q5-4tmc-colorui) richiede un TMC2208 standalone anche sull'estrusore.
 Verifica i driver installati prima di scegliere la build.
 
 > [!WARNING]
@@ -45,7 +45,7 @@ Verifica i driver installati prima di scegliere la build.
 
 ### Valori calibrati
 
-Le quattro varianti usano come valori predefiniti la calibrazione della mia Q5 del 12/12/2026:
+Le due varianti usano come valori predefiniti la calibrazione della mia Q5 del 12/12/2026:
 `G33` (altezza 197,77 mm, raggio 106,75 mm, finecorsa -0,56 / 0 / -1,47, angoli torri
 -0,28 / 0,32 / -0,05) e offset Z della sonda -19,72 mm, corretto con la prova della carta.
 Valgono dopo `M502` o con una EEPROM nuova; su un'altra Q5 vanno ricalibrati.
@@ -57,7 +57,7 @@ l'ugello di x mm cambia l'offset sonda **oppure** l'altezza, mai entrambi.
 ### Menu
 
 Il menu **Funzioni Q5** (menu principale, a stampante ferma) ha le stesse voci, nello stesso ordine,
-in tutte e quattro le varianti, nell'ordine in cui si usano durante la taratura:
+in tutte e due le varianti, nell'ordine in cui si usano durante la taratura:
 
 Le voci 1-4 vanno confermate **con la sonda già agganciata**. Durante le misure il menu resta in
 modalità stampa (*Regola*), così non si avviano altre voci per errore.
@@ -67,11 +67,13 @@ modalità stampa (*Regola*), così non si avviano altre voci per errore.
 2. **Calibrazione completa** (circa 20 minuti): `G33 P1`, `G33` completo e mesh UBL completa nello
    slot 0, poi salva.
    Al termine di 1 e 2 l'effettore si ferma a 25 mm con *Togli la sonda*; dopo il tocco/clic
-   l'ugello scende a Z0 al centro e si continua con la prova della carta (voci 6 e 7).
+   l'ugello scende a Z0 al centro e si apre da sola la schermata −/+ della voce 6 (`M1851`,
+   opzione del fork `CUSTOM_MENU_MAIN_ZOFFSET_GCODE`). *Indietro* chiede *Salva altezza ugello?*:
+   *Sì* esegue la voce 7, *No* esce senza salvare.
 3. **Solo delta (G33)** e 4. **Solo mesh (G29)**: la singola calibrazione, poi salva, sale a 50 mm
    e chiede con un bip di togliere la sonda. Dopo *Solo delta* rifai *Altezza ugello*.
 5. **Altezza ugello**: solo la prova della carta. Piano a 60 °C, home, sosta a 25 mm con
-   *Togli la sonda*, poi l'ugello scende a Z0 al centro.
+   *Togli la sonda*, poi l'ugello scende a Z0 al centro e si apre la schermata −/+ come sopra.
 6. **Regola altezza ugello**: apre una schermata con i tasti **−** e **+** (babystep Z, 0,0125 mm
    per tocco, aggiorna l'offset della sonda `M851`). Si resta sulla schermata finché un foglio di
    carta frena leggermente, poi si torna indietro.
@@ -97,13 +99,13 @@ la scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i
 software, la procedura guidata dell'offset sonda (resta *Regola altezza ugello*) e la
 calibrazione delta manuale (la fa `G33` con la sonda).
 
-Nelle varianti `4tmc` Linear Advance è disattivato: il TMC2208 standalone dell'estrusore lavora
-in stealthChop e potrebbe perdere passi. Nelle varianti di serie è attivo con K = 0, quindi senza
+Nella variante `4tmc` Linear Advance è disattivato: il TMC2208 standalone dell'estrusore lavora
+in stealthChop e potrebbe perdere passi. Nella variante di serie è attivo con K = 0, quindi senza
 effetto finché non viene calibrato con `M900`.
 
 ### Blocco dei motori
 
-In tutte e quattro le varianti, XYZ restano alimentati dall'accensione, durante
+In tutte e due le varianti, XYZ restano alimentati dall'accensione, durante
 l'inattività e al termine di una stampa da SD. L'estrusore mantiene il timeout
 predefinito di 120 secondi. I comandi espliciti `M84` e `M18` restano validi.
 Controlla il G-code finale dello slicer perché un comando di rilascio senza

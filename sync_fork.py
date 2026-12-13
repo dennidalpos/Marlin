@@ -33,9 +33,7 @@ FORK = "origin"         # dennidalpos/Marlin
 
 # (branch, parent). Parents must come before their children.
 STACK = [
-  ("flsun-q5",              BASE),
-  ("flsun-q5-colorui",      "flsun-q5"),
-  ("flsun-q5-4tmc",         "flsun-q5"),
+  ("flsun-q5-colorui",      BASE),
   ("flsun-q5-4tmc-colorui", "flsun-q5-colorui"),
 ]
 

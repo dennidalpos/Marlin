@@ -33,9 +33,7 @@ FLASH_NAME = "Robin_nano.bin"
 
 # Folder -> local branch. Everything else is read from git and the files.
 VARIANTS = {
-  "MKS-Robin-Nano-v1_FLSUN-Q5_TMC2208-standalone_ClassicUI":   "flsun-q5",
   "MKS-Robin-Nano-v1_FLSUN-Q5_TMC2208-standalone_ColorUI":     "flsun-q5-colorui",
-  "MKS-Robin-Nano-v1_FLSUN-Q5_4xTMC2208-standalone_ClassicUI": "flsun-q5-4tmc",
   "MKS-Robin-Nano-v1_FLSUN-Q5_4xTMC2208-standalone_ColorUI":   "flsun-q5-4tmc-colorui",
 }
 # Probe diagnostics build: same pipeline, its own LEGGIMI (not for printing).
@@ -242,7 +240,7 @@ def render(folder, branch):
     notes.append("- **Menu:** un solo tocco apre la voce (`SINGLE_TOUCH_NAVIGATION`)." if "SINGLE_TOUCH_NAVIGATION" in d
                  else "- **Menu:** il primo tocco seleziona la voce, il secondo la apre.")
     if ram_pct >= 85:
-      notes.append(f"- **RAM al {it_dec(ram_pct)}%:** restano circa {it_dec(free_kb, 0)} KB liberi. Se noti blocchi o riavvii, usa la versione Classic UI.")
+      notes.append(f"- **RAM al {it_dec(ram_pct)}%:** restano circa {it_dec(free_kb, 0)} KB liberi: se noti blocchi o riavvii, segnalalo.")
     if "MESH_EDIT_GFX_OVERLAY" not in d:
       notes.append("- L'editor grafico della mesh delle UI monocromatiche (`MESH_EDIT_GFX_OVERLAY`) è disattivato: la Color UI ha il suo.")
   else:
