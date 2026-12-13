@@ -83,6 +83,7 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 | 5 Altezza ugello | piano a 60 °C, home, prova della carta | 2-3 min |
 | 6 PID ugello / 7 PID piano | `M303 … U1`, poi `M500` | 5-10 min |
 | 8 Calibra touch | `M995`, 4 crocette | 1 min |
+| 9 Test primo layer | senza sonda e con PLA: home, ugello parcheggiato al bordo (X0 Y-95 Z5) dove scalda (piano 60 °C, ugello 210 °C) e spurga 10 mm, poi `G26` dal centro su tutti i punti della mesh con retrazione 3 mm (bowden). Un tocco sullo schermo ferma il disegno | ~15 min (stima) |
 
 **Tarature manuali:** una voce per taratura; i valori cambiano in RAM finché non li salvi.
 
@@ -119,6 +120,10 @@ completo*, *4 Mesh (G29)* completa, *6 PID ugello*, *Interrompi taratura* durant
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
+La voce *9 Test primo layer* (build `587cb40824`, spurgo al bordo e retrazione 3 mm) non è ancora
+stata provata sulla stampante: la versione precedente (`G26` subito dopo l'home, senza spurgo e con
+retrazione 1 mm) colava dall'alto e lasciava fili tra i cerchi.
+
 Nella variante `4tmc` Linear Advance è disattivato: il TMC2208 standalone dell'estrusore lavora
 in stealthChop e potrebbe perdere passi. Nella variante di serie è attivo con K = 0, quindi senza
 effetto finché non viene calibrato con `M900`.
@@ -143,6 +148,34 @@ assi specificati sblocca anche XYZ.
    spostamento manuale.
 4. A calibrazione verificata, prova una stampa breve da SD senza comandi di
    rilascio finali e controlla che XYZ rimangano attivi al termine.
+
+### Profili Cura
+
+Per UltiMaker Cura 5.14 la stampante *Flsun Q5* va configurata con raggio 100 mm, altezza 195 mm e
+i limiti del firmware (accelerazione 1000 mm/s², estrusore 250, jerk 10/5, velocità 200 mm/s).
+
+- **G-code iniziale:** riscalda il piano, `G28`, `G29 L0` e `M420 S1 Z10` (carica e attiva la mesh
+  salvata nello slot 0, **senza sondare**: la sonda va montata a mano), attende le temperature e
+  stende un arco di spurgo di 90° sul bordo.
+- **G-code finale:** retrae, alza, spegne riscaldamenti e ventola, `G28`, poi `M84 E`, che
+  sblocca solo l'estrusore: XYZ restano alimentati.
+- **Profili:**
+
+  | Profilo | Layer | Pareti / riempimento | Ugello / piano | Velocità stampa / parete esterna | Retrazione |
+  | --- | --- | --- | --- | --- | --- |
+  | Q5 PLA 0.2 | 0,2 | 3 / gyroid 15% | 205 °C / 60 °C | 50 / 25 mm/s | 5 mm a 40 mm/s |
+  | Q5 PLA 0.1 | 0,1 (primo 0,2) | 3 / gyroid 15% | 200 °C / 60 °C | 40 / 20 mm/s | 5 mm a 40 mm/s |
+  | Q5 PETG 0.2 | 0,2 | 4 / gyroid 25% | 235 °C / 80 °C | 40 / 25 mm/s | 4 mm a 35 mm/s, z-hop 0,3 |
+  | Q5 PETG 0.1 | 0,1 (primo 0,2) | 4 / gyroid 25% | 230 °C / 80 °C | 35 / 20 mm/s | 4 mm a 35 mm/s, z-hop 0,3 |
+
+  Il PETG resta a 235 °C al massimo perché l'hotend di serie ha il PTFE fino all'ugello; prima di
+  usarlo rifai il PID dell'ugello a 235 °C e del piano a 80 °C. Temperature, retrazione e flusso
+  sono valori di partenza da affinare per ogni filamento con le torri di prova.
+- In Cura conviene disattivare *Preferenze → Generale → rileva automaticamente stampanti USB*: apre
+  la porta seriale della stampante e disturba Pronterface o altri terminali.
+
+I profili esportati (`.curaprofile`, file di configurazione, start/end G-code e istruzioni) stanno
+sul PC di lavoro in `Marlin-q5\firmware\cura\`, fuori da Git.
 
 ## Aggiornamento
 

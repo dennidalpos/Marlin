@@ -28,6 +28,7 @@ Le voci di calibrazione standard di Marlin sono nascoste, così non ci si confon
 | Solo il primo layer (troppo schiacciato o staccato) | **5 Altezza ugello** | 2-3 minuti |
 | Temperatura che oscilla | **6 PID ugello**, **7 PID piano** | 5-10 minuti l'una |
 | Tocchi che non colpiscono la voce giusta | **8 Calibra touch** | 1 minuto |
+| Controllare il primo layer su tutto il piano | **9 Test primo layer** | circa 15 minuti |
 
 ### 1 Flusso rapido
 
@@ -149,7 +150,7 @@ Per alzare o abbassare l'ugello cambia **solo** `M851 Z` (è quello che fa il �
 
 ### 7. Primo layer di prova
 
-Stampa un quadrato sottile di un solo strato, grande quasi quanto il piano.
+Dal display: *Tarature automatiche → 9 Test primo layer*, con la sonda tolta e il PLA caricato. L'ugello scalda e spurga al bordo del piano, poi disegna un solo strato di cerchi e linee su tutti i punti della mesh, partendo dal centro. Tocca lo schermo per fermarlo. In alternativa stampa dallo slicer un quadrato sottile di un solo strato, grande quasi quanto il piano.
 
 | Cosa vedi | Significato | Correzione |
 | --- | --- | --- |
