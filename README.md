@@ -156,26 +156,47 @@ token *fine-grained* sul solo repository `dennidalpos/Marlin` con permessi *Cont
 *Workflows* in scrittura e salvalo come secret `SYNC_TOKEN` (*Settings → Secrets and variables →
 Actions*), oppure aggiorna in locale.
 
-**Locale (rebase dei branch stampanti):** dal checkout `D:\GITHUB\Marlin`
+**Locale.** Un solo repository con più *worktree* git, così il checkout principale resta sempre
+Marlin pubblico e ogni stampante si compila nella propria cartella:
+
+| Cartella | Contenuto |
+| --- | --- |
+| `D:\GITHUB\Marlin` | checkout principale, sempre su `bugfix-2.1.x` (Marlin pubblico, mai modificato) |
+| `D:\GITHUB\Marlin-q5\<branch>` | un worktree per ogni branch stampante (`flsun-q5-colorui`, `flsun-q5-4tmc-colorui`, `flsun-q5-diag`): lì si modifica e si compila |
+| `D:\GITHUB\Marlin-q5\fork-tools` | questo branch: copia di riferimento degli strumenti |
+| `D:\GITHUB\Marlin-q5\firmware` | fuori da git: `.bin` e `LEGGIMI.md` di ogni variante, `calibrazioni\`, `cura\`, `stock-flsun\`, `QUICKCONFIG.md` e le copie degli strumenti in `tools\` |
+
+Per ricreare i worktree su un altro PC, dal checkout principale:
 
 ```powershell
-python firmware/tools/sync_fork.py --dry-run   # cosa cambierebbe, senza toccare nulla
-python firmware/tools/sync_fork.py             # aggiorna bugfix-2.1.x, ribasa, push sul fork
-python firmware/tools/sync_fork.py --build     # come sopra + ricompila tutti i firmware
-python firmware/tools/sync_fork.py --no-push   # solo in locale
+git worktree add ..\Marlin-q5\fork-tools fork-tools
+git worktree add ..\Marlin-q5\flsun-q5-colorui flsun-q5-colorui
+git worktree add ..\Marlin-q5\flsun-q5-4tmc-colorui flsun-q5-4tmc-colorui
 ```
 
-Lo script richiede il working tree pulito. In caso di conflitto annulla il rebase di quel branch,
-non fa push e stampa il comando per risolverlo a mano; dopo averlo risolto si rilancia e riprende
-dai branch rimanenti. `firmware/` è escluso da git: la copia di riferimento dello script è
-[`sync_fork.py`](sync_fork.py) in questo branch.
+[`sync_fork.py`](sync_fork.py) si lancia da qualunque cartella:
 
-Remote del checkout locale: `origin` = questo fork, `upstream` = MarlinFirmware/Marlin
-(push disattivato).
+```powershell
+python D:\GITHUB\Marlin-q5\firmware\tools\sync_fork.py --dry-run          # cosa cambierebbe, senza toccare nulla
+python D:\GITHUB\Marlin-q5\firmware\tools\sync_fork.py                    # aggiorna bugfix-2.1.x e lo pubblica sul fork
+python D:\GITHUB\Marlin-q5\firmware\tools\sync_fork.py --rebase           # ... e riallinea i branch stampanti
+python D:\GITHUB\Marlin-q5\firmware\tools\sync_fork.py --rebase --build   # ... e ricompila tutti i firmware
+python D:\GITHUB\Marlin-q5\firmware\tools\sync_fork.py --no-push          # solo in locale
+```
+
+Senza `--rebase` i branch delle stampanti restano dove sono: si riallineano quando si sceglie.
+Con `--rebase` ogni branch viene ribasato nel proprio worktree, che deve essere senza modifiche
+non salvate. In caso di conflitto lo script annulla il rebase di quel branch, non fa push e stampa
+il comando per risolverlo a mano in quel worktree; dopo averlo risolto si rilancia con `--rebase`
+e riprende dai branch rimanenti. `make_leggimi.py --build` compila ogni variante nel suo worktree
+senza cambiare branch e scrive i risultati in `Marlin-q5\firmware`.
+
+Remote: `origin` = questo fork, `upstream` = MarlinFirmware/Marlin (push disattivato).
 
 ## Nuova stampante
 
-1. `git switch -c <stampante> bugfix-2.1.x` (o da una variante esistente), configura e committa.
+1. Dal checkout principale: `git worktree add ..\Marlin-q5\<stampante> -b <stampante> bugfix-2.1.x`
+   (o da una variante esistente), poi configura e committa in quella cartella.
 2. Aggiungi `("<stampante>", "<branch padre>")` a `STACK` in `sync_fork.py` (padri prima dei figli),
-   qui e nella copia in `firmware/tools/`.
+   qui e nella copia in `Marlin-q5\firmware\tools\`.
 3. `git push -u origin <stampante>` e aggiungi una riga alla tabella sopra.

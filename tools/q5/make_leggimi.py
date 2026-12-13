@@ -1,9 +1,14 @@
 """Write LEGGIMI.md into each FLSUN Q5 firmware folder, reading the data automatically.
 
 Usage (from anywhere, with the Python that has PlatformIO):
-  python firmware/tools/make_leggimi.py            regenerate every LEGGIMI.md
-  python firmware/tools/make_leggimi.py --build    rebuild every variant first, copy
-                                                   Robin_nano.bin, record build.json
+  python make_leggimi.py            regenerate every LEGGIMI.md
+  python make_leggimi.py --build    rebuild every variant first, copy
+                                    Robin_nano.bin, record build.json
+
+Layout: every branch is built in its own git worktree, D:\\GITHUB\\Marlin-q5\\<branch>
+(git worktree add ..\\Marlin-q5\\<branch> <branch>); the output goes to the `firmware` folder
+next to them (D:\\GITHUB\\Marlin-q5\\firmware), found from this script's position: it can run
+from firmware\\tools or from the fork-tools worktree (tools\\q5). No branch is ever switched.
 
 Sources:
   - git: branch commit, Marlin base (merge-base with bugfix-2.1.x), Configuration.h
@@ -24,11 +29,21 @@ import subprocess
 import sys
 from pathlib import Path
 
-FIRMWARE = Path(__file__).resolve().parent.parent
-REPO = FIRMWARE.parent
+HERE = Path(__file__).resolve().parent
+
+
+def find_firmware():
+  """firmware\\tools -> firmware; fork-tools\\tools\\q5 -> the `firmware` folder next to the worktrees."""
+  for p in [HERE.parent, *(a / "firmware" for a in HERE.parents)]:
+    if p.name == "firmware" and p.is_dir():
+      return p
+  sys.exit("No `firmware` folder found next to the worktrees.")
+
+
+FIRMWARE = find_firmware()
+WORKTREES = FIRMWARE.parent          # D:\\GITHUB\\Marlin-q5
 BASE_BRANCH = "bugfix-2.1.x"
 ENV = "mks_robin_nano_v1v2"
-BUILT_BIN = REPO / ".pio" / "build" / ENV / "Robin_nano35.bin"
 FLASH_NAME = "Robin_nano.bin"
 
 # Folder -> local branch. Everything else is read from git and the files.
@@ -42,9 +57,33 @@ DIAG = {
 }
 
 
-def git(*args):
-  return subprocess.run(["git", *args], cwd=REPO, check=True, capture_output=True,
+def find_repo():
+  """Any worktree of the Marlin repository (refs are shared by all of them)."""
+  cands = [HERE, *(WORKTREES / b for b in [*VARIANTS.values(), *DIAG.values(), "fork-tools"]),
+           WORKTREES.parent / "Marlin"]
+  for p in cands:
+    if p.is_dir() and subprocess.run(["git", "rev-parse"], cwd=p, capture_output=True).returncode == 0:
+      return p
+  sys.exit("No Marlin git worktree found.")
+
+
+def git(*args, cwd=None):
+  return subprocess.run(["git", *args], cwd=cwd or REPO, check=True, capture_output=True,
                         text=True, encoding="utf-8").stdout.strip()
+
+
+def worktrees():
+  """Branch -> path of the worktree that has it checked out."""
+  out, path = {}, None
+  for line in git("worktree", "list", "--porcelain").splitlines():
+    if line.startswith("worktree "):
+      path = Path(line[len("worktree "):])
+    elif line.startswith("branch refs/heads/"):
+      out[line[len("branch refs/heads/"):]] = path
+  return out
+
+
+REPO = find_repo()
 
 
 def defines(text):
@@ -68,32 +107,33 @@ def it_dec(x, digits=1):
 
 
 def build_all():
-  if git("status", "--porcelain", "--untracked-files=no"):
-    sys.exit("Working tree has uncommitted changes: commit or stash them before --build.")
-  start = git("branch", "--show-current")
-  try:
-    for folder, branch in {**VARIANTS, **DIAG}.items():
-      print(f"== build {branch}")
-      git("switch", "-q", branch)
-      env = dict(os.environ, PYTHONIOENCODING="utf-8")  # PlatformIO output on a cp1252 console
-      run = subprocess.run([sys.executable, "-m", "platformio", "run", "-e", ENV], cwd=REPO, env=env,
-                           capture_output=True, text=True, encoding="utf-8", errors="replace")
-      log = run.stdout + run.stderr
-      if run.returncode != 0:
-        print(log[-3000:])
-        sys.exit(f"Build failed for {branch}")
-      ram = re.search(r"RAM:.*?used (\d+) bytes from (\d+) bytes", log)
-      fl = re.search(r"Flash:.*?used (\d+) bytes from (\d+) bytes", log)
-      dest = FIRMWARE / folder
-      dest.mkdir(parents=True, exist_ok=True)
-      shutil.copyfile(BUILT_BIN, dest / FLASH_NAME)
-      info = {"env": ENV, "commit": git("rev-parse", "HEAD"), "built": datetime.date.today().isoformat(),
-              "ram_used": int(ram.group(1)), "ram_total": int(ram.group(2)),
-              "flash_used": int(fl.group(1)), "flash_total": int(fl.group(2))}
-      (dest / "build.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8", newline="\n")
-      print(f"   RAM {info['ram_used']}/{info['ram_total']}  Flash {info['flash_used']}/{info['flash_total']}")
-  finally:
-    git("switch", "-q", start)
+  wt = worktrees()
+  targets = {**VARIANTS, **DIAG}
+  for branch in targets.values():
+    if branch not in wt:
+      sys.exit(f"{branch} has no worktree: git worktree add {WORKTREES / branch} {branch}")
+    if git("status", "--porcelain", "--untracked-files=no", cwd=wt[branch]):
+      sys.exit(f"{wt[branch]} has uncommitted changes: commit or stash them before --build.")
+  for folder, branch in targets.items():
+    tree = wt[branch]
+    print(f"== build {branch} in {tree}")
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")  # PlatformIO output on a cp1252 console
+    run = subprocess.run([sys.executable, "-m", "platformio", "run", "-e", ENV], cwd=tree, env=env,
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
+    log = run.stdout + run.stderr
+    if run.returncode != 0:
+      print(log[-3000:])
+      sys.exit(f"Build failed for {branch}")
+    ram = re.search(r"RAM:.*?used (\d+) bytes from (\d+) bytes", log)
+    fl = re.search(r"Flash:.*?used (\d+) bytes from (\d+) bytes", log)
+    dest = FIRMWARE / folder
+    dest.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(tree / ".pio" / "build" / ENV / "Robin_nano35.bin", dest / FLASH_NAME)
+    info = {"env": ENV, "commit": git("rev-parse", "HEAD", cwd=tree), "built": datetime.date.today().isoformat(),
+            "ram_used": int(ram.group(1)), "ram_total": int(ram.group(2)),
+            "flash_used": int(fl.group(1)), "flash_total": int(fl.group(2))}
+    (dest / "build.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8", newline="\n")
+    print(f"   RAM {info['ram_used']}/{info['ram_total']}  Flash {info['flash_used']}/{info['flash_total']}")
 
 
 def build_table(branch, head, base, size, sha, ram, flash, built):
@@ -414,10 +454,10 @@ Base: esempio ufficiale `config/examples/delta/FLSUN/Q5-nano_v1` del repository 
 | File | `{FLASH_NAME}`, {it_int(size)} byte |
 | SHA-256 | `{sha}` |
 
-Per ricompilare tutte le varianti e rigenerare questi file, dalla radice del repo Marlin:
+Ogni variante si compila nel proprio worktree (`D:\\GITHUB\\Marlin-q5\\<branch>`). Per ricompilarle tutte e rigenerare questi file:
 
 ```powershell
-& "$env:LOCALAPPDATA\\Programs\\Python\\Python312\\python.exe" firmware/tools/make_leggimi.py --build
+& "$env:LOCALAPPDATA\\Programs\\Python\\Python312\\python.exe" D:\\GITHUB\\Marlin-q5\\firmware\\tools\\make_leggimi.py --build
 ```
 
 ## Come flashare
