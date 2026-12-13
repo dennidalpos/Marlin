@@ -270,7 +270,7 @@ void _lcd_draw_homing();
 #if ENABLED(BABYSTEPPING)
   #if ENABLED(BABYSTEP_ZPROBE_OFFSET)
     void lcd_babystep_zoffset();
-    #if ENABLED(CUSTOM_MENU_MAIN_ZOFFSET_GCODE)
+    #if ENABLED(Q5_CALIBRATION_MENU)
       void lcd_babystep_zoffset_save();
     #endif
   #else

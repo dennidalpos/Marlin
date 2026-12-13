@@ -116,6 +116,10 @@ void menu_configuration();
   void menu_language();
 #endif
 
+#if ENABLED(Q5_CALIBRATION_MENU)
+  void menu_q5_calibration();
+#endif
+
 #if ANY(CUSTOM_MENU_MAIN, CUSTOM_MENU_CONFIG)
 
   FORCE_INLINE void _lcd_custom_menu_gcode_done() {
@@ -163,15 +167,7 @@ void menu_configuration();
         _CUSTOM_ITEM_MAIN_CONFIRM(N); \
       else \
         _CUSTOM_ITEM_MAIN(N); \
-      _CUSTOM_ZOFFSET_AFTER(N); \
     }while(0)
-
-    // FLSUN Q5 fork option: the probe Z offset screen (-/+) as an item, after item N
-    #if ENABLED(BABYSTEP_ZPROBE_OFFSET) && defined(CUSTOM_MENU_MAIN_ZOFFSET_AFTER)
-      #define _CUSTOM_ZOFFSET_AFTER(N) do{ if (N == CUSTOM_MENU_MAIN_ZOFFSET_AFTER) SUBMENU_F(F(CUSTOM_MENU_MAIN_ZOFFSET_DESC), lcd_babystep_zoffset); }while(0)
-    #else
-      #define _CUSTOM_ZOFFSET_AFTER(N) NOOP
-    #endif
 
     #if HAS_CUSTOM_ITEM_MAIN(1)
       CUSTOM_ITEM_MAIN(1);
@@ -477,6 +473,10 @@ void menu_main() {
         SUBMENU(MSG_CUSTOM_COMMANDS, custom_menus_main);
       #endif
     }
+  #endif
+
+  #if ENABLED(Q5_CALIBRATION_MENU)
+    if (!busy) SUBMENU_F(F(Q5_MENU_TITLE), menu_q5_calibration);
   #endif
 
   #if ENABLED(LED_CONTROL_MENU)
