@@ -1164,6 +1164,10 @@ void GcodeSuite::process_parsed_command(bool no_ok/*=false*/) {
 
       case 999: M999(); break;                                    // M999: Restart after being Stopped
 
+      #if ENABLED(CUSTOM_MENU_MAIN_ZOFFSET_GCODE)
+        case 1851: M1851(); break;                                // M1851: Open the nozzle height (-/+) screen
+      #endif
+
       #if ENABLED(CREALITY_BOOTLOADER_INFO_DUMP)
         case 7422: M7422(); break;                                // M7422: Dump the Creality v4.2.x bootloader info page
       #endif

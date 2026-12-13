@@ -4366,14 +4366,14 @@
   // Quick: center height (G33 P1), saved mesh (slot 0) re-tilted with 3 points (G29 J), save,
   // then remove the probe and go on with the paper test (nozzle height -/+, save). About 3 minutes.
   #define MAIN_MENU_ITEM_1_DESC "Calibrazione rapida"
-  #define MAIN_MENU_ITEM_1_GCODE "M190 S60\nM420 S0\nG28\nG33 P1\nG28\nG29 L0\nM420 S1\nG29 J\nG29 S0\nG29 A\nG29 F10\nM500\nM77\nG0 X0 Y0 Z25 F3000\nM0 Togli la sonda\nG0 Z0 F600\nM117 Regola altezza, poi Salva"
+  #define MAIN_MENU_ITEM_1_GCODE "M190 S60\nM420 S0\nG28\nG33 P1\nG28\nG29 L0\nM420 S1\nG29 J\nG29 S0\nG29 A\nG29 F10\nM500\nM77\nG0 X0 Y0 Z25 F3000\nM0 Togli la sonda\nG0 Z0 F600\nM117 Regola altezza, poi Salva\nM1851"
   #define MAIN_MENU_ITEM_1_CONFIRM          // Show a confirmation dialog before this action
   //#define MAIN_MENU_ITEM_1_IMMEDIATE        // Skip the queue and execute immediately. Rarely needed.
 
   // Complete: center height, full delta calibration (G33), full UBL mesh in slot 0, fade 10 mm,
   // save, then remove the probe and go on with the paper test (nozzle height -/+, save). About 20 minutes.
   #define MAIN_MENU_ITEM_2_DESC "Calibrazione completa"
-  #define MAIN_MENU_ITEM_2_GCODE "M190 S60\nM420 S0\nG28\nG33 P1\nG33\nG28\nG29 P1\nG29 P3\nG29 P3\nG29 S0\nG29 A\nG29 F10\nM500\nM77\nG0 X0 Y0 Z25 F3000\nM0 Togli la sonda\nG0 Z0 F600\nM117 Regola altezza, poi Salva"
+  #define MAIN_MENU_ITEM_2_GCODE "M190 S60\nM420 S0\nG28\nG33 P1\nG33\nG28\nG29 P1\nG29 P3\nG29 P3\nG29 S0\nG29 A\nG29 F10\nM500\nM77\nG0 X0 Y0 Z25 F3000\nM0 Togli la sonda\nG0 Z0 F600\nM117 Regola altezza, poi Salva\nM1851"
   #define MAIN_MENU_ITEM_2_CONFIRM
   //#define MAIN_MENU_ITEM_2_IMMEDIATE
 
@@ -4394,7 +4394,7 @@
   // wait until the clip-on probe is removed (it hangs ~19 mm below the nozzle), then nozzle to Z0
   // at the center. Then "Regola altezza ugello" (-/+) until a sheet of paper drags lightly, then save.
   #define MAIN_MENU_ITEM_5_DESC "Altezza ugello"
-  #define MAIN_MENU_ITEM_5_GCODE "M190 S60\nM77\nG28\nG0 X0 Y0 Z25 F3000\nM0 Togli la sonda\nG0 Z0 F600\nM117 Regola altezza, poi Salva"
+  #define MAIN_MENU_ITEM_5_GCODE "M190 S60\nM77\nG28\nG0 X0 Y0 Z25 F3000\nM0 Togli la sonda\nG0 Z0 F600\nM117 Regola altezza, poi Salva\nM1851"
   #define MAIN_MENU_ITEM_5_CONFIRM
   //#define MAIN_MENU_ITEM_5_IMMEDIATE
 
@@ -4405,6 +4405,14 @@
    */
   #define CUSTOM_MENU_MAIN_ZOFFSET_DESC "Regola altezza ugello"
   #define CUSTOM_MENU_MAIN_ZOFFSET_AFTER 5
+
+  /**
+   * FLSUN Q5 fork option: M1851 opens the same -/+ screen from a script, after the moves
+   * finish (used at the end of items 1, 2 and 5). Back asks "<save item>?" Yes/No:
+   * Yes runs MAIN_MENU_ITEM_<N>_GCODE, both return to the status screen.
+   */
+  #define CUSTOM_MENU_MAIN_ZOFFSET_GCODE     // Add M1851. Requires BABYSTEP_ZPROBE_OFFSET.
+  #define CUSTOM_MENU_MAIN_ZOFFSET_SAVE 6    // Item run by Yes (Salva altezza ugello)
 
   // Save the nozzle height (probe Z offset) and everything else, raise, bed off.
   #define MAIN_MENU_ITEM_6_DESC "Salva altezza ugello"
