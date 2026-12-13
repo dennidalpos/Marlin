@@ -109,9 +109,13 @@ calibra.
 **Stato delle prove.** Il 13/12, con il vecchio menu a voci singole (build `521f1b97b0`), sono stati
 provati *Calibra touch*, la prova della carta con salvataggio e la calibrazione rapida (`G33 P1`,
 `G29 J` su 3 punti, salvataggio, *Togli la sonda*); senza sonda agganciata la calibrazione si annulla
-con *Sondaggio fallito* senza salvare nulla. Il nuovo menu (build `cce5cd2493`, `4tmc` `e1904ca100`)
-è compilato ma **non ancora provato sulla stampante**: prompt Continua/Annulla, schermata −/+ alla
-fine dei flussi, *Interrompi taratura*, flusso completo con PID e voci manuali. Per semplificare sono state tolte la
+con *Sondaggio fallito* senza salvare nulla. Il nuovo menu (build `cce5cd2493`) è stato
+provato sulla stampante il 13/12: *8 Calibra touch*; *Annulla* sul prompt (niente riscaldamento né
+movimenti); *1 Flusso rapido* completo, dal `G33 P1` alla schermata −/+ con *Sì*; *Interrompi
+taratura* durante *7 PID piano* (si ferma subito, PID invariato); *No* sulla schermata −/+ (torna
+l'altezza di prima); *1 Delta: parametri*, *6 E-steps* e *3 Mesh: salva*. Non ancora provati: *2 Flusso
+completo*, *4 Mesh (G29)* completa, *6 PID ugello*, *Interrompi taratura* durante un `G33` e la build
+`4tmc` (`e1904ca100`). Per semplificare sono state tolte la
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
