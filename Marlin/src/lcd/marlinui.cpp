@@ -1850,6 +1850,9 @@ uint8_t expand_u8str_P(char * const outstr, PGM_P const ptpl, const int8_t ind, 
 #if HAS_DISPLAY
 
   void MarlinUI::abort_print() {
+    #if ENABLED(Q5_CALIBRATION_MENU)
+      if (q5_wizard_running()) return q5_abort_wizard();  // FLSUN Q5 fork: Stop also stops a calibration
+    #endif
     #if HAS_MEDIA
       // Aborting a paused SD print parked in M125: don't let resume_print() move back and restart the closed file
       const bool parked_sd_print = TERN0(ADVANCED_PAUSE_FEATURE, marlin.printingIsPaused());
