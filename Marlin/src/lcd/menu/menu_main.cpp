@@ -118,6 +118,7 @@ void menu_configuration();
 
 #if ENABLED(Q5_CALIBRATION_MENU)
   void menu_q5_calibration();
+  void menu_q5_running();
 #endif
 
 #if ANY(CUSTOM_MENU_MAIN, CUSTOM_MENU_CONFIG)
@@ -250,25 +251,20 @@ void menu_configuration();
 #endif // CUSTOM_MENU_MAIN
 
 void menu_main() {
+  #if ENABLED(Q5_CALIBRATION_MENU)
+    // A calibration script is running: only offer to stop it. Stock items that queue G-code
+    // (Auto home, Release media, Change filament, Print from media...) would replace or follow it.
+    if (q5_wizard_running()) return menu_q5_running();
+  #endif
+
   const bool busy = marlin.printingIsActive();
   #if HAS_MEDIA
     const bool card_is_mounted = card.isMounted(),
                card_open = card_is_mounted && card.isFileOpen();
   #endif
 
-  #if ENABLED(Q5_CALIBRATION_MENU)
-    const bool q5_running = q5_wizard_running();
-  #else
-    constexpr bool q5_running = false;
-  #endif
-
   START_MENU();
   BACK_ITEM(MSG_INFO_SCREEN);
-
-  #if ENABLED(Q5_CALIBRATION_MENU)
-    // A calibration script is running: offer to stop it (Pause and Stop print don't stop it)
-    if (q5_running) YESNO_ITEM_F(F("Interrompi taratura"), q5_abort_wizard, nullptr, F("Interrompere la taratura?"));
-  #endif
 
   #if HAS_MEDIA && !defined(MEDIA_MENU_AT_TOP) && !HAS_MARLINUI_ENCODER
     #define MEDIA_MENU_AT_TOP
@@ -396,7 +392,7 @@ void menu_main() {
 
   if (busy) {
     #if MACHINE_CAN_PAUSE
-      if (!q5_running) ACTION_ITEM(MSG_PAUSE_PRINT, ui.pause_print);  // Pause would replace a running Q5 script
+      ACTION_ITEM(MSG_PAUSE_PRINT, ui.pause_print);
     #endif
     #if MACHINE_CAN_STOP
       SUBMENU(MSG_STOP_PRINT, []{
@@ -487,7 +483,7 @@ void menu_main() {
   #endif
 
   #if ENABLED(Q5_CALIBRATION_MENU)
-    if (!busy && !q5_running) SUBMENU_F(F(Q5_MENU_TITLE), menu_q5_calibration);
+    if (!busy) SUBMENU_F(F(Q5_MENU_TITLE), menu_q5_calibration);
   #endif
 
   #if ENABLED(LED_CONTROL_MENU)
