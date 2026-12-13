@@ -305,6 +305,7 @@ inline void clear_menu_history() { screen_history_depth = 0; }
 #endif
 
 #if ENABLED(Q5_CALIBRATION_MENU)
-  bool q5_wizard_running();   // A menu script (wizard) still has commands to run
+  bool q5_wizard_running();   // A Q5 script (wizard) still has commands to run
+  void q5_inject(FSTR_P const fgcode); // Inject a Q5 script, so q5_wizard_running() can tell it apart
   void q5_abort_wizard();     // Replace the rest of it with Q5_WIZARD_ABORT and break heating waits
 #endif
