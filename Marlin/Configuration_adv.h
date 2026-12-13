@@ -4346,8 +4346,8 @@
  *                        remove the clip-on probe, start), M117 shows the current step, and
  *                        the flows that change the nozzle height end on the -/+ screen
  *                        (M1851), whose OK asks to save. Cancel runs Q5_WIZARD_ABORT.
- *                        While a wizard runs, Funzioni Q5 and Pause are hidden and the main
- *                        menu shows "Interrompi taratura"; Stop print does the same.
+ *                        While a wizard runs, the main menu only shows "Interrompi taratura"
+ *                        (items that queue G-code would replace or follow the wizard).
  *  Tarature manuali      Numbered screens to set each calibration by hand, then save.
  *  Sblocca motori        Release X/Y/Z (the effector drops).
  *
