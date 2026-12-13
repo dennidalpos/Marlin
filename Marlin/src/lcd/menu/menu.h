@@ -271,6 +271,7 @@ void _lcd_draw_homing();
   #if ENABLED(BABYSTEP_ZPROBE_OFFSET)
     void lcd_babystep_zoffset();
     #if ENABLED(Q5_CALIBRATION_MENU)
+      extern float q5_zoffset_start;          // Probe Z offset when M1851 opened the -/+ screen
       void lcd_babystep_zoffset_save();
     #endif
   #else
@@ -301,4 +302,9 @@ inline void clear_menu_history() { screen_history_depth = 0; }
 
 #if ANY(CUSTOM_MENU_MAIN, CUSTOM_MENU_CONFIG)
   template<bool> void _lcd_custom_menu_gcode(FSTR_P const fstr);
+#endif
+
+#if ENABLED(Q5_CALIBRATION_MENU)
+  bool q5_wizard_running();   // A menu script (wizard) still has commands to run
+  void q5_abort_wizard();     // Replace the rest of it with Q5_WIZARD_ABORT and break heating waits
 #endif

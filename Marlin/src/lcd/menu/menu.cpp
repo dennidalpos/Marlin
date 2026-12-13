@@ -441,12 +441,15 @@ void scroll_screen_end() {
   #if ENABLED(Q5_CALIBRATION_MENU)
 
     // FLSUN Q5 fork: the -/+ screen opened by M1851. OK asks whether to save (Q5_ZOFFSET_SAVE_GCODE).
+    // No puts back the probe Z offset M1851 started from and runs Q5_ZOFFSET_NOSAVE_GCODE.
+    float q5_zoffset_start;
+
     void lcd_babystep_zoffset_save() {
       if (ui.use_click()) return ui.goto_screen([]{
         MenuItem_confirm::select_screen(
           GET_TEXT_F(MSG_YES), GET_TEXT_F(MSG_NO),
           []{ queue.inject(F(Q5_ZOFFSET_SAVE_GCODE)); ui.return_to_status(); },
-          []{ queue.inject(F("M140 S0")); ui.return_to_status(); },  // Not saved: bed off
+          []{ probe.offset.z = q5_zoffset_start; queue.inject(F(Q5_ZOFFSET_NOSAVE_GCODE)); ui.return_to_status(); },
           F("Salva altezza ugello?")
         );
       });
