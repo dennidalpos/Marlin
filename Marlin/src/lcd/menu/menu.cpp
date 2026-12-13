@@ -438,6 +438,26 @@ void scroll_screen_end() {
     }
   }
 
+  #if ENABLED(CUSTOM_MENU_MAIN_ZOFFSET_GCODE)
+
+    // FLSUN Q5 fork: the -/+ screen opened by M1851. Back asks whether to run the "save" custom item.
+    #define __ZOFFSET_SAVE_ITEM(N, S) MAIN_MENU_ITEM_##N##_##S
+    #define _ZOFFSET_SAVE_ITEM(N, S) __ZOFFSET_SAVE_ITEM(N, S)
+
+    void lcd_babystep_zoffset_save() {
+      if (ui.use_click()) return ui.goto_screen([]{
+        MenuItem_confirm::select_screen(
+          GET_TEXT_F(MSG_YES), GET_TEXT_F(MSG_NO),
+          []{ queue.inject(F(_ZOFFSET_SAVE_ITEM(CUSTOM_MENU_MAIN_ZOFFSET_SAVE, GCODE))); ui.return_to_status(); },
+          ui.return_to_status,
+          F(_ZOFFSET_SAVE_ITEM(CUSTOM_MENU_MAIN_ZOFFSET_SAVE, DESC) "?")
+        );
+      });
+      lcd_babystep_zoffset();
+    }
+
+  #endif
+
 #endif // BABYSTEP_ZPROBE_OFFSET
 
 void _lcd_draw_homing() {

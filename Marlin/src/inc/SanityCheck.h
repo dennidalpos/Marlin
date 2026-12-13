@@ -4199,6 +4199,14 @@ static_assert(_PLUS_TEST(3), "DEFAULT_MAX_ACCELERATION values must be positive."
   #error "CUSTOM_MENU_MAIN requires an LCD controller that implements the menu."
 #endif
 
+#if ENABLED(CUSTOM_MENU_MAIN_ZOFFSET_GCODE)
+  #if !ALL(CUSTOM_MENU_MAIN, HAS_MARLINUI_MENU, BABYSTEP_ZPROBE_OFFSET)
+    #error "CUSTOM_MENU_MAIN_ZOFFSET_GCODE requires CUSTOM_MENU_MAIN, a MarlinUI menu and BABYSTEP_ZPROBE_OFFSET."
+  #elif !defined(CUSTOM_MENU_MAIN_ZOFFSET_SAVE)
+    #error "CUSTOM_MENU_MAIN_ZOFFSET_GCODE requires CUSTOM_MENU_MAIN_ZOFFSET_SAVE (the custom item that saves)."
+  #endif
+#endif
+
 #if ENABLED(CASE_LIGHT_USE_NEOPIXEL) && DISABLED(NEOPIXEL_LED)
   #error "CASE_LIGHT_USE_NEOPIXEL requires NEOPIXEL_LED."
 #endif
