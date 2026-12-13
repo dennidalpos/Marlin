@@ -70,7 +70,7 @@ void GcodeSuite::M1852() {
   }
   ui.return_to_status();
 
-  if (q5_prompt_cancel) queue.inject(F(Q5_WIZARD_ABORT));
+  if (q5_prompt_cancel) q5_inject(F(Q5_WIZARD_ABORT));
 }
 
 #endif // Q5_CALIBRATION_MENU

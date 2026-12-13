@@ -43,14 +43,28 @@
 void _ubl_goto_map_screen();        // menu_ubl.cpp
 void menu_advanced_temperature();   // menu_advanced.cpp
 
-// A menu script still has commands to run. Injecting another one would replace them.
-bool q5_wizard_running() { return queue.injected_commands_P != nullptr; }
+// The Q5 script injected last. Other injected commands are not a wizard: Pause, for one,
+// leaves "M24" queued while it waits, and Stop must then abort the print as usual.
+static const char *q5_script_start, *q5_script_end;    // PROGMEM
+
+// A Q5 script still has commands to run. Injecting another one would replace them.
+bool q5_wizard_running() {
+  const char * const p = queue.injected_commands_P;
+  return p && q5_script_start && p >= q5_script_start && p <= q5_script_end;
+}
+
+// Inject a Q5 script (wizard or abort commands), replacing any injected commands still queued
+void q5_inject(FSTR_P const fgcode) {
+  q5_script_start = FTOP(fgcode);
+  q5_script_end = q5_script_start + strlen_P(q5_script_start);
+  queue.inject(fgcode);
+}
 
 // Replace the rest of the running script with Q5_WIZARD_ABORT. M303, M190 and M109 stop at
 // once (as with M108); G33 and G29 finish the command in progress first.
 void q5_abort_wizard() {
   if (!q5_wizard_running()) return ui.return_to_status();   // Already over: nothing to stop
-  queue.inject(F(Q5_WIZARD_ABORT));
+  q5_inject(F(Q5_WIZARD_ABORT));
   marlin.end_waiting();
   ui.set_status(F("Interruzione in corso..."));
   ui.return_to_status();
@@ -58,7 +72,7 @@ void q5_abort_wizard() {
 
 // Queue a script and follow it on the status screen. Never over a running one.
 static void q5_run(FSTR_P const fgcode) {
-  if (!q5_wizard_running()) queue.inject(fgcode);
+  if (!q5_wizard_running()) q5_inject(fgcode);
   ui.return_to_status();
 }
 
