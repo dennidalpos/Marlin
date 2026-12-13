@@ -4302,100 +4302,118 @@
 // @section custom main menu
 
 // Custom Menu: Main Menu
-#define CUSTOM_MENU_MAIN
+//#define CUSTOM_MENU_MAIN
 #if ENABLED(CUSTOM_MENU_MAIN)
-  #define CUSTOM_MENU_MAIN_TITLE "Funzioni Q5"
-  //#define CUSTOM_MENU_MAIN_SCRIPT_DONE "M117 User Script Done"
+  //#define CUSTOM_MENU_MAIN_TITLE "Custom Commands"
+  #define CUSTOM_MENU_MAIN_SCRIPT_DONE "M117 User Script Done"
   #define CUSTOM_MENU_MAIN_SCRIPT_AUDIBLE_FEEDBACK
-  #define CUSTOM_MENU_MAIN_SCRIPT_RETURN     // Return to status screen after a script
+  //#define CUSTOM_MENU_MAIN_SCRIPT_RETURN   // Return to status screen after a script
   #define CUSTOM_MENU_MAIN_ONLY_IDLE         // Only show custom menu when the machine is idle
 
-  // FLSUN Q5 calibration items, in the order they are used. Items 1-4 need the stock clip-on
-  // probe attached before confirming; a probing failure aborts the rest (PROBE_FAIL_SCRIPT_ABORT).
-  // Bed at 60°C, nozzle cold. M190 starts the print job timer (PRINTJOB_TIMER_AUTOSTART), so the
-  // menus stay locked while probing; M77 unlocks them for the paper test.
-
-  // Quick: center height (G33 P1), saved mesh (slot 0) re-tilted with 3 points (G29 J), save,
-  // then remove the probe and go on with the paper test (nozzle height -/+, save). About 3 minutes.
-  #define MAIN_MENU_ITEM_1_DESC "Calibrazione rapida"
-  #define MAIN_MENU_ITEM_1_GCODE "M190 S60\nM420 S0\nG28\nG33 P1\nG28\nG29 L0\nM420 S1\nG29 J\nG29 S0\nG29 A\nG29 F10\nM500\nM77\nG0 X0 Y0 Z25 F3000\nM0 Togli la sonda\nG0 Z0 F600\nM117 Regola altezza, poi Salva\nM1851"
-  #define MAIN_MENU_ITEM_1_CONFIRM          // Show a confirmation dialog before this action
+  #define MAIN_MENU_ITEM_1_DESC "Home & UBL Info"
+  #define MAIN_MENU_ITEM_1_GCODE "G28\nG29 W"
+  //#define MAIN_MENU_ITEM_1_CONFIRM          // Show a confirmation dialog before this action
   //#define MAIN_MENU_ITEM_1_IMMEDIATE        // Skip the queue and execute immediately. Rarely needed.
 
-  // Complete: center height, full delta calibration (G33), full UBL mesh in slot 0, fade 10 mm,
-  // save, then remove the probe and go on with the paper test (nozzle height -/+, save). About 20 minutes.
-  #define MAIN_MENU_ITEM_2_DESC "Calibrazione completa"
-  #define MAIN_MENU_ITEM_2_GCODE "M190 S60\nM420 S0\nG28\nG33 P1\nG33\nG28\nG29 P1\nG29 P3\nG29 P3\nG29 S0\nG29 A\nG29 F10\nM500\nM77\nG0 X0 Y0 Z25 F3000\nM0 Togli la sonda\nG0 Z0 F600\nM117 Regola altezza, poi Salva\nM1851"
-  #define MAIN_MENU_ITEM_2_CONFIRM
+  #define MAIN_MENU_ITEM_2_DESC "Preheat for " PREHEAT_1_LABEL
+  #define MAIN_MENU_ITEM_2_GCODE "M140 S" STRINGIFY(PREHEAT_1_TEMP_BED) "\nM104 S" STRINGIFY(PREHEAT_1_TEMP_HOTEND)
+  //#define MAIN_MENU_ITEM_2_CONFIRM
   //#define MAIN_MENU_ITEM_2_IMMEDIATE
 
-  // Delta only: center height and full delta calibration, saved mesh reloaded, save, raise,
-  // beep: remove the probe. Then redo the nozzle height (item 5).
-  #define MAIN_MENU_ITEM_3_DESC "Solo delta (G33)"
-  #define MAIN_MENU_ITEM_3_GCODE "M190 S60\nM420 S0\nG28\nG33 P1\nG33\nG28\nG29 L0\nG29 A\nG29 F10\nM140 S0\nM500\nG0 X0 Y0 Z50 F3000\nM117 Togli la sonda\nM300 S1000 P500"
-  #define MAIN_MENU_ITEM_3_CONFIRM
+  //#define MAIN_MENU_ITEM_3_DESC "Preheat for " PREHEAT_2_LABEL
+  //#define MAIN_MENU_ITEM_3_GCODE "M140 S" STRINGIFY(PREHEAT_2_TEMP_BED) "\nM104 S" STRINGIFY(PREHEAT_2_TEMP_HOTEND)
+  //#define MAIN_MENU_ITEM_3_CONFIRM
   //#define MAIN_MENU_ITEM_3_IMMEDIATE
 
-  // Mesh only: full UBL mesh in slot 0, fade 10 mm, save, raise, beep: remove the probe.
-  #define MAIN_MENU_ITEM_4_DESC "Solo mesh (G29)"
-  #define MAIN_MENU_ITEM_4_GCODE "M190 S60\nM420 S0\nG28\nG29 P1\nG29 P3\nG29 P3\nG29 S0\nG29 A\nG29 F10\nM140 S0\nM500\nG0 X0 Y0 Z50 F3000\nM117 Togli la sonda\nM300 S1000 P500"
-  #define MAIN_MENU_ITEM_4_CONFIRM
+  //#define MAIN_MENU_ITEM_4_DESC "Heat Bed/Home/Level"
+  //#define MAIN_MENU_ITEM_4_GCODE "M140 S" STRINGIFY(PREHEAT_2_TEMP_BED) "\nG28\nG29"
+  //#define MAIN_MENU_ITEM_4_CONFIRM
   //#define MAIN_MENU_ITEM_4_IMMEDIATE
 
-  // Nozzle height (first layer) on its own, with confirmation. Bed at 60°C, home, stop at Z25 and
-  // wait until the clip-on probe is removed (it hangs ~19 mm below the nozzle), then nozzle to Z0
-  // at the center. Then "Regola altezza ugello" (-/+) until a sheet of paper drags lightly, then save.
-  #define MAIN_MENU_ITEM_5_DESC "Altezza ugello"
-  #define MAIN_MENU_ITEM_5_GCODE "M190 S60\nM77\nG28\nG0 X0 Y0 Z25 F3000\nM0 Togli la sonda\nG0 Z0 F600\nM117 Regola altezza, poi Salva\nM1851"
-  #define MAIN_MENU_ITEM_5_CONFIRM
+  //#define MAIN_MENU_ITEM_5_DESC "Home & Info"
+  //#define MAIN_MENU_ITEM_5_GCODE "G28\nM503"
+  //#define MAIN_MENU_ITEM_5_CONFIRM
   //#define MAIN_MENU_ITEM_5_IMMEDIATE
+#endif
 
-  /**
-   * FLSUN Q5 fork option: after item N, add an item that opens the probe Z offset screen
-   * (Babystep probe Z): -/+ buttons, live value, 1 step (0.0125 mm) per tap. With
-   * BABYSTEP_ZPROBE_OFFSET it also moves the nozzle. Back returns to this menu.
-   */
-  #define CUSTOM_MENU_MAIN_ZOFFSET_DESC "Regola altezza ugello"
-  #define CUSTOM_MENU_MAIN_ZOFFSET_AFTER 5
+// @section flsun q5 calibration menu
 
-  /**
-   * FLSUN Q5 fork option: M1851 opens the same -/+ screen from a script, after the moves
-   * finish (used at the end of items 1, 2 and 5). Back asks "<save item>?" Yes/No:
-   * Yes runs MAIN_MENU_ITEM_<N>_GCODE, both return to the status screen.
-   */
-  #define CUSTOM_MENU_MAIN_ZOFFSET_GCODE     // Add M1851. Requires BABYSTEP_ZPROBE_OFFSET.
-  #define CUSTOM_MENU_MAIN_ZOFFSET_SAVE 6    // Item run by Yes (Salva altezza ugello)
+/**
+ * FLSUN Q5 fork: "Funzioni Q5" in the main menu, shown only while the printer is idle.
+ *
+ *  Tarature automatiche  Numbered wizards. Each one runs to the end from the display: M1852
+ *                        shows a Continue / Cancel prompt wherever you must act (mount or
+ *                        remove the clip-on probe, start), M117 shows the current step, and
+ *                        the flows that change the nozzle height end on the -/+ screen
+ *                        (M1851), whose OK asks to save. Cancel runs Q5_WIZARD_ABORT.
+ *  Tarature manuali      Numbered screens to set each calibration by hand, then save.
+ *  Sblocca motori        Release X/Y/Z (the effector drops).
+ *
+ * The clip-on probe hangs ~19 mm below the nozzle: every wizard asks for it before probing and
+ * asks to remove it before the nozzle goes down. Bed at 60°C for probing. M190 starts the print
+ * job timer (PRINTJOB_TIMER_AUTOSTART), which locks the menus; M77 or M140 S0 unlock them.
+ *
+ * Requires a MarlinUI menu, DELTA_AUTO_CALIBRATION, AUTO_BED_LEVELING_UBL, BABYSTEP_ZPROBE_OFFSET.
+ */
+#define Q5_CALIBRATION_MENU
+#if ENABLED(Q5_CALIBRATION_MENU)
+  #define Q5_MENU_TITLE "Funzioni Q5"
 
-  // Save the nozzle height (probe Z offset) and everything else, raise, bed off.
-  #define MAIN_MENU_ITEM_6_DESC "Salva altezza ugello"
-  #define MAIN_MENU_ITEM_6_GCODE "M500\nG0 Z50 F600\nM140 S0\nM117 Altezza salvata\nM300 S1000 P300"
-  //#define MAIN_MENU_ITEM_6_CONFIRM
-  //#define MAIN_MENU_ITEM_6_IMMEDIATE
+  // Run by Cancel in an M1852 prompt, in place of the rest of the wizard.
+  #define Q5_WIZARD_ABORT "M104 S0\nM140 S0\nM77\nM117 Taratura annullata\nM300 S880 P300"
 
-  // Release X/Y/Z (the effector drops), with confirmation. X/Y/Z are held from startup
-  // (STARTUP_COMMANDS), so no "lock" item is needed: homing powers them again.
-  #define MAIN_MENU_ITEM_7_DESC "Sblocca motori"
-  #define MAIN_MENU_ITEM_7_GCODE "M84 X Y Z\nM117 Motori sbloccati"
-  #define MAIN_MENU_ITEM_7_CONFIRM
-  //#define MAIN_MENU_ITEM_7_IMMEDIATE
-
-  /**
-   * FLSUN Q5 fork option: when probing fails while a menu script is running (injected
-   * G-code), replace the rest of the script with these commands, so nothing is saved.
-   */
+  // When probing fails in a wizard, replace the rest of the script with these commands, so nothing is saved.
   #define PROBE_FAIL_SCRIPT_ABORT "M140 S0\nM104 S0\nM117 Sondaggio fallito: annullato\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300"
 
-  /**
-   * FLSUN Q5 fork option: keep calibration only in this menu. Hides the stock menus that
-   * repeat it: Probe and Level, Configuration > Delta Calibration and Configuration >
-   * Kinematics settings. G33, G29, M851 and M665 still work from a host.
-   */
+  // Keep calibration only in this menu: hide Probe and Level, Configuration > Delta Calibration and
+  // Configuration > Kinematics settings. G33, G29, M851 and M665 still work from a host.
   #define HIDE_STOCK_CALIBRATION_MENUS
 
-  #define MAIN_MENU_ITEM_8_DESC "Calibra touch"        // FLSUN Q5 Color UI: tap the 4 crosses, saved to EEPROM
-  #define MAIN_MENU_ITEM_8_GCODE "M995"
-  //#define MAIN_MENU_ITEM_8_CONFIRM
-  //#define MAIN_MENU_ITEM_8_IMMEDIATE
+  // Run by "Yes" when leaving the -/+ screen opened by M1851: save, raise, bed off.
+  #define Q5_ZOFFSET_SAVE_GCODE "M500\nG0 Z50 F600\nM140 S0\nM117 Altezza salvata\nM300 S1000 P300"
+
+  // Last step of the flows that change the nozzle height: unlock the menus, ask to remove the probe,
+  // nozzle to Z0 at the center, then the -/+ screen (paper test).
+  #define _Q5_NOZZLE_STEP(S) "M77\nG0 X0 Y0 Z25 F3000\nM1852 Togli la sonda\nG0 Z0 F600\nM117 " S " Carta: -/+ poi OK\nM1851"
+
+  // Mesh: full UBL mesh in slot 0, fade 10 mm, save.
+  #define _Q5_MESH "G28\nG29 P1\nG29 P3\nG29 P3\nG29 S0\nG29 A\nG29 F10\nM500\n"
+
+  // PID: nozzle at 210°C with the part fan on as when printing, bed at 60°C. U1 applies the result.
+  #define _Q5_PID_HOTEND "M106 S255\nM303 E0 S210 C8 U1\nM107\n"
+  #define _Q5_PID_BED    "M303 E-1 S60 C8 U1\n"
+
+  // 1. Quick (~5 min): center height (G33 P1), saved mesh re-tilted with 3 points (G29 J), nozzle height.
+  #define Q5_AUTO_1_DESC "1 Flusso rapido"
+  #define Q5_AUTO_1_GCODE "M1852 Rapida: monta la sonda\nM190 S60\nM117 1/3 Altezza delta\nM420 S0\nG28\nG33 P1\nG28\nM117 2/3 Mesh 3 punti\nG29 L0\nM420 S1\nG29 J\nG29 S0\nG29 A\nG29 F10\nM500\n" _Q5_NOZZLE_STEP("3/3")
+
+  // 2. Complete (~45 min): PID nozzle and bed, full delta (G33), full mesh, nozzle height.
+  #define Q5_AUTO_2_DESC "2 Flusso completo"
+  #define Q5_AUTO_2_GCODE "M1852 Completa: togli la sonda\nG28\nM117 1/5 PID ugello\n" _Q5_PID_HOTEND "M117 2/5 PID piano\n" _Q5_PID_BED "M500\nM190 S60\nM1852 Monta la sonda\nM117 3/5 Delta G33\nM420 S0\nG28\nG33 P1\nG33\nM117 4/5 Mesh G29\n" _Q5_MESH _Q5_NOZZLE_STEP("5/5")
+
+  // 3. Delta only: center height and full delta calibration, saved mesh reloaded, nozzle height.
+  #define Q5_AUTO_3_DESC "3 Delta (G33)"
+  #define Q5_AUTO_3_GCODE "M1852 Delta: monta la sonda\nM190 S60\nM117 1/2 Delta G33\nM420 S0\nG28\nG33 P1\nG33\nG28\nG29 L0\nG29 A\nG29 F10\nM500\n" _Q5_NOZZLE_STEP("2/2")
+
+  // 4. Mesh only: full UBL mesh in slot 0. The nozzle height does not change.
+  #define Q5_AUTO_4_DESC "4 Mesh (G29)"
+  #define Q5_AUTO_4_GCODE "M1852 Mesh: monta la sonda\nM190 S60\nM117 Mesh G29\nM420 S0\n" _Q5_MESH "M140 S0\nG0 X0 Y0 Z50 F3000\nM1852 Togli la sonda\nM117 Mesh salvata\nM300 S1000 P500"
+
+  // 5. Nozzle height (first layer): probe off, bed at 60°C, home, nozzle to Z0, -/+ screen.
+  #define Q5_AUTO_5_DESC "5 Altezza ugello"
+  #define Q5_AUTO_5_GCODE "M1852 Altezza: togli la sonda\nM190 S60\nM77\nG28\nG0 X0 Y0 Z5 F3000\nG0 Z0 F600\nM117 Carta: -/+ poi OK\nM1851"
+
+  // 6. Nozzle PID, save.
+  #define Q5_AUTO_6_DESC "6 PID ugello"
+  #define Q5_AUTO_6_GCODE "M1852 PID ugello: togli la sonda\nG28\nM117 PID ugello\n" _Q5_PID_HOTEND "M500\nM117 PID ugello salvato\nM300 S1000 P500"
+
+  // 7. Bed PID (~10 min), save.
+  #define Q5_AUTO_7_DESC "7 PID piano"
+  #define Q5_AUTO_7_GCODE "M1852 Avvio PID piano?\nM117 PID piano\n" _Q5_PID_BED "M500\nM117 PID piano salvato\nM300 S1000 P500"
+
+  // 8. Touch screen calibration: tap the 4 crosses, saved to EEPROM.
+  #define Q5_AUTO_8_DESC "8 Calibra touch"
+  #define Q5_AUTO_8_GCODE "M995"
 #endif
 
 // @section custom config menu
