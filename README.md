@@ -57,19 +57,27 @@ l'ugello di x mm cambia l'offset sonda **oppure** l'altezza, mai entrambi.
 ### Menu
 
 Il menu **Funzioni Q5** (menu principale, a stampante ferma) ha le stesse voci, nello stesso ordine,
-in tutte e quattro le varianti:
+in tutte e quattro le varianti, nell'ordine in cui si usano durante la taratura:
 
-1. **Calibrazione automatica**: con la sonda agganciata, `G33` e mesh UBL, poi salva.
+1. **Calibrazione automatica**: con la sonda agganciata, `G33` e mesh UBL, poi salva. Durante il
+   ciclo il menu resta in modalità stampa (*Regola*), così non si avviano altre voci per errore.
 2. **Altezza ugello** (con conferma): piano a 60 °C, home, sosta a 25 mm con il messaggio
-   *Togli la sonda*; dopo il tocco/clic l'ugello scende a Z0 al centro. Regola con
-   *Sonda e livella → Babystep sonda Z* finché un foglio di carta frena leggermente.
-3. **Salva altezza ugello**: `M500`, l'effettore sale a 50 mm, piano spento.
-4. **Sblocca motori** (con conferma).
-5. **Calibra touch** (solo Color UI): tocca in ordine le 4 crocette; i valori si salvano da soli.
+   *Togli la sonda*; dopo il tocco/clic l'ugello scende a Z0 al centro. Ferma il timer di stampa
+   (`M77`), così il menu resta quello normale.
+3. **Abbassa ugello 0.025** e 4. **Alza ugello 0.025**: `M290`, spostano l'ugello e aggiornano
+   l'offset della sonda (`M851`). Ripeti finché un foglio di carta frena leggermente; ogni tocco
+   riporta alla schermata principale. *Sonda e livella → Babystep sonda Z* fa lo stesso a passi più fini.
+5. **Salva altezza ugello**: `M500`, l'effettore sale a 50 mm, piano spento.
+6. **Sblocca motori** (con conferma).
+7. **Calibra touch** (solo Color UI): tocca in ordine le 4 crocette; i valori si salvano da soli.
+
+Prima di questa versione `M190` nella voce *Altezza ugello* avviava il timer di stampa e il menu
+mostrava *Regola* / *Arresta stampa* al posto di *Sonda e livella* e *Funzioni Q5*.
 
 Se i tocchi attivano la voce accanto a quella premuta, il touch non è calibrato: prima di usare il
 menu tieni premuto 2-3 secondi un punto vuoto della schermata principale (oppure invia `M995`) e
-calibra. Le voci 2, 3 e 5 non sono ancora state provate sulla stampante. Per semplificare sono state tolte
+calibra. *Calibra touch* e il percorso *Altezza ugello* → *Salva altezza ugello* sono stati provati
+il 13/12 sulla build precedente; le voci 3 e 4 e il nuovo comportamento del menu non ancora. Per semplificare sono state tolte
 la scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa
 software, la procedura guidata dell'offset sonda (restano il babystep Z e *Offset Z sonda*) e la
 calibrazione delta manuale (la fa `G33` con la sonda).
