@@ -64,12 +64,15 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 
 - Quando serve un intervento (montare o togliere la sonda, avviare) compare una schermata con il
   messaggio e i tasti **✓ Continua** / **✗ Annulla** (`M1852`). *Annulla* salta il resto: piano e
-  ugello spenti, timer fermo, niente salvato.
-- La riga di stato mostra il passo, per esempio `2/3 Mesh 3 punti`. Durante le misure il menu resta
-  in modalità stampa (*Regola*), così non si avviano altre voci per errore.
+  ugello spenti, timer fermo, niente salvato, valori salvati ricaricati (`M501`).
+- La riga di stato mostra il passo, per esempio `2/3 Mesh 3 punti`.
+- Per fermare una procedura in corso: menu principale → **Interrompi taratura** (in cima), oppure
+  *Arresta stampa*. Riscaldamenti e PID si fermano subito; un `G33` o `G29` già iniziato finisce
+  prima. Mentre una procedura è in corso *Funzioni Q5* e *Pausa* sono nascosti, così non se ne
+  avvia un'altra che sostituirebbe quella in corso.
 - I flussi 1, 2, 3 e la voce 5 finiscono con *Togli la sonda*, l'ugello a Z0 al centro e la
   schermata **−/+** (`M1851`, babystep Z, 0,0125 mm per tocco, aggiorna `M851`). **OK** chiede
-  *Salva altezza ugello?*: *Sì* salva, sale a 50 mm e spegne il piano; *No* spegne solo il piano.
+  *Salva altezza ugello?*: *Sì* salva, sale a 50 mm e spegne il piano; *No* rimette l'altezza di prima, sale e spegne il piano.
 
 | Voce | Cosa fa | Durata |
 | --- | --- | --- |
@@ -85,9 +88,9 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 
 | Voce | Cosa fa |
 | --- | --- |
-| 1 Delta: parametri | H, Ex/Ey/Ez, raggio, angoli torri, braccio. Azzera la mesh in RAM: poi rifai *4 Mesh* |
+| 1 Delta: parametri | H, Ex/Ey/Ez, raggio, angoli torri, braccio. La mesh resta: dopo una correzione grande rifai *4 Mesh* |
 | 2 Mesh: modifica punti | chiede *Sonda tolta?*, home, mappa dei punti con regolazione a carta (`G29 P4`) |
-| 3 Mesh: salva | `G29 S0` e `M500` |
+| 3 Mesh: salva | `G29 S0` e `M500`, solo se è caricata una mesh valida |
 | 4 Altezza ugello -/+ | chiede *Sonda tolta?*, home, ugello a Z0 al centro, schermata −/+ |
 | 5 PID: valori | Kp, Ki, Kd di ugello e piano |
 | 6 E-steps | passi/mm dell'estrusore |
@@ -106,9 +109,9 @@ calibra.
 **Stato delle prove.** Il 13/12, con il vecchio menu a voci singole (build `521f1b97b0`), sono stati
 provati *Calibra touch*, la prova della carta con salvataggio e la calibrazione rapida (`G33 P1`,
 `G29 J` su 3 punti, salvataggio, *Togli la sonda*); senza sonda agganciata la calibrazione si annulla
-con *Sondaggio fallito* senza salvare nulla. Il nuovo menu (build `2b2c745fa0`, `4tmc` `9b963a7859`)
+con *Sondaggio fallito* senza salvare nulla. Il nuovo menu (build `cce5cd2493`, `4tmc` `e1904ca100`)
 è compilato ma **non ancora provato sulla stampante**: prompt Continua/Annulla, schermata −/+ alla
-fine dei flussi, flusso completo con PID e voci manuali. Per semplificare sono state tolte la
+fine dei flussi, *Interrompi taratura*, flusso completo con PID e voci manuali. Per semplificare sono state tolte la
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 

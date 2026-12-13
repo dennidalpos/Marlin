@@ -9,11 +9,11 @@ Le voci di calibrazione standard di Marlin sono nascoste, così non ci si confon
 
 ## Prima di tutto
 
-- **Comandi a schermo:** quando serve un tuo intervento compare una schermata *Funzioni Q5* con il messaggio (per esempio *Monta la sonda*) e due tasti: **✓ Continua** e **✗ Annulla**. *Annulla* interrompe la procedura: piano e ugello si spengono e non viene salvato niente.
+- **Comandi a schermo:** quando serve un tuo intervento compare una schermata *Funzioni Q5* con il messaggio (per esempio *Monta la sonda*) e due tasti: **✓ Continua** e **✗ Annulla**. *Annulla* interrompe la procedura: piano e ugello si spengono, non viene salvato niente e tornano i valori salvati (`M501`).
+- **Fermare una procedura in corso:** menu principale → **Interrompi taratura** (in cima), oppure *Arresta stampa*. Riscaldamenti e PID si fermano subito; una misura `G33` o `G29` già iniziata finisce prima di fermarsi. Mentre una procedura è in corso *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra per errore.
 - **Avanzamento:** la riga di stato mostra il passo in corso, per esempio `2/3 Mesh 3 punti`.
 - **Sonda:** la procedura chiede da sola quando agganciarla e quando toglierla. Fallo solo quando lo chiede.
 - **Piano:** le misure si fanno con il piano a 60 °C.
-- **Durante le misure** il menu mostra *Regola* / *Arresta stampa*: è normale, aspetta la fine.
 - **Se una misura fallisce** compaiono *Sondaggio fallito: annullato* e tre bip: non viene salvato niente. Controlla la sonda e riprova.
 - **Dopo un aggiornamento del firmware** controlla che la stampante ricordi ancora la sua taratura (vedi in fondo).
 
@@ -53,7 +53,7 @@ Chiude i flussi 1, 2, 3 e la voce 5. Si apre da sola la schermata con i tasti **
 2. **−** abbassa l'ugello, **+** lo alza (ogni tocco circa 0,01 mm). Muovi la carta mentre regoli: deve **frenare leggermente**, senza strapparsi.
 3. Tocca **OK**: compare **Salva altezza ugello?**
    - **Sì** salva, l'ugello sale e il piano si spegne.
-   - **No** esce senza salvare e spegne il piano.
+   - **No** rimette l'altezza di prima, l'ugello sale e il piano si spegne.
 
 Il primo layer si può correggere anche durante la stampa, da *Regola*, poi *Tarature manuali → 7 Salva impostazioni* a stampa finita.
 
@@ -65,9 +65,9 @@ I valori cambiano subito ma solo in memoria: per tenerli usa **7 Salva impostazi
 
 | Voce | Cosa fa |
 | --- | --- |
-| **1 Delta: parametri** | altezza H, finecorsa Ex/Ey/Ez, raggio, angoli torri Tx/Ty/Tz, braccio. Cambiarli azzera la mesh in memoria: dopo rifai *4 Mesh (G29)*. |
+| **1 Delta: parametri** | altezza H, finecorsa Ex/Ey/Ez, raggio, angoli torri Tx/Ty/Tz, braccio. La mesh resta: dopo una correzione grande rifai *4 Mesh (G29)*. |
 | **2 Mesh: modifica punti** | chiede *Sonda tolta?*, fa l'homing e apre la mappa: scegli un punto, l'ugello ci va e regoli l'altezza con la carta. |
-| **3 Mesh: salva** | salva la mesh modificata nello slot 0 e le impostazioni. |
+| **3 Mesh: salva** | salva la mesh modificata nello slot 0 e le impostazioni. Se non c'è una mesh valida caricata (per esempio dopo `M502`) non salva e lo dice. |
 | **4 Altezza ugello -/+** | chiede *Sonda tolta?*, homing, ugello al centro su Z0, poi la stessa schermata −/+ della prova della carta (senza scaldare il piano). |
 | **5 PID: valori** | Kp, Ki, Kd di ugello e piano. |
 | **6 E-steps** | passi/mm dell'estrusore (vedi *3. Passi estrusore* sotto). |

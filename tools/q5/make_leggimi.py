@@ -298,7 +298,9 @@ def render(folder, branch):
     cal_steps = f"""2. Calibrazione da {a}* (guida breve: `QUICKCONFIG.md` in questa cartella). Ogni procedura va avanti da
    sola fino alla fine: dove serve un tuo intervento compare una schermata con **✓ Continua** e **✗ Annulla**
    (monta/togli la sonda), la riga di stato mostra il passo (es. `2/3 Mesh 3 punti`). *Annulla* spegne piano e ugello,
-   ferma il timer e non salva niente.
+   ferma il timer, non salva niente e ricarica i valori salvati (`M501`). Per fermare una procedura in corso:
+   menu principale → *Interrompi taratura* (o *Arresta stampa*); `G33`/`G29` già iniziati finiscono prima di fermarsi.
+   Durante una procedura *Funzioni Q5* e *Pausa* sono nascosti.
    - *1 Flusso rapido* (controllo periodico, circa 5 minuti): monta la sonda, piano a 60 °C, `G33 P1`, la mesh dello
      slot 0 viene ricaricata e riallineata con 3 punti (`G29 J`), `M500`, poi altezza ugello.
    - *2 Flusso completo* (prima installazione o meccanica cambiata, circa 45 minuti): senza sonda PID ugello
@@ -315,9 +317,9 @@ def render(folder, branch):
    togliere la sonda (sporge circa 19 mm sotto l'ugello); con ✓ l'ugello scende a Z0 al centro e si apre da sola la
    schermata **−/+** (babystep Z, 0,0125 mm per tocco, aggiorna `M851`). Con un foglio di carta sotto l'ugello tocca
    finché la carta frena leggermente, poi **OK**: **Salva altezza ugello?** *Sì* salva (`M500`), sale a 50 mm e spegne
-   il piano; *No* spegne solo il piano. A mano: *{menu} → Tarature manuali → 4 Altezza ugello -/+*.
+   il piano; *No* rimette l'altezza di prima, sale e spegne il piano. A mano: *{menu} → Tarature manuali → 4 Altezza ugello -/+*.
    - *{menu} → Tarature manuali*: i valori cambiano in RAM; *7 Salva impostazioni* li salva, *8 Annulla modifiche*
-     ricarica quelli salvati. *1 Delta: parametri* azzera la mesh in RAM: dopo, rifai *4 Mesh*.
+     ricarica quelli salvati. *1 Delta: parametri* tiene la mesh: dopo una correzione grande rifai *4 Mesh*.
      *2 Mesh: modifica punti* (sonda tolta) corregge i singoli punti con la carta, poi *3 Mesh: salva*."""
   elif auto_cal:
     cal_steps = f"""2. Calibrazione dal menu *{menu}* (guida breve: `QUICKCONFIG.md` in questa cartella):
