@@ -4369,25 +4369,38 @@
 
   // Nozzle height (first layer), with confirmation. Bed at 60°C, home, stop at Z25 and wait
   // until the clip-on probe is removed (it hangs ~19 mm below the nozzle), then nozzle to Z0
-  // at the center. Adjust with Main > Probe and Level > Babystep probe Z (BABYSTEP_ZPROBE_OFFSET
-  // changes M851) until a sheet of paper drags lightly, then use "Salva altezza ugello".
+  // at the center. M77 stops the print job timer that M190 starts (PRINTJOB_TIMER_AUTOSTART),
+  // so the menus stay as when idle and this menu is still available. Then use the next items
+  // in order: lower/raise the nozzle until a sheet of paper drags lightly, then save.
   #define MAIN_MENU_ITEM_2_DESC "Altezza ugello"
-  #define MAIN_MENU_ITEM_2_GCODE "M190 S60\nG28\nG0 X0 Y0 Z25 F3000\nM0 Togli la sonda\nG0 Z0 F600\nM117 Sonda e livella: Babystep sonda Z"
+  #define MAIN_MENU_ITEM_2_GCODE "M190 S60\nM77\nG28\nG0 X0 Y0 Z25 F3000\nM0 Togli la sonda\nG0 Z0 F600\nM117 Abbassa/Alza, poi Salva"
   #define MAIN_MENU_ITEM_2_CONFIRM
   //#define MAIN_MENU_ITEM_2_IMMEDIATE
 
-  // Save the nozzle height (probe Z offset) and everything else, raise, bed off.
-  #define MAIN_MENU_ITEM_3_DESC "Salva altezza ugello"
-  #define MAIN_MENU_ITEM_3_GCODE "M500\nG0 Z50 F600\nM140 S0\nM117 Altezza salvata\nM300 S1000 P300"
+  // Move the nozzle by 0.025 mm (2 steps). With BABYSTEP_ZPROBE_OFFSET M290 also changes the
+  // probe Z offset (M851), so "Salva altezza ugello" stores it. Needs homing first.
+  #define MAIN_MENU_ITEM_3_DESC "Abbassa ugello 0.025"
+  #define MAIN_MENU_ITEM_3_GCODE "M290 Z-0.025"
   //#define MAIN_MENU_ITEM_3_CONFIRM
   //#define MAIN_MENU_ITEM_3_IMMEDIATE
 
+  #define MAIN_MENU_ITEM_4_DESC "Alza ugello 0.025"
+  #define MAIN_MENU_ITEM_4_GCODE "M290 Z0.025"
+  //#define MAIN_MENU_ITEM_4_CONFIRM
+  //#define MAIN_MENU_ITEM_4_IMMEDIATE
+
+  // Save the nozzle height (probe Z offset) and everything else, raise, bed off.
+  #define MAIN_MENU_ITEM_5_DESC "Salva altezza ugello"
+  #define MAIN_MENU_ITEM_5_GCODE "M500\nG0 Z50 F600\nM140 S0\nM117 Altezza salvata\nM300 S1000 P300"
+  //#define MAIN_MENU_ITEM_5_CONFIRM
+  //#define MAIN_MENU_ITEM_5_IMMEDIATE
+
   // Release X/Y/Z (the effector drops), with confirmation. X/Y/Z are held from startup
   // (STARTUP_COMMANDS), so no "lock" item is needed: homing powers them again.
-  #define MAIN_MENU_ITEM_4_DESC "Sblocca motori"
-  #define MAIN_MENU_ITEM_4_GCODE "M84 X Y Z\nM117 Motori sbloccati"
-  #define MAIN_MENU_ITEM_4_CONFIRM
-  //#define MAIN_MENU_ITEM_4_IMMEDIATE
+  #define MAIN_MENU_ITEM_6_DESC "Sblocca motori"
+  #define MAIN_MENU_ITEM_6_GCODE "M84 X Y Z\nM117 Motori sbloccati"
+  #define MAIN_MENU_ITEM_6_CONFIRM
+  //#define MAIN_MENU_ITEM_6_IMMEDIATE
 
   /**
    * FLSUN Q5 fork option: when probing fails while a menu script is running (injected
@@ -4395,10 +4408,10 @@
    */
   #define PROBE_FAIL_SCRIPT_ABORT "M140 S0\nM104 S0\nM117 Sondaggio fallito: annullato\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300"
 
-  #define MAIN_MENU_ITEM_5_DESC "Calibra touch"        // FLSUN Q5 Color UI: tap the 4 crosses, saved to EEPROM
-  #define MAIN_MENU_ITEM_5_GCODE "M995"
-  //#define MAIN_MENU_ITEM_5_CONFIRM
-  //#define MAIN_MENU_ITEM_5_IMMEDIATE
+  #define MAIN_MENU_ITEM_7_DESC "Calibra touch"        // FLSUN Q5 Color UI: tap the 4 crosses, saved to EEPROM
+  #define MAIN_MENU_ITEM_7_GCODE "M995"
+  //#define MAIN_MENU_ITEM_7_CONFIRM
+  //#define MAIN_MENU_ITEM_7_IMMEDIATE
 #endif
 
 // @section custom config menu
