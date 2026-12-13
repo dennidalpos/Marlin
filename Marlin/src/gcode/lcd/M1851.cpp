@@ -22,7 +22,7 @@
 
 #include "../../inc/MarlinConfig.h"
 
-#if ENABLED(CUSTOM_MENU_MAIN_ZOFFSET_GCODE)
+#if ENABLED(Q5_CALIBRATION_MENU)
 
 #include "../gcode.h"
 #include "../../module/planner.h"
@@ -32,13 +32,12 @@
 /**
  * M1851: Open the nozzle height (probe Z offset) -/+ screen. FLSUN Q5 fork.
  *
- * Waits for moves to finish, then shows the screen used by the custom menu item
- * CUSTOM_MENU_MAIN_ZOFFSET_DESC. Back asks whether to run the "save" custom item
- * (CUSTOM_MENU_MAIN_ZOFFSET_SAVE), then returns to the status screen.
+ * Waits for moves to finish, then shows the -/+ screen. OK asks whether to save:
+ * Yes runs Q5_ZOFFSET_SAVE_GCODE, No turns the bed off. Both return to the status screen.
  */
 void GcodeSuite::M1851() {
   planner.synchronize();
   ui.goto_screen(lcd_babystep_zoffset_save);
 }
 
-#endif // CUSTOM_MENU_MAIN_ZOFFSET_GCODE
+#endif // Q5_CALIBRATION_MENU

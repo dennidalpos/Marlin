@@ -1164,8 +1164,9 @@ void GcodeSuite::process_parsed_command(bool no_ok/*=false*/) {
 
       case 999: M999(); break;                                    // M999: Restart after being Stopped
 
-      #if ENABLED(CUSTOM_MENU_MAIN_ZOFFSET_GCODE)
+      #if ENABLED(Q5_CALIBRATION_MENU)
         case 1851: M1851(); break;                                // M1851: Open the nozzle height (-/+) screen
+        case 1852: M1852(); break;                                // M1852: Continue / Cancel prompt in a wizard
       #endif
 
       #if ENABLED(CREALITY_BOOTLOADER_INFO_DUMP)

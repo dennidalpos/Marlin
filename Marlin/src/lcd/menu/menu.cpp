@@ -438,19 +438,16 @@ void scroll_screen_end() {
     }
   }
 
-  #if ENABLED(CUSTOM_MENU_MAIN_ZOFFSET_GCODE)
+  #if ENABLED(Q5_CALIBRATION_MENU)
 
-    // FLSUN Q5 fork: the -/+ screen opened by M1851. Back asks whether to run the "save" custom item.
-    #define __ZOFFSET_SAVE_ITEM(N, S) MAIN_MENU_ITEM_##N##_##S
-    #define _ZOFFSET_SAVE_ITEM(N, S) __ZOFFSET_SAVE_ITEM(N, S)
-
+    // FLSUN Q5 fork: the -/+ screen opened by M1851. OK asks whether to save (Q5_ZOFFSET_SAVE_GCODE).
     void lcd_babystep_zoffset_save() {
       if (ui.use_click()) return ui.goto_screen([]{
         MenuItem_confirm::select_screen(
           GET_TEXT_F(MSG_YES), GET_TEXT_F(MSG_NO),
-          []{ queue.inject(F(_ZOFFSET_SAVE_ITEM(CUSTOM_MENU_MAIN_ZOFFSET_SAVE, GCODE))); ui.return_to_status(); },
-          ui.return_to_status,
-          F(_ZOFFSET_SAVE_ITEM(CUSTOM_MENU_MAIN_ZOFFSET_SAVE, DESC) "?")
+          []{ queue.inject(F(Q5_ZOFFSET_SAVE_GCODE)); ui.return_to_status(); },
+          []{ queue.inject(F("M140 S0")); ui.return_to_status(); },  // Not saved: bed off
+          F("Salva altezza ugello?")
         );
       });
       lcd_babystep_zoffset();
