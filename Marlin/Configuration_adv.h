@@ -4420,10 +4420,12 @@
   #define Q5_AUTO_8_DESC "8 Calibra touch"
   #define Q5_AUTO_8_GCODE "M995"
 
-  // 9. First layer test (G26): one layer of circles and lines on every reachable mesh point, PLA at 200/60°C.
+  // 9. First layer test (G26): one layer of circles and lines on every reachable mesh point, PLA at 210/60°C
+  //    (Cura first layer). Heats and primes 10 mm parked at the bed edge, so the ooze stays off the pattern,
+  //    retracts 3 mm between elements (bowden; the G26 default of 1 mm strings) and starts from the center.
   //    Probe off, filament loaded. G26 turns the heaters off at the end. Touch the screen to stop the pattern.
   #define Q5_AUTO_9_DESC "9 Test primo layer"
-  #define Q5_AUTO_9_GCODE "M1852 Test: togli sonda, carica PLA\nG28\nM117 Test primo layer\nG26 B60 H200\nG0 X0 Y0 Z50 F3000\nM117 Test primo layer finito\nM300 S1000 P500"
+  #define Q5_AUTO_9_GCODE "M1852 Test: togli sonda, carica PLA\nG28\nG0 X0 Y-95 Z5 F3000\nM117 Test primo layer\nG26 B60 H210 P10 Q3 X0 Y0\nG0 X0 Y0 Z50 F3000\nM117 Test primo layer finito\nM300 S1000 P500"
 #endif
 
 // @section custom config menu
