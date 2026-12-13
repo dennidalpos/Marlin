@@ -39,9 +39,9 @@ Verifica i driver installati prima di scegliere la build.
 > e controlla spinotto e cavo della sonda. Il test statico con `M119` da solo
 > non verifica l'arresto durante la discesa.
 >
-> **Funzioni Q5 → Calibrazione automatica** salva la mesh nello slot 0
-> (`G29 S0`) e le impostazioni in EEPROM (`M500`) al termine della procedura.
-> Evita questa voce per le prove in sola RAM.
+> Le voci di calibrazione di **Funzioni Q5** (rapida, completa, solo delta,
+> solo mesh) salvano la mesh nello slot 0 (`G29 S0`) e le impostazioni in
+> EEPROM (`M500`). Evitale per le prove in sola RAM.
 
 ### Valori calibrati
 
@@ -59,25 +59,37 @@ l'ugello di x mm cambia l'offset sonda **oppure** l'altezza, mai entrambi.
 Il menu **Funzioni Q5** (menu principale, a stampante ferma) ha le stesse voci, nello stesso ordine,
 in tutte e quattro le varianti, nell'ordine in cui si usano durante la taratura:
 
-1. **Calibrazione automatica**: con la sonda agganciata, `G33` e mesh UBL, poi salva. Durante il
-   ciclo il menu resta in modalità stampa (*Regola*), così non si avviano altre voci per errore.
-2. **Altezza ugello** (con conferma): piano a 60 °C, home, sosta a 25 mm con il messaggio
-   *Togli la sonda*; dopo il tocco/clic l'ugello scende a Z0 al centro. Ferma il timer di stampa
-   (`M77`), così il menu resta quello normale.
-3. **Abbassa ugello 0.025** e 4. **Alza ugello 0.025**: `M290`, spostano l'ugello e aggiornano
+Le voci 1-4 vanno confermate **con la sonda già agganciata**. Durante le misure il menu resta in
+modalità stampa (*Regola*), così non si avviano altre voci per errore.
+
+1. **Calibrazione rapida** (circa 3 minuti): altezza al centro (`G33 P1`), poi la mesh dello slot 0
+   viene ricaricata, riallineata con 3 punti (`G29 J`) e salvata. Serve una mesh buona già salvata.
+2. **Calibrazione completa** (circa 20 minuti): `G33 P1`, `G33` completo e mesh UBL completa nello
+   slot 0, poi salva.
+   Al termine di 1 e 2 l'effettore si ferma a 25 mm con *Togli la sonda*; dopo il tocco/clic
+   l'ugello scende a Z0 al centro e si continua con le voci 6-8 (prova della carta).
+3. **Solo delta (G33)** e 4. **Solo mesh (G29)**: la singola calibrazione, poi salva, sale a 50 mm
+   e chiede con un bip di togliere la sonda. Dopo *Solo delta* rifai *Altezza ugello*.
+5. **Altezza ugello**: solo la prova della carta. Piano a 60 °C, home, sosta a 25 mm con
+   *Togli la sonda*, poi l'ugello scende a Z0 al centro.
+6. **Abbassa ugello 0.025** e 7. **Alza ugello 0.025**: `M290`, spostano l'ugello e aggiornano
    l'offset della sonda (`M851`). Ripeti finché un foglio di carta frena leggermente; ogni tocco
    riporta alla schermata principale. *Sonda e livella → Babystep sonda Z* fa lo stesso a passi più fini.
-5. **Salva altezza ugello**: `M500`, l'effettore sale a 50 mm, piano spento.
-6. **Sblocca motori** (con conferma).
-7. **Calibra touch** (solo Color UI): tocca in ordine le 4 crocette; i valori si salvano da soli.
+8. **Salva altezza ugello**: `M500`, l'effettore sale a 50 mm, piano spento.
+9. **Sblocca motori** (con conferma).
+10. **Calibra touch** (solo Color UI): tocca in ordine le 4 crocette; i valori si salvano da soli.
 
-Prima di questa versione `M190` nella voce *Altezza ugello* avviava il timer di stampa e il menu
+Le voci 1-5 e 9 chiedono conferma. Attenzione: *Configurazione → Calibrazione delta →
+Calibrazione automatica* (voce standard di Marlin) avvia `G33` con un solo tocco, senza conferma.
+
+Nelle versioni precedenti `M190` nella voce *Altezza ugello* avviava il timer di stampa e il menu
 mostrava *Regola* / *Arresta stampa* al posto di *Sonda e livella* e *Funzioni Q5*.
 
 Se i tocchi attivano la voce accanto a quella premuta, il touch non è calibrato: prima di usare il
 menu tieni premuto 2-3 secondi un punto vuoto della schermata principale (oppure invia `M995`) e
-calibra. *Calibra touch* e il percorso *Altezza ugello* → *Salva altezza ugello* sono stati provati
-il 13/12 sulla build precedente; le voci 3 e 4 e il nuovo comportamento del menu non ancora. Per semplificare sono state tolte
+calibra. Il 13/12 sono stati provati *Calibra touch*, il percorso *Altezza ugello* → *Salva altezza
+ugello* e la presenza delle voci del menu a 7 voci; le calibrazioni rapida e completa, *Abbassa* /
+*Alza* e il menu che resta normale durante la prova della carta non ancora. Per semplificare sono state tolte
 la scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa
 software, la procedura guidata dell'offset sonda (restano il babystep Z e *Offset Z sonda*) e la
 calibrazione delta manuale (la fa `G33` con la sonda).
