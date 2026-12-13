@@ -361,7 +361,8 @@
  * M995 - Touch screen calibration for TFT display
  * M997 - Perform in-application firmware update
  * M999 - Restart after being stopped by error
- * M1851 - Open the nozzle height (-/+) screen. (Requires CUSTOM_MENU_MAIN_ZOFFSET_GCODE)
+ * M1851 - Open the nozzle height (-/+) screen. (Requires Q5_CALIBRATION_MENU)
+ * M1852 - Continue / Cancel prompt on the display; Cancel aborts the wizard. (Requires Q5_CALIBRATION_MENU)
  * M7422 - Dump the Creality v4.2.x bootloader info page. (Requires CREALITY_BOOTLOADER_INFO_DUMP)
  *
  * D... - Custom Development G-code. Add hooks to "gcode_D.cpp" for developers to test features. (Requires MARLIN_DEV_MODE)
@@ -1420,8 +1421,9 @@ private:
     static void M997();
   #endif
 
-  #if ENABLED(CUSTOM_MENU_MAIN_ZOFFSET_GCODE)
+  #if ENABLED(Q5_CALIBRATION_MENU)
     static void M1851();
+    static void M1852();
   #endif
 
   static void M999();
