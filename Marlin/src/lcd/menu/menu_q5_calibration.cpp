@@ -49,6 +49,7 @@ bool q5_wizard_running() { return queue.injected_commands_P != nullptr; }
 // Replace the rest of the running script with Q5_WIZARD_ABORT. M303, M190 and M109 stop at
 // once (as with M108); G33 and G29 finish the command in progress first.
 void q5_abort_wizard() {
+  if (!q5_wizard_running()) return ui.return_to_status();   // Already over: nothing to stop
   queue.inject(F(Q5_WIZARD_ABORT));
   marlin.end_waiting();
   ui.set_status(F("Interruzione in corso..."));
@@ -150,6 +151,14 @@ static void menu_q5_manual() {
 
   ACTION_ITEM_F(F("7 Salva impostazioni"), ui.store_settings);
   YESNO_ITEM_F(F("8 Annulla modifiche"), ui.load_settings, nullptr, F("Ricarica i valori salvati?"));
+  END_MENU();
+}
+
+// Main menu while a script runs: nothing that queues G-code, only the way to stop it
+void menu_q5_running() {
+  START_MENU();
+  BACK_ITEM(MSG_INFO_SCREEN);
+  YESNO_ITEM_F(F("Interrompi taratura"), q5_abort_wizard, nullptr, F("Interrompere la taratura?"));
   END_MENU();
 }
 
