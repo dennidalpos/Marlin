@@ -346,6 +346,7 @@ def render(folder, branch):
    prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo *Togli la sonda* (flussi 1-4).
    Per fermare una procedura in corso: menu principale → *Interrompi taratura* (o *Arresta stampa*). Geometria
    (`G33`) e mesh (`G29`) si fermano al punto in corso, il test primo layer all'elemento in corso, poi l'ugello sale a 50 mm.
+   Finiscono prima solo un homing (`G28`) e i 3 punti del *Flusso rapido* (`G29 J`), che durano poco.
    Durante una procedura *Funzioni Q5* e *Pausa* sono nascosti.
    - *1 Flusso rapido* (controllo periodico, circa 5 minuti): monta la sonda, piano a 60 °C, `G33 P1`, la mesh dello
      slot 0 viene ricaricata e riallineata con 3 punti (`G29 J`), `M500`, poi altezza ugello. Se nello slot 0 non c'è

@@ -10,7 +10,7 @@ Le voci di calibrazione standard di Marlin sono nascoste, così non ci si confon
 ## Prima di tutto
 
 - **Comandi a schermo:** quando serve un tuo intervento compare una schermata *Funzioni Q5* con il messaggio (per esempio *Monta la sonda*) e due tasti: **✓ Continua** e **✗ Annulla**. *Annulla* interrompe la procedura: piano e ugello si spengono e tornano gli ultimi valori salvati (`M501`). Resta quello che la procedura ha già salvato: il PID prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo *Togli la sonda* (flussi 1-4).
-- **Fermare una procedura in corso:** menu principale → **Interrompi taratura** (in cima), oppure *Arresta stampa*. Riscaldamenti e PID si fermano subito, la geometria (`G33`) e la mesh (`G29`) al punto in corso, il test primo layer all'elemento in corso, poi l'ugello sale a 50 mm. Mentre una procedura è in corso *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra per errore.
+- **Fermare una procedura in corso:** menu principale → **Interrompi taratura** (in cima), oppure *Arresta stampa*. Riscaldamenti e PID si fermano subito, la geometria (`G33`) e la mesh (`G29`) al punto in corso, il test primo layer all'elemento in corso, poi l'ugello sale a 50 mm. Finiscono prima solo un homing e i 3 punti del *Flusso rapido*, che durano poco. Mentre una procedura è in corso *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra per errore.
 - **Avanzamento:** la riga di stato mostra il passo in corso, per esempio `2/3 Mesh 3 punti`.
 - **Sonda:** la procedura chiede da sola quando agganciarla e quando toglierla. Fallo solo quando lo chiede.
 - **Piano:** le misure si fanno con il piano a 60 °C.
@@ -83,7 +83,9 @@ I valori cambiano subito ma solo in memoria: per tenerli usa **7 Salva impostazi
 
 ## Dopo un aggiornamento del firmware
 
-Collega la stampante a Pronterface o OctoPrint e invia `M503`. Se `M851` non è più il tuo valore o la mesh risulta spenta, invia:
+**Prima** di aggiornare collega la stampante a Pronterface o OctoPrint, invia `M503` e salva la risposta: un aggiornamento può riportare la memoria ai valori di fabbrica.
+
+**Dopo** l'aggiornamento invia di nuovo `M503` e confronta. Se `M851` non è più il tuo valore o la mesh risulta spenta, invia:
 
 `G29 L0`, `M420 S1`, `M851 Z<tuo valore>`, `M500`
 

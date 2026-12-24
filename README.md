@@ -71,7 +71,8 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 - La riga di stato mostra il passo, per esempio `2/3 Mesh 3 punti`.
 - Per fermare una procedura in corso: menu principale → **Interrompi taratura** (in cima), oppure
   *Arresta stampa*. Riscaldamenti e PID si fermano subito, `G33` e `G29` al punto in corso, `G26` (test
-  primo layer) all'elemento in corso, poi l'ugello sale a 50 mm. Mentre una procedura è in corso
+  primo layer) all'elemento in corso, poi l'ugello sale a 50 mm. Finiscono prima solo un homing
+  (`G28`) e i 3 punti del *Flusso rapido* (`G29 J`), che durano poco. Mentre una procedura è in corso
   *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra che sostituirebbe quella in corso.
 - I flussi 1, 2, 3 e la voce 5 finiscono con *Togli la sonda*, l'ugello a Z0 al centro e la
   schermata **−/+** (`M1851`, babystep Z, 0,0125 mm per tocco, aggiorna `M851`). **OK** chiede
@@ -118,13 +119,14 @@ provato sulla stampante il 13/12: *8 Calibra touch*; *Annulla* sul prompt (nient
 movimenti); *1 Flusso rapido* completo, dal `G33 P1` alla schermata −/+ con *Sì*; *Interrompi
 taratura* durante *7 PID piano* (si ferma subito, PID invariato); *No* sulla schermata −/+ (torna
 l'altezza di prima); *1 Delta: parametri*, *6 E-steps* e *3 Mesh: salva*. Non ancora provati: *2 Flusso
-completo*, *4 Mesh (G29)* completa, *6 PID ugello*, *Interrompi taratura* durante un `G33` e la build
-`4tmc` (`e1904ca100`). Per semplificare sono state tolte la
+completo*, *4 Mesh (G29)* completa, *6 PID ugello* e tutta la variante `4tmc`. Per semplificare sono state tolte la
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
-Le correzioni del 24/12 (arresto immediato di `G26` e `G29`, *PID fallito*, controllo della mesh nel
-flusso rapido) sono compilate ma non ancora provate sulla stampante.
+Sulla stampante è installata la build `67b414baef` (13/12). Le correzioni del 24/12 (`bbd46ecd77`,
+`efa872a753` per la variante `4tmc`) sono compilate ma non ancora provate: arresto di `G26`, `G29` e
+`G33` senza aspettare la fine, ugello a 50 mm dopo l'arresto di `G26`, *PID fallito: non salvato* e
+controllo della mesh nel flusso rapido.
 
 La voce *9 Test primo layer* (dalla build `587cb40824`, spurgo al bordo e retrazione 3 mm) non è ancora
 stata provata sulla stampante: la versione precedente (`G26` subito dopo l'home, senza spurgo e con
