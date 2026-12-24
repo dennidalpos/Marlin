@@ -70,9 +70,9 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
   *Togli la sonda* (flussi 1-4).
 - La riga di stato mostra il passo, per esempio `2/3 Mesh 3 punti`.
 - Per fermare una procedura in corso: menu principale → **Interrompi taratura** (in cima), oppure
-  *Arresta stampa*. Riscaldamenti e PID si fermano subito, `G29` al punto in corso, `G26` (test primo
-  layer) all'elemento in corso; un `G33` già iniziato finisce prima. Mentre una procedura è in corso *Funzioni Q5* e *Pausa* sono nascosti, così non se ne
-  avvia un'altra che sostituirebbe quella in corso.
+  *Arresta stampa*. Riscaldamenti e PID si fermano subito, `G33` e `G29` al punto in corso, `G26` (test
+  primo layer) all'elemento in corso, poi l'ugello sale a 50 mm. Mentre una procedura è in corso
+  *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra che sostituirebbe quella in corso.
 - I flussi 1, 2, 3 e la voce 5 finiscono con *Togli la sonda*, l'ugello a Z0 al centro e la
   schermata **−/+** (`M1851`, babystep Z, 0,0125 mm per tocco, aggiorna `M851`). **OK** chiede
   *Salva altezza ugello?*: *Sì* salva, sale a 50 mm e spegne il piano; *No* rimette l'altezza di prima, sale e spegne il piano.

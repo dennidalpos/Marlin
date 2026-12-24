@@ -344,8 +344,8 @@ def render(folder, branch):
    (monta/togli la sonda), la riga di stato mostra il passo (es. `2/3 Mesh 3 punti`). *Annulla* spegne piano e ugello,
    ferma il timer e ricarica gli ultimi valori salvati (`M501`). Resta quello che la procedura ha già salvato: il PID
    prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo *Togli la sonda* (flussi 1-4).
-   Per fermare una procedura in corso: menu principale → *Interrompi taratura* (o *Arresta stampa*). La mesh (`G29`)
-   si ferma al punto in corso, il test primo layer all'elemento in corso; un `G33` già iniziato finisce prima.
+   Per fermare una procedura in corso: menu principale → *Interrompi taratura* (o *Arresta stampa*). Geometria
+   (`G33`) e mesh (`G29`) si fermano al punto in corso, il test primo layer all'elemento in corso, poi l'ugello sale a 50 mm.
    Durante una procedura *Funzioni Q5* e *Pausa* sono nascosti.
    - *1 Flusso rapido* (controllo periodico, circa 5 minuti): monta la sonda, piano a 60 °C, `G33 P1`, la mesh dello
      slot 0 viene ricaricata e riallineata con 3 punti (`G29 J`), `M500`, poi altezza ugello. Se nello slot 0 non c'è
