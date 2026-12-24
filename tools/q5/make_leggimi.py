@@ -51,6 +51,10 @@ VARIANTS = {
   "MKS-Robin-Nano-v1_FLSUN-Q5_TMC2208-standalone_ColorUI":     "flsun-q5-colorui",
   "MKS-Robin-Nano-v1_FLSUN-Q5_4xTMC2208-standalone_ColorUI":   "flsun-q5-4tmc-colorui",
 }
+# Last commit installed and used on the real printer, by hand after each flash. Not listed: never tried.
+ON_PRINTER = {
+  "flsun-q5-colorui": ("67b414baef", "13/12/2026"),
+}
 # Probe diagnostics build: same pipeline, its own LEGGIMI (not for printing).
 DIAG = {
   "DIAG-PROBE_MKS-Robin-Nano-v1_FLSUN-Q5_TMC2208-standalone_ColorUI": "flsun-q5-diag",
@@ -300,7 +304,7 @@ def render(folder, branch):
   q5menu = "Q5_CALIBRATION_MENU" in adv
   if q5menu:
     menu = adv.get("Q5_MENU_TITLE", "").strip('"')
-    items = [adv.get(f"Q5_AUTO_{i}_DESC", "").strip('"') for i in range(1, 9)]
+    items = [adv.get(f"Q5_AUTO_{i}_DESC", "").strip('"') for i in range(1, 10)]
   else:
     menu = adv.get("CUSTOM_MENU_MAIN_TITLE", "").strip('"') if "CUSTOM_MENU_MAIN" in adv else ""
     items = [adv.get(f"MAIN_MENU_ITEM_{i}_DESC", "").strip('"') for i in range(1, 26)]
@@ -338,18 +342,24 @@ def render(folder, branch):
     cal_steps = f"""2. Calibrazione da {a}* (guida breve: `QUICKCONFIG.md` in questa cartella). Ogni procedura va avanti da
    sola fino alla fine: dove serve un tuo intervento compare una schermata con **✓ Continua** e **✗ Annulla**
    (monta/togli la sonda), la riga di stato mostra il passo (es. `2/3 Mesh 3 punti`). *Annulla* spegne piano e ugello,
-   ferma il timer, non salva niente e ricarica i valori salvati (`M501`). Per fermare una procedura in corso:
-   menu principale → *Interrompi taratura* (o *Arresta stampa*); `G33`/`G29` già iniziati finiscono prima di fermarsi.
+   ferma il timer e ricarica gli ultimi valori salvati (`M501`). Resta quello che la procedura ha già salvato: il PID
+   prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo *Togli la sonda* (flussi 1-4).
+   Per fermare una procedura in corso: menu principale → *Interrompi taratura* (o *Arresta stampa*). La mesh (`G29`)
+   si ferma al punto in corso, il test primo layer all'elemento in corso; un `G33` già iniziato finisce prima.
    Durante una procedura *Funzioni Q5* e *Pausa* sono nascosti.
    - *1 Flusso rapido* (controllo periodico, circa 5 minuti): monta la sonda, piano a 60 °C, `G33 P1`, la mesh dello
-     slot 0 viene ricaricata e riallineata con 3 punti (`G29 J`), `M500`, poi altezza ugello.
+     slot 0 viene ricaricata e riallineata con 3 punti (`G29 J`), `M500`, poi altezza ugello. Se nello slot 0 non c'è
+     una mesh valida non parte e lo dice: fai prima *4 Mesh (G29)* o il flusso completo.
    - *2 Flusso completo* (prima installazione o meccanica cambiata, circa 45 minuti): senza sonda PID ugello
      (210 °C, ventola accesa) e piano (60 °C) con `M303 U1`, poi monta la sonda: `G33 P1`, `G33`,
      mesh UBL completa (`G29 P1`, `G29 P3`) nello slot 0 con fade 10 mm, `M500`, poi altezza ugello.
    - Singole: *3 Delta (G33)* (poi altezza ugello), *4 Mesh (G29)*, *5 Altezza ugello*, *6 PID ugello*, *7 PID piano*,
-     *8 Calibra touch*. Ognuna salva con `M500`.
+     *8 Calibra touch*. Ognuna salva da sola.
+   - *9 Test primo layer* (sonda tolta, PLA caricato): scalda e spurga al bordo, poi disegna un solo strato di cerchi e
+     linee dal centro (`G26`). Non cambia né salva niente. Si ferma con *Interrompi taratura*, non toccando lo schermo.
    - Se una misura fallisce compare **Sondaggio fallito: annullato** con tre bip: il resto viene saltato, piano e
-     ugello si spengono e non viene salvato niente. Controlla che la sonda sia agganciata e collegata e riprova.
+     ugello si spengono e le misure non vengono salvate. Controlla che la sonda sia agganciata e collegata e riprova.
+     Se fallisce un PID compare **PID fallito: non salvato** e restano i valori di prima.
    - La sonda scende al massimo 5 mm oltre il punto atteso; senza sonda l'ugello resta comunque sopra il piano.
    - I menu standard che ripetono la calibrazione (*Sonda e livella*, *Configurazione → Calibrazione delta* e
      *Impostazioni cinematica*) sono nascosti. Da host `G33`, `G29`, `M851` e `M665` funzionano come sempre.
@@ -407,7 +417,13 @@ def render(folder, branch):
                  + (". La scelta viene salvata da sola." if "LCD_LANGUAGE_AUTO_SAVE" in adv else ". Salvala con `M500`."))
   else:
     notes.append(f"- **Lingua:** solo {names.get(langs[0], langs[0])}.")
-  notes.append("- Non è ancora stato provato su una stampante reale: compilato e controllato solo sui file (avvio a 0x08007000, stessa cifratura MKS del firmware FLSUN).")
+  tried = ON_PRINTER.get(branch)
+  if not tried:
+    notes.append("- **Prove:** questa variante non è mai stata provata su una stampante reale, solo compilata.")
+  elif head.startswith(tried[0]):
+    notes.append(f"- **Prove:** questa build è installata sulla mia Q5 dal {tried[1]}.")
+  else:
+    notes.append(f"- **Prove:** questa build non è ancora stata provata sulla stampante. L'ultima installata sulla mia Q5 è `{tried[0]}` ({tried[1]}).")
 
   return f"""# FLSUN Q5 — Marlin, {title_drv}, {ui}
 
@@ -473,6 +489,8 @@ Ogni variante si compila nel proprio worktree (`D:\\GITHUB\\Marlin-q5\\<branch>`
    Se la memoria ha già quei valori (aggiornamento da una build precedente di questo fork) **salta questo passo**,
    ma controllali con `M503`: il flash del 13/12/2026 ha riportato la memoria ai valori di fabbrica.
    `M502` azzera anche la mesh UBL attiva: la copia nello slot 0 resta, ricaricala con `G29 L0`, `G29 A` e `M500`.
+   `M502` azzera anche la calibrazione del touch: subito dopo rifalla (*8 Calibra touch* o `M995`), altrimenti i tocchi
+   possono attivare la voce sbagliata.
    Se la meccanica o il piano sono cambiati, rifai i punti 2 e 3.""" if calibrated else "") + f"""
 {cal_steps}
 """ + (f"""4. PID: *{menu} → Tarature automatiche → 6 PID ugello* e *7 PID piano* (già inclusi in *2 Flusso completo*);

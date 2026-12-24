@@ -96,14 +96,13 @@ def dirty(path):
 
 
 def old_base(branch, parent):
-  """Commit of `parent` that `branch` currently sits on (fork point if parent was rebased)."""
+  """Commit of `parent` that `branch` currently sits on (fork point if parent was rebased), or None."""
   tip = rev(parent)
   if is_ancestor(tip, branch):
     return tip
-  fp = git("merge-base", "--fork-point", parent, branch, check=False).stdout.strip()
-  if fp:
-    return fp
-  sys.exit(f"{branch} is not based on {parent} and its fork point is unknown: fix the stack by hand.")
+  if parent == BASE:  # Only ever fast-forwarded: no need for the reflog, whose entries expire
+    return git("merge-base", parent, branch, check=False).stdout.strip() or None
+  return git("merge-base", "--fork-point", parent, branch, check=False).stdout.strip() or None
 
 
 def main():
@@ -137,7 +136,10 @@ def main():
     if not tips[b]:
       sys.exit(f"Branch {b} does not exist locally.")
     bases[b] = old_base(b, parent)
-    print(f"  {b}: {count(bases[b], tips[b])} own commit(s) on {parent}, {count(b, parent)} behind it"
+    if not bases[b] and opt.rebase:
+      sys.exit(f"{b} is not based on {parent} and its fork point is unknown: fix the stack by hand.")
+    own = f"{count(bases[b], tips[b])} own commit(s)" if bases[b] else "unknown fork point"
+    print(f"  {b}: {own} on {parent}, {count(b, parent)} behind it"
           + (f", worktree {wt[b]}" if b in wt else ", NO worktree"))
 
   if opt.dry_run:

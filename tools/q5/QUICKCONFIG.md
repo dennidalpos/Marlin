@@ -9,12 +9,13 @@ Le voci di calibrazione standard di Marlin sono nascoste, così non ci si confon
 
 ## Prima di tutto
 
-- **Comandi a schermo:** quando serve un tuo intervento compare una schermata *Funzioni Q5* con il messaggio (per esempio *Monta la sonda*) e due tasti: **✓ Continua** e **✗ Annulla**. *Annulla* interrompe la procedura: piano e ugello si spengono, non viene salvato niente e tornano i valori salvati (`M501`).
-- **Fermare una procedura in corso:** menu principale → **Interrompi taratura** (in cima), oppure *Arresta stampa*. Riscaldamenti e PID si fermano subito; una misura `G33` o `G29` già iniziata finisce prima di fermarsi. Mentre una procedura è in corso *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra per errore.
+- **Comandi a schermo:** quando serve un tuo intervento compare una schermata *Funzioni Q5* con il messaggio (per esempio *Monta la sonda*) e due tasti: **✓ Continua** e **✗ Annulla**. *Annulla* interrompe la procedura: piano e ugello si spengono e tornano gli ultimi valori salvati (`M501`). Resta quello che la procedura ha già salvato: il PID prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo *Togli la sonda* (flussi 1-4).
+- **Fermare una procedura in corso:** menu principale → **Interrompi taratura** (in cima), oppure *Arresta stampa*. Riscaldamenti e PID si fermano subito, la mesh (`G29`) al punto in corso, il test primo layer all'elemento in corso; un `G33` già iniziato finisce prima di fermarsi. Mentre una procedura è in corso *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra per errore.
 - **Avanzamento:** la riga di stato mostra il passo in corso, per esempio `2/3 Mesh 3 punti`.
 - **Sonda:** la procedura chiede da sola quando agganciarla e quando toglierla. Fallo solo quando lo chiede.
 - **Piano:** le misure si fanno con il piano a 60 °C.
-- **Se una misura fallisce** compaiono *Sondaggio fallito: annullato* e tre bip: non viene salvato niente. Controlla la sonda e riprova.
+- **Se una misura fallisce** compaiono *Sondaggio fallito: annullato* e tre bip: le misure non vengono salvate. Controlla la sonda e riprova.
+- **Se un PID fallisce** compare *PID fallito: non salvato*: restano i valori di prima.
 - **Dopo un aggiornamento del firmware** controlla che la stampante ricordi ancora la sua taratura (vedi in fondo).
 
 ## Tarature automatiche: quale usare
@@ -32,7 +33,7 @@ Le voci di calibrazione standard di Marlin sono nascoste, così non ci si confon
 
 ### 1 Flusso rapido
 
-1. *Funzioni Q5 → Tarature automatiche → 1 Flusso rapido*.
+1. *Funzioni Q5 → Tarature automatiche → 1 Flusso rapido*. Serve una mesh già salvata: se compare *Nessuna mesh: fai prima 4 Mesh*, usa *4 Mesh (G29)* o *2 Flusso completo*.
 2. **Monta la sonda** e tocca ✓.
 3. Piano a 60 °C, `1/3` altezza al centro (`G33 P1`), `2/3` la mesh salvata viene riallineata con 3 punti e salvata.
 4. `3/3`: si ferma in alto e chiede **Togli la sonda**: toglila e tocca ✓. L'ugello scende sul piano.
@@ -150,7 +151,7 @@ Per alzare o abbassare l'ugello cambia **solo** `M851 Z` (è quello che fa il �
 
 ### 7. Primo layer di prova
 
-Dal display: *Tarature automatiche → 9 Test primo layer*, con la sonda tolta e il PLA caricato. L'ugello scalda e spurga al bordo del piano, poi disegna un solo strato di cerchi e linee su tutti i punti della mesh, partendo dal centro. Tocca lo schermo per fermarlo. In alternativa stampa dallo slicer un quadrato sottile di un solo strato, grande quasi quanto il piano.
+Dal display: *Tarature automatiche → 9 Test primo layer*, con la sonda tolta e il PLA caricato. L'ugello scalda e spurga al bordo del piano, poi disegna un solo strato di cerchi e linee su tutti i punti della mesh, partendo dal centro. Per fermarlo: menu principale → *Interrompi taratura* (toccare lo schermo non basta). In alternativa stampa dallo slicer un quadrato sottile di un solo strato, grande quasi quanto il piano.
 
 | Cosa vedi | Significato | Correzione |
 | --- | --- | --- |

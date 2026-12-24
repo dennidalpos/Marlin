@@ -49,6 +49,7 @@ Le due varianti usano come valori predefiniti la calibrazione della mia Q5 del 1
 `G33` (altezza 197,77 mm, raggio 106,75 mm, finecorsa -0,56 / 0 / -1,47, angoli torri
 -0,28 / 0,32 / -0,05) e offset Z della sonda -19,72 mm, corretto con la prova della carta.
 Valgono dopo `M502` o con una EEPROM nuova; su un'altra Q5 vanno ricalibrati.
+`M502` azzera anche la calibrazione del touch: subito dopo rifalla con `M995`.
 La mesh UBL resta solo in EEPROM.
 
 Su questa delta con sonda, la Z dopo l'home vale *altezza delta − offset sonda*: per abbassare
@@ -64,11 +65,13 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 
 - Quando serve un intervento (montare o togliere la sonda, avviare) compare una schermata con il
   messaggio e i tasti **✓ Continua** / **✗ Annulla** (`M1852`). *Annulla* salta il resto: piano e
-  ugello spenti, timer fermo, niente salvato, valori salvati ricaricati (`M501`).
+  ugello spenti, timer fermo, ultimi valori salvati ricaricati (`M501`). Resta quello che la procedura
+  ha già salvato: il PID prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo
+  *Togli la sonda* (flussi 1-4).
 - La riga di stato mostra il passo, per esempio `2/3 Mesh 3 punti`.
 - Per fermare una procedura in corso: menu principale → **Interrompi taratura** (in cima), oppure
-  *Arresta stampa*. Riscaldamenti e PID si fermano subito; un `G33` o `G29` già iniziato finisce
-  prima. Mentre una procedura è in corso *Funzioni Q5* e *Pausa* sono nascosti, così non se ne
+  *Arresta stampa*. Riscaldamenti e PID si fermano subito, `G29` al punto in corso, `G26` (test primo
+  layer) all'elemento in corso; un `G33` già iniziato finisce prima. Mentre una procedura è in corso *Funzioni Q5* e *Pausa* sono nascosti, così non se ne
   avvia un'altra che sostituirebbe quella in corso.
 - I flussi 1, 2, 3 e la voce 5 finiscono con *Togli la sonda*, l'ugello a Z0 al centro e la
   schermata **−/+** (`M1851`, babystep Z, 0,0125 mm per tocco, aggiorna `M851`). **OK** chiede
@@ -76,14 +79,14 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 
 | Voce | Cosa fa | Durata |
 | --- | --- | --- |
-| 1 Flusso rapido | `G33 P1`, mesh dello slot 0 riallineata con 3 punti (`G29 J`), altezza ugello | ~5 min |
+| 1 Flusso rapido | `G33 P1`, mesh dello slot 0 riallineata con 3 punti (`G29 J`), altezza ugello. Parte solo se nello slot 0 c'è una mesh valida | ~5 min |
 | 2 Flusso completo | PID ugello (210 °C, ventola accesa) e piano (60 °C), `G33`, mesh UBL completa, altezza ugello | ~45 min |
 | 3 Delta (G33) | `G33 P1` + `G33`, mesh salvata ricaricata, altezza ugello | ~10 min |
 | 4 Mesh (G29) | mesh UBL completa nello slot 0, fade 10 mm | ~10 min |
 | 5 Altezza ugello | piano a 60 °C, home, prova della carta | 2-3 min |
-| 6 PID ugello / 7 PID piano | `M303 … U1`, poi `M500` | 5-10 min |
+| 6 PID ugello / 7 PID piano | `M303 … U1`, poi `M500`. Se fallisce non salva e compare *PID fallito: non salvato* | 5-10 min |
 | 8 Calibra touch | `M995`, 4 crocette | 1 min |
-| 9 Test primo layer | senza sonda e con PLA: home, ugello parcheggiato al bordo (X0 Y-95 Z5) dove scalda (piano 60 °C, ugello 210 °C) e spurga 10 mm, poi `G26` dal centro su tutti i punti della mesh con retrazione 3 mm (bowden). Un tocco sullo schermo ferma il disegno | ~15 min (stima) |
+| 9 Test primo layer | senza sonda e con PLA: home, ugello parcheggiato al bordo (X0 Y-95 Z5) dove scalda (piano 60 °C, ugello 210 °C) e spurga 10 mm, poi `G26` dal centro su tutti i punti della mesh con retrazione 3 mm (bowden). *Interrompi taratura* ferma il disegno (toccare lo schermo non basta) | ~15 min (stima) |
 
 **Tarature manuali:** una voce per taratura; i valori cambiano in RAM finché non li salvi.
 
@@ -120,7 +123,10 @@ completo*, *4 Mesh (G29)* completa, *6 PID ugello*, *Interrompi taratura* durant
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
-La voce *9 Test primo layer* (build `587cb40824`, spurgo al bordo e retrazione 3 mm) non è ancora
+Le correzioni del 24/12 (arresto immediato di `G26` e `G29`, *PID fallito*, controllo della mesh nel
+flusso rapido) sono compilate ma non ancora provate sulla stampante.
+
+La voce *9 Test primo layer* (dalla build `587cb40824`, spurgo al bordo e retrazione 3 mm) non è ancora
 stata provata sulla stampante: la versione precedente (`G26` subito dopo l'home, senza spurgo e con
 retrazione 1 mm) colava dall'alto e lasciava fili tra i cerchi.
 
