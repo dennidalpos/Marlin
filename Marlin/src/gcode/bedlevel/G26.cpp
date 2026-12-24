@@ -860,6 +860,10 @@ void GcodeSuite::G26() {
   motion.destination.z = Z_CLEARANCE_BETWEEN_PROBES;
   move_to(motion.destination, 0);         // Raise the nozzle
 
+  // FLSUN Q5 fork: wizard stopped, so its last raise won't run. Take the hot nozzle away from
+  // the bed here: after M501 in the abort commands the axes need homing again.
+  if (TERN0(Q5_CALIBRATION_MENU, q5_abort_pending())) motion.do_z_clearance(50, false);
+
   #if HAS_VOLUMETRIC_EXTRUSION
     parser.volumetric_enabled = volumetric_was_enabled;
     planner.calculate_volumetric_multipliers();

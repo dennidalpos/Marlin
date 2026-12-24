@@ -39,6 +39,10 @@
   #include "../../feature/bedlevel/bedlevel.h"
 #endif
 
+#if ENABLED(Q5_CALIBRATION_MENU)
+  bool q5_abort_pending();                   // menu_q5_calibration.cpp
+#endif
+
 constexpr uint8_t _7P_STEP = 1,              // 7-point step - to change number of calibration points
                   _4P_STEP = _7P_STEP * 2,   // 4-point step
                   NPP      = _7P_STEP * 6;   // Number of calibration points on the radius
@@ -175,8 +179,12 @@ static float std_dev_points(float z_pt[NPP + 1], const bool _0p_cal, const bool 
  * - Probe a point
  */
 static float calibration_probe(const xy_pos_t &xy, const bool stow, const bool probe_at_offset) {
+  // FLSUN Q5 fork: NAN ends G33 when the user stopped the wizard, before or during this point.
+  // The abort commands reload the saved geometry (M501).
+  if (TERN0(Q5_CALIBRATION_MENU, q5_abort_pending())) return NAN;
   #if HAS_BED_PROBE
-    return probe.probe_at_point(xy, stow ? PROBE_PT_STOW : PROBE_PT_RAISE, 0, probe_at_offset, false, Z_PROBE_LOW_POINT, Z_TWEEN_SAFE_CLEARANCE, true);
+    const float z = probe.probe_at_point(xy, stow ? PROBE_PT_STOW : PROBE_PT_RAISE, 0, probe_at_offset, false, Z_PROBE_LOW_POINT, Z_TWEEN_SAFE_CLEARANCE, true);
+    return TERN0(Q5_CALIBRATION_MENU, q5_abort_pending()) ? NAN : z;
   #else
     UNUSED(stow);
     return lcd_probe_pt(xy);
