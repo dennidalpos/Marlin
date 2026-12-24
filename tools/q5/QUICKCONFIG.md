@@ -23,8 +23,8 @@ Le voci di calibrazione standard di Marlin sono nascoste, così non ci si confon
 | Situazione | Voce | Durata |
 | --- | --- | --- |
 | Controllo periodico, stampe che partono male | **1 Flusso rapido** | circa 5 minuti |
-| Prima installazione, stampante smontata o piano cambiato | **2 Flusso completo** | circa 45 minuti |
-| Solo la geometria | **3 Delta (G33)** (finisce con l'altezza ugello) | circa 10 minuti |
+| Prima installazione, stampante smontata o piano cambiato | **2 Flusso completo** | circa 35 minuti |
+| Solo la geometria | **3 Delta (G33)** (finisce con l'altezza ugello) | circa 20 minuti |
 | Solo il piano (vetro nuovo o deformato) | **4 Mesh (G29)** | circa 10 minuti |
 | Solo il primo layer (troppo schiacciato o staccato) | **5 Altezza ugello** | 2-3 minuti |
 | Temperatura che oscilla | **6 PID ugello**, **7 PID piano** | 5-10 minuti l'una |

@@ -351,7 +351,7 @@ def render(folder, branch):
    - *1 Flusso rapido* (controllo periodico, circa 5 minuti): monta la sonda, piano a 60 °C, `G33 P1`, la mesh dello
      slot 0 viene ricaricata e riallineata con 3 punti (`G29 J`), `M500`, poi altezza ugello. Se nello slot 0 non c'è
      una mesh valida non parte e lo dice: fai prima *4 Mesh (G29)* o il flusso completo.
-   - *2 Flusso completo* (prima installazione o meccanica cambiata, circa 45 minuti): senza sonda PID ugello
+   - *2 Flusso completo* (prima installazione o meccanica cambiata, circa 35 minuti): senza sonda PID ugello
      (210 °C, ventola accesa) e piano (60 °C) con `M303 U1`, poi monta la sonda: `G33 P1`, `G33`,
      mesh UBL completa (`G29 P1`, `G29 P3`) nello slot 0 con fade 10 mm, `M500`, poi altezza ugello.
    - Singole: *3 Delta (G33)* (poi altezza ugello), *4 Mesh (G29)*, *5 Altezza ugello*, *6 PID ugello*, *7 PID piano*,

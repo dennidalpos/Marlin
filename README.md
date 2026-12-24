@@ -81,8 +81,8 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 | Voce | Cosa fa | Durata |
 | --- | --- | --- |
 | 1 Flusso rapido | `G33 P1`, mesh dello slot 0 riallineata con 3 punti (`G29 J`), altezza ugello. Parte solo se nello slot 0 c'è una mesh valida | ~5 min |
-| 2 Flusso completo | PID ugello (210 °C, ventola accesa) e piano (60 °C), `G33`, mesh UBL completa, altezza ugello | ~45 min |
-| 3 Delta (G33) | `G33 P1` + `G33`, mesh salvata ricaricata, altezza ugello | ~10 min |
+| 2 Flusso completo | PID ugello (210 °C, ventola accesa) e piano (60 °C), `G33`, mesh UBL completa, altezza ugello | ~35 min |
+| 3 Delta (G33) | `G33 P1` + `G33`, mesh salvata ricaricata, altezza ugello | ~20 min |
 | 4 Mesh (G29) | mesh UBL completa nello slot 0, fade 10 mm | ~10 min |
 | 5 Altezza ugello | piano a 60 °C, home, prova della carta | 2-3 min |
 | 6 PID ugello / 7 PID piano | `M303 … U1`, poi `M500`. Se fallisce non salva e compare *PID fallito: non salvato* | 5-10 min |
@@ -118,8 +118,9 @@ con *Sondaggio fallito* senza salvare nulla. Il nuovo menu (build `cce5cd2493`) 
 provato sulla stampante il 13/12: *8 Calibra touch*; *Annulla* sul prompt (niente riscaldamento né
 movimenti); *1 Flusso rapido* completo, dal `G33 P1` alla schermata −/+ con *Sì*; *Interrompi
 taratura* durante *7 PID piano* (si ferma subito, PID invariato); *No* sulla schermata −/+ (torna
-l'altezza di prima); *1 Delta: parametri*, *6 E-steps* e *3 Mesh: salva*. Non ancora provati: *2 Flusso
-completo*, *4 Mesh (G29)* completa, *6 PID ugello* e tutta la variante `4tmc`. Per semplificare sono state tolte la
+l'altezza di prima); *1 Delta: parametri*, *6 E-steps* e *3 Mesh: salva*. Con
+la build `18df46039b`, la sera del 13/12, è andato a buon fine *2 Flusso completo* (33 minuti: PID di
+ugello e piano, `G33`, mesh, altezza ugello). La variante `4tmc` non è mai stata provata. Per semplificare sono state tolte la
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
