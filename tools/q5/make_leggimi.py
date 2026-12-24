@@ -297,6 +297,9 @@ def render(folder, branch):
   ) if name in adv]
   if extras:
     notes.append("- **Comodità:** " + "; ".join(extras) + ".")
+  if "HIDE_STATUS_STOP_BUTTON" in adv:
+    notes.append("- **Stop di una stampa:** menu principale → *Arresta stampa*. La schermata principale non ha l'icona "
+                 "di Stop, per evitare che un tocco fantasma annulli la stampa (al suo posto c'è l'icona SD in grigio).")
   if "LIN_ADVANCE" in adv:
     notes.append(f"- **Linear Advance:** attivo con K = {adv.get('ADVANCE_K', '0').strip('{} ')}, cioè senza effetto finché non lo calibri con `M900 K<valore>` e `M500`.")
   elif tmc4:
@@ -344,7 +347,7 @@ def render(folder, branch):
    (monta/togli la sonda), la riga di stato mostra il passo (es. `2/3 Mesh 3 punti`). *Annulla* spegne piano e ugello,
    ferma il timer e ricarica gli ultimi valori salvati (`M501`). Resta quello che la procedura ha già salvato: il PID
    prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo *Togli la sonda* (flussi 1-4).
-   Per fermare una procedura in corso: menu principale → *Interrompi taratura* (o *Arresta stampa*). Geometria
+   Per fermare una procedura in corso: menu principale → *Interrompi taratura*. Geometria
    (`G33`) e mesh (`G29`) si fermano al punto in corso, il test primo layer all'elemento in corso, poi l'ugello sale a 50 mm.
    Anche i 3 punti del *Flusso rapido* (`G29 J`) si fermano al punto in corso, senza inclinare la mesh. Finisce
    prima solo un homing (`G28`), che dura poco.
@@ -353,7 +356,7 @@ def render(folder, branch):
      slot 0 viene ricaricata e riallineata con 3 punti (`G29 J`), `M500`, poi altezza ugello. Se nello slot 0 non c'è
      una mesh valida non parte e lo dice: fai prima *4 Mesh (G29)* o il flusso completo.
    - *2 Flusso completo* (prima installazione o meccanica cambiata, circa 35 minuti): senza sonda PID piano
-     (60 °C) e ugello (210 °C, ventola accesa) con `M303 U1`, poi monta la sonda: `G33 P1`, `G33`,
+     (60 °C) e ugello (210 °C, ventola accesa) con `M303 U1`, ugello raffreddato a 50 °C, poi monta la sonda: `G33 P1`, `G33`,
      mesh UBL completa (`G29 P1`, `G29 P3`) nello slot 0 con fade 10 mm, `M500`, poi altezza ugello.
    - Singole: *3 Delta (G33)* (poi altezza ugello), *4 Mesh (G29)*, *5 Altezza ugello*, *6 PID ugello*, *7 PID piano*,
      *8 Calibra touch*. Ognuna salva da sola.
@@ -372,7 +375,8 @@ def render(folder, branch):
    il piano; *No* rimette l'altezza di prima, sale e spegne il piano. A mano: *{menu} → Tarature manuali → 4 Altezza ugello -/+*.
    - *{menu} → Tarature manuali*: i valori cambiano in RAM; *7 Salva impostazioni* li salva, *8 Annulla modifiche*
      ricarica quelli salvati. *1 Delta: parametri* tiene la mesh: dopo una correzione grande rifai *4 Mesh*.
-     *2 Mesh: modifica punti* (sonda tolta) corregge i singoli punti con la carta, poi *3 Mesh: salva*."""
+     *2 Mesh: modifica punti* (sonda tolta) corregge i singoli punti con la carta (porta sempre l'ugello a
+     contatto prima di confermare, altrimenti il punto viene salvato 0,2 mm più alto), poi *3 Mesh: salva*."""
   elif auto_cal:
     cal_steps = f"""2. Calibrazione dal menu *{menu}* (guida breve: `QUICKCONFIG.md` in questa cartella):
    - **prima** aggancia la sonda stock sotto l'effettore (connettore inserito), **poi** conferma la voce.

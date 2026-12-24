@@ -15,9 +15,9 @@ per tenere il fork aggiornato.
 | `fork-tools` | questo README, workflow e script (branch predefinito) | — |
 
 I branch delle stampanti sono pensati come una pila: ognuno contiene solo i propri commit sopra
-la base. Al momento la pila è disallineata: le ultime modifiche comuni sono state applicate con
-`cherry-pick` su ogni branch. Prima del prossimo aggiornamento locale prova
-`sync_fork.py --no-push` e verifica che il contenuto dei branch non cambi.
+la base. Dal 24/12/2026 la pila è allineata: `flsun-q5-4tmc-colorui` è `flsun-q5-colorui` più un solo
+commit con le 3 righe di configurazione del quarto driver. Le modifiche comuni si fanno su
+`flsun-q5-colorui`, poi si riporta quel commit sopra la nuova base (`sync_fork.py --rebase`).
 
 Le varianti Classic UI (`flsun-q5`, `flsun-q5-4tmc`) sono state eliminate il 13/12/2026: le modifiche
 comuni sono già nei branch Color UI (ultimi commit: `flsun-q5` 70636e27f1, `flsun-q5-4tmc` 25a653a70e).
@@ -61,6 +61,10 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 è uguale nelle due varianti e ha tre voci: **Tarature automatiche**, **Tarature manuali** e
 **Sblocca motori** (con conferma). La guida passo per passo è in [`tools/q5/QUICKCONFIG.md`](tools/q5/QUICKCONFIG.md).
 
+Durante una stampa la schermata principale della Color UI **non** ha l'icona di Stop, per evitare che un
+tocco fantasma annulli la stampa (opzione del fork `HIDE_STATUS_STOP_BUTTON`): al suo posto resta l'icona
+SD in grigio, non attiva. Per fermare la stampa: menu principale → **Arresta stampa**.
+
 **Tarature automatiche:** procedure guidate e numerate che vanno avanti da sole fino alla fine.
 
 - Quando serve un intervento (montare o togliere la sonda, avviare) compare una schermata con il
@@ -68,9 +72,11 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
   ugello spenti, timer fermo, ultimi valori salvati ricaricati (`M501`). Resta quello che la procedura
   ha già salvato: il PID prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo
   *Togli la sonda* (flussi 1-4).
+- Da host (seriale, OctoPrint) `M108` vale come *Continua*. Non inviarlo con la sonda montata: conferma anche
+  *Togli la sonda* e subito dopo l'ugello scende a Z0.
 - La riga di stato mostra il passo, per esempio `2/3 Mesh 3 punti`.
-- Per fermare una procedura in corso: menu principale → **Interrompi taratura** (in cima), oppure
-  *Arresta stampa*. Riscaldamenti e PID si fermano subito, `G33` e `G29` al punto in corso, `G26` (test
+- Per fermare una procedura in corso: menu principale → **Interrompi taratura** (in cima).
+  Riscaldamenti e PID si fermano subito, `G33` e `G29` al punto in corso, `G26` (test
   primo layer) all'elemento in corso, poi l'ugello sale a 50 mm. Anche i 3 punti del *Flusso rapido*
   (`G29 J`) si fermano al punto in corso, senza inclinare la mesh. Finisce prima solo un homing
   (`G28`), che dura poco. Mentre una procedura è in corso
@@ -82,7 +88,7 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 | Voce | Cosa fa | Durata |
 | --- | --- | --- |
 | 1 Flusso rapido | `G33 P1`, mesh dello slot 0 riallineata con 3 punti (`G29 J`), altezza ugello. Parte solo se nello slot 0 c'è una mesh valida | ~5 min |
-| 2 Flusso completo | PID piano (60 °C) e ugello (210 °C, ventola accesa), `G33`, mesh UBL completa, altezza ugello | ~35 min |
+| 2 Flusso completo | PID piano (60 °C) e ugello (210 °C, ventola accesa), ugello raffreddato a 50 °C prima di montare la sonda, `G33`, mesh UBL completa, altezza ugello | ~35 min |
 | 3 Delta (G33) | `G33 P1` + `G33`, mesh salvata ricaricata, altezza ugello | ~20 min |
 | 4 Mesh (G29) | mesh UBL completa nello slot 0, fade 10 mm | ~10 min |
 | 5 Altezza ugello | piano a 60 °C, home, prova della carta | 2-3 min |
@@ -95,7 +101,7 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 | Voce | Cosa fa |
 | --- | --- |
 | 1 Delta: parametri | H, Ex/Ey/Ez, raggio, angoli torri, braccio. La mesh resta: dopo una correzione grande rifai *4 Mesh* |
-| 2 Mesh: modifica punti | chiede *Sonda tolta?*, home, mappa dei punti con regolazione a carta (`G29 P4`) |
+| 2 Mesh: modifica punti | chiede *Sonda tolta?*, home, mappa dei punti con regolazione a carta (`G29 P4`). Porta sempre l'ugello a contatto con la carta prima di confermare: un punto confermato senza regolarlo viene salvato 0,2 mm più alto |
 | 3 Mesh: salva | `G29 S0` e `M500`, solo se è caricata una mesh valida |
 | 4 Altezza ugello -/+ | chiede *Sonda tolta?*, home, ugello a Z0 al centro, schermata −/+ |
 | 5 PID: valori | Kp, Ki, Kd di ugello e piano |
@@ -125,12 +131,14 @@ ugello e piano, `G33`, mesh, altezza ugello). La variante `4tmc` non è mai stat
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
-Sulla stampante è installata la build `67b414baef` (13/12). Le correzioni del 24/12 (`bbd46ecd77`,
-`efa872a753` per la variante `4tmc`) sono compilate ma non ancora provate: arresto di `G26`, `G29` e
+Sulla stampante è installata la build `67b414baef` (13/12). La build del 24/12 (`724277c6af`,
+`2466b9f3cf` per la variante `4tmc`) è riallineata a Marlin del 24/12 ed è compilata ma non ancora
+provata sulla stampante. Contiene: arresto di `G26`, `G29` e
 `G33` senza aspettare la fine, ugello a 50 mm dopo l'arresto di `G26`, *PID fallito: non salvato* e
-controllo della mesh nel flusso rapido. Anche le modifiche successive (nel *Flusso completo* il PID del
-piano prima di quello dell'ugello, `G29 J` che si ferma al punto in corso) non sono ancora provate sulla
-stampante.
+controllo della mesh nel flusso rapido, PID del piano prima di quello dell'ugello nel *Flusso completo* e ugello
+raffreddato a 50 °C prima di *Monta la sonda*,
+`G29 J` che si ferma al punto in corso, `M108` da host che vale come *Continua* e schermata principale
+senza icona di Stop durante la stampa.
 
 La voce *9 Test primo layer* (dalla build `587cb40824`, spurgo al bordo e retrazione 3 mm) non è ancora
 stata provata sulla stampante: la versione precedente (`G26` subito dopo l'home, senza spurgo e con
