@@ -186,9 +186,15 @@ i limiti del firmware (accelerazione 1000 mm/s², estrusore 250, jerk 10/5, velo
   | Profilo | Layer | Pareti / riempimento | Ugello / piano | Velocità stampa / parete esterna | Retrazione |
   | --- | --- | --- | --- | --- | --- |
   | Q5 PLA 0.2 | 0,2 | 3 / gyroid 15% | 205 °C / 60 °C | 50 / 25 mm/s | 5 mm a 40 mm/s |
+  | Q5 PLA 0.2 Veloce | 0,2 | 2 / gyroid 10% | 210 °C / 60 °C | 70 / 35 mm/s | 5 mm a 40 mm/s |
   | Q5 PLA 0.1 | 0,1 (primo 0,2) | 3 / gyroid 15% | 200 °C / 60 °C | 40 / 20 mm/s | 5 mm a 40 mm/s |
   | Q5 PETG 0.2 | 0,2 | 4 / gyroid 25% | 235 °C / 80 °C | 40 / 25 mm/s | 4 mm a 35 mm/s, z-hop 0,3 |
   | Q5 PETG 0.1 | 0,1 (primo 0,2) | 4 / gyroid 25% | 230 °C / 80 °C | 35 / 20 mm/s | 4 mm a 35 mm/s, z-hop 0,3 |
+
+  I supporti sono spenti e si attivano modello per modello; sono regolati per staccarsi (distacco
+  0,2 mm, 0,25 nel PETG, con tetto denso). I ponti hanno velocità e flusso ridotti e nei profili 0.1
+  il riempimento si stampa ogni 2 layer. I profili sono verificati con slice di prova, non ancora
+  con una stampa.
 
   Il PETG resta a 235 °C al massimo perché l'hotend di serie ha il PTFE fino all'ugello; prima di
   usarlo rifai il PID dell'ugello a 235 °C e del piano a 80 °C. Temperature, retrazione e flusso
