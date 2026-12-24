@@ -260,6 +260,12 @@
   #include "servo.h"
 #endif
 
+#ifdef PID_FAIL_SCRIPT_ABORT
+  bool q5_wizard_running();             // menu_q5_calibration.cpp
+  bool q5_abort_pending();
+  void q5_inject(FSTR_P const fgcode, const bool is_abort=false);
+#endif
+
 #if ANY(TEMP_SENSOR_0_IS_THERMISTOR, TEMP_SENSOR_1_IS_THERMISTOR, TEMP_SENSOR_2_IS_THERMISTOR, TEMP_SENSOR_3_IS_THERMISTOR, \
         TEMP_SENSOR_4_IS_THERMISTOR, TEMP_SENSOR_5_IS_THERMISTOR, TEMP_SENSOR_6_IS_THERMISTOR, TEMP_SENSOR_7_IS_THERMISTOR )
   #define HAS_HOTEND_THERMISTOR 1
@@ -1009,6 +1015,11 @@ void Temperature::factory_reset() {
     }
 
     disable_all_heaters();
+
+    #ifdef PID_FAIL_SCRIPT_ABORT
+      // Tuning failed: drop the rest of a running Q5 script, unless the user already stopped it
+      if (q5_wizard_running() && !q5_abort_pending()) q5_inject(F(PID_FAIL_SCRIPT_ABORT), true);
+    #endif
 
     EXIT_M303:
       marlin.heatup_done();

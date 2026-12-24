@@ -38,7 +38,7 @@
 #include "../gcode/gcode.h"
 #ifdef PROBE_FAIL_SCRIPT_ABORT
   bool q5_wizard_running();             // menu_q5_calibration.cpp
-  void q5_inject(FSTR_P const fgcode);
+  void q5_inject(FSTR_P const fgcode, const bool is_abort=false);
 #endif
 #include "../lcd/marlinui.h"
 #if ENABLED(CREALITY_RTS)
@@ -1068,7 +1068,7 @@ float Probe::probe_at_point(
       #endif
       #ifdef PROBE_FAIL_SCRIPT_ABORT
         // Drop the rest of a running Q5 script and run the abort commands instead
-        if (q5_wizard_running()) q5_inject(F(PROBE_FAIL_SCRIPT_ABORT));
+        if (q5_wizard_running()) q5_inject(F(PROBE_FAIL_SCRIPT_ABORT), true);
       #endif
     }
     else {

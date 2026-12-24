@@ -55,6 +55,10 @@
   #include "../../../module/ft_motion.h"
 #endif
 
+#if ENABLED(Q5_CALIBRATION_MENU)
+  bool q5_abort_pending();              // menu_q5_calibration.cpp
+#endif
+
 #include <math.h>
 
 #define UBL_G29_P31
@@ -893,6 +897,9 @@ void unified_bed_leveling::adjust_mesh_to_mean(const bool cflag, const float off
         #endif
       }
       SERIAL_FLUSH(); // Prevent host M105 buffer overrun.
+
+      // FLSUN Q5 fork: probing failed or the user stopped the wizard. The mesh won't be saved.
+      if (TERN0(Q5_CALIBRATION_MENU, q5_abort_pending())) break;
 
     } while (best.pos.x >= 0 && !marlin.isStopped() && --count);
 

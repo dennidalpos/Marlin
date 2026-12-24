@@ -306,6 +306,7 @@ inline void clear_menu_history() { screen_history_depth = 0; }
 
 #if ENABLED(Q5_CALIBRATION_MENU)
   bool q5_wizard_running();   // A Q5 script (wizard) still has commands to run
-  void q5_inject(FSTR_P const fgcode); // Inject a Q5 script, so q5_wizard_running() can tell it apart
+  void q5_inject(FSTR_P const fgcode, const bool is_abort=false); // Inject a Q5 script, so q5_wizard_running() can tell it apart
+  bool q5_abort_pending();    // Abort commands are queued: a long command (G26, G29 P1) should end now
   void q5_abort_wizard();     // Replace the rest of it with Q5_WIZARD_ABORT and break heating waits
 #endif

@@ -38,6 +38,7 @@
 #include "../../gcode/queue.h"
 #include "../../module/planner.h"
 #include "../../module/delta.h"
+#include "../../module/settings.h"
 #include "../../feature/bedlevel/bedlevel.h"
 
 void _ubl_goto_map_screen();        // menu_ubl.cpp
@@ -46,6 +47,7 @@ void menu_advanced_temperature();   // menu_advanced.cpp
 // The Q5 script injected last. Other injected commands are not a wizard: Pause, for one,
 // leaves "M24" queued while it waits, and Stop must then abort the print as usual.
 static const char *q5_script_start, *q5_script_end;    // PROGMEM
+static bool q5_script_is_abort;
 
 // A Q5 script still has commands to run. Injecting another one would replace them.
 bool q5_wizard_running() {
@@ -53,18 +55,25 @@ bool q5_wizard_running() {
   return p && q5_script_start && p >= q5_script_start && p <= q5_script_end;
 }
 
+// Abort commands are queued and wait for the command in progress to end
+bool q5_abort_pending() {
+  return q5_script_is_abort && q5_script_start && queue.injected_commands_P == q5_script_start;
+}
+
 // Inject a Q5 script (wizard or abort commands), replacing any injected commands still queued
-void q5_inject(FSTR_P const fgcode) {
+void q5_inject(FSTR_P const fgcode, const bool is_abort/*=false*/) {
   q5_script_start = FTOP(fgcode);
   q5_script_end = q5_script_start + strlen_P(q5_script_start);
+  q5_script_is_abort = is_abort;
   queue.inject(fgcode);
 }
 
 // Replace the rest of the running script with Q5_WIZARD_ABORT. M303, M190 and M109 stop at
-// once (as with M108); G33 and G29 finish the command in progress first.
+// once (as with M108), G29 P1 after the current point and G26 after the current element
+// (q5_abort_pending); G33 finishes first.
 void q5_abort_wizard() {
   if (!q5_wizard_running()) return ui.return_to_status();   // Already over: nothing to stop
-  q5_inject(F(Q5_WIZARD_ABORT));
+  q5_inject(F(Q5_WIZARD_ABORT), true);
   marlin.end_waiting();
   ui.set_status(F("Interruzione in corso..."));
   ui.return_to_status();
@@ -75,6 +84,21 @@ static void q5_run(FSTR_P const fgcode) {
   if (!q5_wizard_running()) q5_inject(fgcode);
   ui.return_to_status();
 }
+
+#if defined(Q5_AUTO_1_DESC) && defined(Q5_AUTO_1_GCODE)
+  // The quick flow re-tilts the mesh saved in slot 0 (G29 J) and saves it again: without a
+  // valid one it would save a plane from 3 points. Check the slot, not the mesh in use.
+  static void q5_run_quick() {
+    bed_mesh_t saved;
+    GRID_LOOP(x, y) saved[x][y] = NAN;    // Stays invalid if the slot can't be read
+    settings.load_mesh(0, &saved);
+    GRID_LOOP(x, y) if (isnan(saved[x][y])) {
+      ui.set_status(F("Nessuna mesh: fai prima 4 Mesh"));
+      return ui.return_to_status();
+    }
+    q5_run(F(Q5_AUTO_1_GCODE));
+  }
+#endif
 
 // Delta geometry. Unlike the stock screen, a change keeps the mesh (recalc only): small
 // corrections stay usable, after a large one redo the mesh.
@@ -113,7 +137,7 @@ static void menu_q5_auto() {
   BACK_ITEM_F(F(Q5_MENU_TITLE));
   #define Q5_AUTO_ITEM(N) ACTION_ITEM_F(F(Q5_AUTO_##N##_DESC), []{ q5_run(F(Q5_AUTO_##N##_GCODE)); })
   #if defined(Q5_AUTO_1_DESC) && defined(Q5_AUTO_1_GCODE)
-    Q5_AUTO_ITEM(1);
+    ACTION_ITEM_F(F(Q5_AUTO_1_DESC), q5_run_quick);
   #endif
   #if defined(Q5_AUTO_2_DESC) && defined(Q5_AUTO_2_GCODE)
     Q5_AUTO_ITEM(2);

@@ -4416,6 +4416,9 @@
   // When probing fails in a wizard, replace the rest of the script with these commands, so nothing is saved.
   #define PROBE_FAIL_SCRIPT_ABORT "M140 S0\nM104 S0\nM501\nM117 Sondaggio fallito: annullato\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300"
 
+  // When M303 fails or times out in a wizard, replace the rest of the script, so the old PID isn't saved as new.
+  #define PID_FAIL_SCRIPT_ABORT "M104 S0\nM140 S0\nM107\nM77\nM501\nM117 PID fallito: non salvato\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300\nM300 S0 P150\nM300 S880 P300"
+
   // Keep calibration only in this menu: hide Probe and Level, Configuration > Delta Calibration and
   // Configuration > Kinematics settings. G33, G29, M851 and M665 still work from a host.
   #define HIDE_STOCK_CALIBRATION_MENUS
@@ -4437,6 +4440,7 @@
   #define _Q5_PID_BED    "M303 E-1 S60 C8 U1\n"
 
   // 1. Quick (~5 min): center height (G33 P1), saved mesh re-tilted with 3 points (G29 J), nozzle height.
+  //    Only starts with a valid mesh in slot 0.
   #define Q5_AUTO_1_DESC "1 Flusso rapido"
   #define Q5_AUTO_1_GCODE "M1852 Rapida: monta la sonda\nM190 S60\nM117 1/3 Altezza delta\nM420 S0\nG28\nG33 P1\nG28\nM117 2/3 Mesh 3 punti\nG29 L0\nM420 S1\nG29 J\nG29 S0\nG29 A\nG29 F10\nM500\n" _Q5_NOZZLE_STEP("3/3")
 
@@ -4471,7 +4475,7 @@
   // 9. First layer test (G26): one layer of circles and lines on every reachable mesh point, PLA at 210/60°C
   //    (Cura first layer). Heats and primes 10 mm parked at the bed edge, so the ooze stays off the pattern,
   //    retracts 3 mm between elements (bowden; the G26 default of 1 mm strings) and starts from the center.
-  //    Probe off, filament loaded. G26 turns the heaters off at the end. Touch the screen to stop the pattern.
+  //    Probe off, filament loaded. G26 turns the heaters off at the end. "Interrompi taratura" stops the pattern.
   #define Q5_AUTO_9_DESC "9 Test primo layer"
   #define Q5_AUTO_9_GCODE "M1852 Test: togli sonda, carica PLA\nG28\nG0 X0 Y-95 Z5 F3000\nM117 Test primo layer\nG26 B60 H210 P10 Q3 X0 Y0\nG0 X0 Y0 Z50 F3000\nM117 Test primo layer finito\nM300 S1000 P500"
 #endif
