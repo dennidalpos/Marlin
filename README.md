@@ -71,8 +71,9 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 - La riga di stato mostra il passo, per esempio `2/3 Mesh 3 punti`.
 - Per fermare una procedura in corso: menu principale → **Interrompi taratura** (in cima), oppure
   *Arresta stampa*. Riscaldamenti e PID si fermano subito, `G33` e `G29` al punto in corso, `G26` (test
-  primo layer) all'elemento in corso, poi l'ugello sale a 50 mm. Finiscono prima solo un homing
-  (`G28`) e i 3 punti del *Flusso rapido* (`G29 J`), che durano poco. Mentre una procedura è in corso
+  primo layer) all'elemento in corso, poi l'ugello sale a 50 mm. Anche i 3 punti del *Flusso rapido*
+  (`G29 J`) si fermano al punto in corso, senza inclinare la mesh. Finisce prima solo un homing
+  (`G28`), che dura poco. Mentre una procedura è in corso
   *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra che sostituirebbe quella in corso.
 - I flussi 1, 2, 3 e la voce 5 finiscono con *Togli la sonda*, l'ugello a Z0 al centro e la
   schermata **−/+** (`M1851`, babystep Z, 0,0125 mm per tocco, aggiorna `M851`). **OK** chiede
@@ -81,7 +82,7 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 | Voce | Cosa fa | Durata |
 | --- | --- | --- |
 | 1 Flusso rapido | `G33 P1`, mesh dello slot 0 riallineata con 3 punti (`G29 J`), altezza ugello. Parte solo se nello slot 0 c'è una mesh valida | ~5 min |
-| 2 Flusso completo | PID ugello (210 °C, ventola accesa) e piano (60 °C), `G33`, mesh UBL completa, altezza ugello | ~35 min |
+| 2 Flusso completo | PID piano (60 °C) e ugello (210 °C, ventola accesa), `G33`, mesh UBL completa, altezza ugello | ~35 min |
 | 3 Delta (G33) | `G33 P1` + `G33`, mesh salvata ricaricata, altezza ugello | ~20 min |
 | 4 Mesh (G29) | mesh UBL completa nello slot 0, fade 10 mm | ~10 min |
 | 5 Altezza ugello | piano a 60 °C, home, prova della carta | 2-3 min |
@@ -127,7 +128,9 @@ la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (
 Sulla stampante è installata la build `67b414baef` (13/12). Le correzioni del 24/12 (`bbd46ecd77`,
 `efa872a753` per la variante `4tmc`) sono compilate ma non ancora provate: arresto di `G26`, `G29` e
 `G33` senza aspettare la fine, ugello a 50 mm dopo l'arresto di `G26`, *PID fallito: non salvato* e
-controllo della mesh nel flusso rapido.
+controllo della mesh nel flusso rapido. Anche le modifiche successive (nel *Flusso completo* il PID del
+piano prima di quello dell'ugello, `G29 J` che si ferma al punto in corso) non sono ancora provate sulla
+stampante.
 
 La voce *9 Test primo layer* (dalla build `587cb40824`, spurgo al bordo e retrazione 3 mm) non è ancora
 stata provata sulla stampante: la versione precedente (`G26` subito dopo l'home, senza spurgo e con
