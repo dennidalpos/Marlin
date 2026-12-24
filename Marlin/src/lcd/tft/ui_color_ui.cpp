@@ -420,7 +420,7 @@ void MarlinUI::draw_status_screen() {
     add_control(MENU_ICON_X, MENU_ICON_Y, menu_main, imgSettings);
     #if HAS_MEDIA
       const bool cm = card.isMounted(), pa = marlin.printingIsActive();
-      if (cm && pa)
+      if (DISABLED(HIDE_STATUS_STOP_BUTTON) && cm && pa)
         add_control(SDCARD_ICON_X, SDCARD_ICON_Y, STOP, imgCancel, true, COLOR_CONTROL_CANCEL);
       else
         add_control(SDCARD_ICON_X, SDCARD_ICON_Y, menu_file_selector, imgSD, cm && !pa, COLOR_CONTROL_ENABLED, COLOR_CONTROL_DISABLED);

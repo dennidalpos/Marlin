@@ -4481,6 +4481,13 @@
   #define Q5_AUTO_9_GCODE "M1852 Test: togli sonda, carica PLA\nG28\nG0 X0 Y-95 Z5 F3000\nM117 Test primo layer\nG26 B60 H210 P10 Q3 X0 Y0\nG0 X0 Y0 Z50 F3000\nM117 Test primo layer finito\nM300 S1000 P500"
 #endif
 
+// @section lcd
+
+// FLSUN Q5 fork: no Stop icon on the TFT Color UI Status Screen, where a phantom touch on the
+// resistive panel can cancel a print. During a job the disabled media icon is shown instead.
+// Stop from the main menu: "Stop Print", or "Interrompi taratura" during a Q5 wizard.
+#define HIDE_STATUS_STOP_BUTTON
+
 // @section custom config menu
 
 // Custom Menu: Configuration Menu
