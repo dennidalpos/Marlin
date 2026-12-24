@@ -34,6 +34,8 @@
 static char q5_prompt_msg[32];
 static bool q5_prompt_waiting, q5_prompt_cancel;
 
+bool q5_prompt_open() { return q5_prompt_waiting; }
+
 static void q5_prompt_screen() {
   MenuItem_confirm::select_screen(
     GET_TEXT_F(MSG_BUTTON_CONTINUE), GET_TEXT_F(MSG_BUTTON_CANCEL),
@@ -48,10 +50,12 @@ static void q5_prompt_screen() {
  *
  * Waits for moves to finish, shows the message with Continue and Cancel, and waits.
  * Continue goes on with the next command. Cancel replaces the rest of the running
- * wizard with Q5_WIZARD_ABORT (heaters off, job timer stopped).
+ * wizard with Q5_WIZARD_ABORT (heaters off, job timer stopped). M108 from the host
+ * is the same as Continue.
  *
  * It does not use marlin.wait_for_user: while that is set, the Color UI turns any
  * touch into a plain click (Continue) and the Cancel button is never seen.
+ * For M108 it uses the heating wait flag instead, cleared again on the way out.
  */
 void GcodeSuite::M1852() {
   planner.synchronize();
@@ -59,15 +63,18 @@ void GcodeSuite::M1852() {
   strncpy(q5_prompt_msg, parser.string_arg ?: "", sizeof(q5_prompt_msg) - 1);   // Last byte stays 0
   q5_prompt_cancel = false;
   q5_prompt_waiting = true;
+  marlin.heatup_start();                      // Cleared by M108
 
   ui.selection = false;                       // Encoder UIs: Cancel preselected
   ui.goto_screen(q5_prompt_screen);
 
   KEEPALIVE_STATE(PAUSED_FOR_USER);
-  while (q5_prompt_waiting) {
+  while (q5_prompt_waiting && marlin.is_heating()) {
     if (ui.currentScreen != q5_prompt_screen) ui.goto_screen(q5_prompt_screen); // Keep the prompt up
     marlin.idle(true);                        // Keep the steppers on while the probe is handled
   }
+  q5_prompt_waiting = false;
+  marlin.heatup_done();
   ui.return_to_status();
 
   if (q5_prompt_cancel) q5_inject(F(Q5_WIZARD_ABORT), true);

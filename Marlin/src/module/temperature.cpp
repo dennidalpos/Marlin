@@ -265,6 +265,9 @@
   bool q5_abort_pending();
   void q5_inject(FSTR_P const fgcode, const bool is_abort=false);
 #endif
+#if ENABLED(Q5_CALIBRATION_MENU)
+  bool q5_prompt_open();                // M1852.cpp
+#endif
 
 #if ANY(TEMP_SENSOR_0_IS_THERMISTOR, TEMP_SENSOR_1_IS_THERMISTOR, TEMP_SENSOR_2_IS_THERMISTOR, TEMP_SENSOR_3_IS_THERMISTOR, \
         TEMP_SENSOR_4_IS_THERMISTOR, TEMP_SENSOR_5_IS_THERMISTOR, TEMP_SENSOR_6_IS_THERMISTOR, TEMP_SENSOR_7_IS_THERMISTOR )
@@ -4867,7 +4870,8 @@ void Temperature::isr() {
   #if ENABLED(AUTO_REPORT_TEMPERATURES)
     AutoReporter<Temperature::AutoReportTemp> Temperature::auto_reporter;
     void Temperature::AutoReportTemp::report() {
-      if (marlin.is_heating()) return;
+      // FLSUN Q5 fork: M1852 sets the heating flag but prints no temperatures itself
+      if (marlin.is_heating() && !TERN0(Q5_CALIBRATION_MENU, q5_prompt_open())) return;
       print_heater_states(motion.extruder OPTARG(HAS_TEMP_REDUNDANT, ENABLED(AUTO_REPORT_REDUNDANT)));
       SERIAL_EOL();
     }
