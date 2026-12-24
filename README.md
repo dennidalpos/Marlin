@@ -63,7 +63,8 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 
 Durante una stampa la schermata principale della Color UI **non** ha l'icona di Stop, per evitare che un
 tocco fantasma annulli la stampa (opzione del fork `HIDE_STATUS_STOP_BUTTON`): al suo posto resta l'icona
-SD in grigio, non attiva. Per fermare la stampa: menu principale → **Arresta stampa**.
+SD in grigio, non attiva. Per fermare la stampa: menu principale → **Arresta stampa**. Se la stampa è in
+pausa il menu offre solo *Riprendi*: riprendi, poi arresta. In pausa l'icona SD è attiva: non toccarla.
 
 **Tarature automatiche:** procedure guidate e numerate che vanno avanti da sole fino alla fine.
 
@@ -73,7 +74,8 @@ SD in grigio, non attiva. Per fermare la stampa: menu principale → **Arresta s
   ha già salvato: il PID prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo
   *Togli la sonda* (flussi 1-4).
 - Da host (seriale, OctoPrint) `M108` vale come *Continua*. Non inviarlo con la sonda montata: conferma anche
-  *Togli la sonda* e subito dopo l'ugello scende a Z0.
+  *Togli la sonda* e subito dopo l'ugello scende a Z0. Durante una procedura non usare `M524` (non la ferma)
+  né `M876` (può sostituirla con una ripresa di stampa): interrompila dal menu.
 - La riga di stato mostra il passo, per esempio `2/3 Mesh 3 punti`.
 - Per fermare una procedura in corso: menu principale → **Interrompi taratura** (in cima).
   Riscaldamenti e PID si fermano subito, `G33` e `G29` al punto in corso, `G26` (test
@@ -238,6 +240,10 @@ python D:\GITHUB\Marlin-q5\firmware\tools\sync_fork.py --no-push          # solo
 ```
 
 Senza `--rebase` i branch delle stampanti restano dove sono: si riallineano quando si sceglie.
+Se sul PC c'è un hook `pre-push` che cerca dati personali, può bloccare il push per le email degli autori già
+presenti nei file pubblici di Marlin. In quel caso `bugfix-2.1.x` è già aggiornato in locale ma non sul fork:
+rivedi gli avvisi e ripeti il push, senza saltare il controllo con `--no-verify`.
+
 Con `--rebase` ogni branch viene ribasato nel proprio worktree, che deve essere senza modifiche
 non salvate. In caso di conflitto lo script annulla il rebase di quel branch, non fa push e stampa
 il comando per risolverlo a mano in quel worktree; dopo averlo risolto si rilancia con `--rebase`

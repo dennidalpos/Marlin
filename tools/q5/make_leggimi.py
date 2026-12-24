@@ -299,7 +299,8 @@ def render(folder, branch):
     notes.append("- **Comodità:** " + "; ".join(extras) + ".")
   if "HIDE_STATUS_STOP_BUTTON" in adv:
     notes.append("- **Stop di una stampa:** menu principale → *Arresta stampa*. La schermata principale non ha l'icona "
-                 "di Stop, per evitare che un tocco fantasma annulli la stampa (al suo posto c'è l'icona SD in grigio).")
+                 "di Stop, per evitare che un tocco fantasma annulli la stampa (al suo posto c'è l'icona SD in grigio). "
+                 "In pausa il menu offre solo *Riprendi*: riprendi, poi arresta.")
   if "LIN_ADVANCE" in adv:
     notes.append(f"- **Linear Advance:** attivo con K = {adv.get('ADVANCE_K', '0').strip('{} ')}, cioè senza effetto finché non lo calibri con `M900 K<valore>` e `M500`.")
   elif tmc4:
