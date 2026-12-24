@@ -4444,9 +4444,10 @@
   #define Q5_AUTO_1_DESC "1 Flusso rapido"
   #define Q5_AUTO_1_GCODE "M1852 Rapida: monta la sonda\nM190 S60\nM117 1/3 Altezza delta\nM420 S0\nG28\nG33 P1\nG28\nM117 2/3 Mesh 3 punti\nG29 L0\nM420 S1\nG29 J\nG29 S0\nG29 A\nG29 F10\nM500\n" _Q5_NOZZLE_STEP("3/3")
 
-  // 2. Complete (~45 min): PID nozzle and bed, full delta (G33), full mesh, nozzle height.
+  // 2. Complete (~45 min): PID bed (first, so it starts cold) and nozzle, full delta (G33), full mesh, nozzle height.
+  //    The nozzle cools to 50°C before the prompt to mount the clip-on probe next to it.
   #define Q5_AUTO_2_DESC "2 Flusso completo"
-  #define Q5_AUTO_2_GCODE "M1852 Completa: togli la sonda\nG28\nM117 1/5 PID ugello\n" _Q5_PID_HOTEND "M117 2/5 PID piano\n" _Q5_PID_BED "M500\nM190 S60\nM1852 Monta la sonda\nM117 3/5 Delta G33\nM420 S0\nG28\nG33 P1\nG33\nM117 4/5 Mesh G29\n" _Q5_MESH _Q5_NOZZLE_STEP("5/5")
+  #define Q5_AUTO_2_GCODE "M1852 Completa: togli la sonda\nG28\nM117 1/5 PID piano\n" _Q5_PID_BED "M117 2/5 PID ugello\n" _Q5_PID_HOTEND "M500\nM140 S60\nM106 S255\nM109 R50\nM107\nM104 S0\nM190 S60\nM1852 Monta la sonda\nM117 3/5 Delta G33\nM420 S0\nG28\nG33 P1\nG33\nM117 4/5 Mesh G29\n" _Q5_MESH _Q5_NOZZLE_STEP("5/5")
 
   // 3. Delta only: center height and full delta calibration, saved mesh reloaded, nozzle height.
   #define Q5_AUTO_3_DESC "3 Delta (G33)"

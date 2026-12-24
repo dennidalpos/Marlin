@@ -1614,6 +1614,9 @@ void unified_bed_leveling::smart_fill_mesh() {
         measured_z = probe.probe_at_point(points[i], i < 2 ? PROBE_PT_RAISE : PROBE_PT_LAST_STOW, param.V_verbosity);
         if ((abort_flag = isnan(measured_z))) break;
 
+        // FLSUN Q5 fork: the user stopped the wizard. Skip the other points.
+        if (TERN0(Q5_CALIBRATION_MENU, q5_abort_pending())) break;
+
         measured_z -= TERN(UBL_TILT_ON_MESH_POINTS_3POINT, z_values[cpos[i].pos.x][cpos[i].pos.y], get_z_correction(points[i]));
         TERN_(VALIDATE_MESH_TILT, gotz[i] = measured_z);
 
@@ -1671,6 +1674,9 @@ void unified_bed_leveling::smart_fill_mesh() {
 
           if ((abort_flag = isnan(measured_z))) break;
 
+          // FLSUN Q5 fork: the user stopped the wizard. Skip the other points.
+          if (TERN0(Q5_CALIBRATION_MENU, q5_abort_pending())) break;
+
           const float zcorr = TERN(UBL_TILT_ON_MESH_POINTS, z_values[cpos.pos.x][cpos.pos.y], get_z_correction(rpos));
 
           #if ENABLED(DEBUG_LEVELING_FEATURE)
@@ -1704,12 +1710,15 @@ void unified_bed_leveling::smart_fill_mesh() {
           point_num++;
         }
 
-        if (abort_flag) break;
+        if (abort_flag || TERN0(Q5_CALIBRATION_MENU, q5_abort_pending())) break;
         FLIP(zig_zag);
       }
     }
     probe.stow();
     probe.move_z_after_probing();
+
+    // FLSUN Q5 fork: stopped by the user. Leave the mesh untilted, Q5_WIZARD_ABORT reloads the saved one.
+    if (!abort_flag && TERN0(Q5_CALIBRATION_MENU, q5_abort_pending())) return;
 
     if (abort_flag || finish_incremental_LSF(&lsf_results)) {
       SERIAL_ECHOLNPGM("Could not complete LSF!");
