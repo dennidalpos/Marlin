@@ -167,7 +167,7 @@ Puoi regolare anche durante la stampa da *Regola*, poi *Tarature manuali → 7 S
 
 ### 8. Flusso (nello slicer)
 
-Compensa le differenze tra un filamento e l'altro (diametro, densità). Stampa un cubo a parete singola, misura lo spessore della parete col calibro e correggi il moltiplicatore di flusso: nuovo = attuale × spessore previsto / spessore misurato.
+Compensa le differenze tra un filamento e l'altro (diametro, densità). Stampa un cubo a parete singola, misura lo spessore della parete col calibro e correggi il moltiplicatore di flusso: nuovo = attuale × spessore previsto / spessore misurato. I profili Cura *Q5* partono dal 100%.
 
 **Differenza con gli E-steps:** gli E-steps sono della macchina e si fanno una volta; il flusso è del filamento e si fa per ogni bobina nuova.
 
@@ -175,9 +175,11 @@ Compensa le differenze tra un filamento e l'altro (diametro, densità). Stampa u
 
 Stampa una torre di temperatura (una sezione ogni 5 °C) e scegli quella con strati ben uniti, ponti puliti e pochi fili.
 
+Valori di partenza dei profili Cura *Q5* (primo layer PLA 210 °C, PETG 235 °C): PLA 0.2 205 °C, PLA 0.2 Veloce 210 °C, PLA 0.1 200 °C, PETG 0.2 235 °C, PETG 0.1 230 °C. Con l'hotend di serie non superare 235 °C: il PTFE arriva fino all'ugello.
+
 ### 10. Retrazione (nello slicer)
 
-La Q5 ha l'estrusore bowden (tubo lungo): servono retrazioni più lunghe di una stampante ad estrusione diretta. Stampa una torre di retrazione, prima variando la lunghezza, poi la velocità.
+La Q5 ha l'estrusore bowden (tubo lungo): servono retrazioni più lunghe di una stampante ad estrusione diretta. Stampa una torre di retrazione, prima variando la lunghezza, poi la velocità. I profili Cura *Q5* partono da 5 mm a 40 mm/s per il PLA e da 4 mm a 35 mm/s per il PETG.
 
 **Differenza con Linear Advance:** la retrazione agisce quando l'ugello si sposta **senza** stampare; Linear Advance agisce **mentre** stampa, quando la velocità cambia.
 

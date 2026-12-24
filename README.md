@@ -191,6 +191,9 @@ i limiti del firmware (accelerazione 1000 mm/s², estrusore 250, jerk 10/5, velo
   | Q5 PETG 0.2 | 0,2 | 4 / gyroid 25% | 235 °C / 80 °C | 40 / 25 mm/s | 4 mm a 35 mm/s, z-hop 0,3 |
   | Q5 PETG 0.1 | 0,1 (primo 0,2) | 4 / gyroid 25% | 230 °C / 80 °C | 35 / 20 mm/s | 4 mm a 35 mm/s, z-hop 0,3 |
 
+  *Q5 PLA 0.2* è il profilo per l'uso normale, *Veloce* serve per figure e prove dove la robustezza
+  non conta, gli *0.1* per i dettagli fini.
+
   I supporti sono spenti e si attivano modello per modello; sono regolati per staccarsi (distacco
   0,2 mm, 0,25 nel PETG, con tetto denso). I ponti hanno velocità e flusso ridotti e nei profili 0.1
   il riempimento si stampa ogni 2 layer. I profili sono verificati con slice di prova, non ancora
