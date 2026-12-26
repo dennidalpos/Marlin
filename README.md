@@ -213,6 +213,16 @@ i limiti del firmware (accelerazione 1000 mm/s², estrusore 250, jerk 10/5, velo
 I profili esportati (`.curaprofile`, file di configurazione, start/end G-code e istruzioni) stanno
 sul PC di lavoro in `Marlin-q5\firmware\cura\`, fuori da Git.
 
+Per provare i profili senza stampare c'è `slice_profiles.py`, nella sottocartella `script\`. Va
+lanciato con Cura chiuso: taglia un modello con ogni profilo in copie temporanee della configurazione,
+quella vera viene solo letta, e confronta i risultati. Le modifiche non salvate in Cura
+vengono elencate e ignorate; un modello più grande del piano viene segnalato.
+
+```powershell
+python D:\GITHUB\Marlin-q5\firmware\cura\script\slice_profiles.py                                        # cubo di prova, tutti i profili
+python D:\GITHUB\Marlin-q5\firmware\cura\script\slice_profiles.py modello.stl --profiles "PLA 0.2" "PETG 0.2"
+```
+
 ## Aggiornamento
 
 **Automatico (GitHub Action):** ogni giorno alle 05:30 UTC il workflow
@@ -268,6 +278,15 @@ file pubblici di Marlin lo farebbero scattare a ogni push:
 - Se la lista è già nell'indice, per scelta o perché uno script è stato chiuso a metà, viene usata e
   lasciata lì. Lo script lo segnala e stampa il comando per toglierla.
 - Se la lista non c'è, il push è normale e decide solo l'hook.
+- L'hook controlla tutti i file del branch, quindi blocca anche un `git push` diretto di un branch
+  stampante. Per pubblicarne uno modificato senza `--rebase` si usa la stessa funzione dello script:
+
+  ```powershell
+  cd D:\GITHUB\Marlin-q5\firmware\tools
+  python -c "from pathlib import Path; import sync_fork; sync_fork.push(['push', 'origin', 'flsun-q5-colorui'], Path('D:/GITHUB/Marlin'))"
+  ```
+
+  Se non stampa errori il push è riuscito. I push di `fork-tools` passano normalmente.
 
 Con `--rebase` ogni branch viene ribasato nel proprio worktree, che deve essere senza modifiche
 non salvate. In caso di conflitto lo script annulla il rebase di quel branch, non fa push e stampa
@@ -283,4 +302,5 @@ Remote: `origin` = questo fork, `upstream` = MarlinFirmware/Marlin (push disatti
    (o da una variante esistente), poi configura e committa in quella cartella.
 2. Aggiungi `("<stampante>", "<branch padre>")` a `STACK` in `sync_fork.py` (padri prima dei figli),
    qui e nella copia in `Marlin-q5\firmware\tools\`.
-3. `git push -u origin <stampante>` e aggiungi una riga alla tabella sopra.
+3. Pubblica il branch come indicato sopra (con l'hook, `git push` diretto si blocca) e aggiungi una
+   riga alla tabella sopra.
