@@ -76,8 +76,9 @@ restano disponibili: *Riprendi stampa* lo riscalda e poi chiede di nuovo.
   ha già salvato: il PID prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo
   *Togli la sonda* (flussi 1-4).
 - Da host (seriale, OctoPrint) `M108` vale come *Continua*. Non inviarlo con la sonda montata: conferma anche
-  *Togli la sonda* e subito dopo l'ugello scende a Z0. Durante una procedura non usare `M524` (non la ferma)
-  né `M876` (può sostituirla con una ripresa di stampa): interrompila dal menu.
+  *Togli la sonda* e subito dopo l'ugello scende a Z0. `M524` interrompe la procedura come *Interrompi
+  taratura*, anche mentre aspetta *Continua*. Non ripeterlo a procedura finita:
+  lì è il normale arresto di Marlin, che spegne tutto e fa un homing. `M876` viene ignorato.
 - La riga di stato mostra il passo, per esempio `2/3 Mesh 3 punti`.
 - Per fermare una procedura in corso: menu principale → **Interrompi taratura** (in cima).
   Riscaldamenti e PID si fermano subito, `G33` e `G29` al punto in corso, `G26` (test
