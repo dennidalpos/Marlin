@@ -115,7 +115,7 @@ void Touch::idle() {
 
   #if HAS_RESUME_CONTINUE
     // UI is waiting for a click anywhere?
-    if (marlin.wait_for_user) {
+    if (marlin.wait_for_user && !TERN0(PAUSE_STOP_BUTTON, pause_prompt_open)) {
       touch_control_type = CLICK;
       ui.lcd_clicked = true;
       if (ui.external_control) marlin.user_resume();

@@ -1063,8 +1063,9 @@ void MarlinUI::init() {
       // Ignore the click when clearing wait_for_user or waking the screen.
       auto do_click = [&]{
         wait_for_unclick = true;
-        lcd_clicked = !marlin.wait_for_user && !display_is_asleep();
-        marlin.user_resume();
+        const bool user_wait = marlin.wait_for_user && !TERN0(PAUSE_STOP_BUTTON, pause_prompt_open);
+        lcd_clicked = !user_wait && !display_is_asleep();
+        if (user_wait) marlin.user_resume();
         quick_feedback();
       };
 

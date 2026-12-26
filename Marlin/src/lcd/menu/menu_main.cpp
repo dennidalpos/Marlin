@@ -396,11 +396,8 @@ void menu_main() {
     #endif // HAS_MEDIA
   };
 
-  if (busy) {
-    #if MACHINE_CAN_PAUSE
-      ACTION_ITEM(MSG_PAUSE_PRINT, ui.pause_print);
-    #endif
-    #if MACHINE_CAN_STOP
+  #if MACHINE_CAN_STOP
+    auto stop_menu_item = [&]{
       SUBMENU(MSG_STOP_PRINT, []{
         MenuItem_confirm::select_screen(
           GET_TEXT_F(MSG_BUTTON_STOP), GET_TEXT_F(MSG_BACK),
@@ -408,6 +405,15 @@ void menu_main() {
           GET_TEXT_F(MSG_STOP_PRINT), (const char *)nullptr, F("?")
         );
       });
+    };
+  #endif
+
+  if (busy) {
+    #if MACHINE_CAN_PAUSE
+      ACTION_ITEM(MSG_PAUSE_PRINT, ui.pause_print);
+    #endif
+    #if MACHINE_CAN_STOP
+      INJECT_MENU_ITEMS(stop_menu_item());
     #endif
 
     #if ENABLED(GCODE_REPEAT_MARKERS)
@@ -428,8 +434,12 @@ void menu_main() {
       INJECT_MENU_ITEMS(media_menu_items());
     #endif
 
-    if (TERN0(MACHINE_CAN_PAUSE, marlin.printingIsPaused()))
+    if (TERN0(MACHINE_CAN_PAUSE, marlin.printingIsPaused())) {
       ACTION_ITEM(MSG_RESUME_PRINT, ui.resume_print);
+      #if MACHINE_CAN_STOP
+        INJECT_MENU_ITEMS(stop_menu_item());
+      #endif
+    }
 
     #if ENABLED(HOST_START_MENU_ITEM) && defined(ACTION_ON_START)
       ACTION_ITEM(MSG_HOST_START_PRINT, hostui.start);

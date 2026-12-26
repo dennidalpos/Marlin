@@ -84,6 +84,11 @@ typedef struct FilamentChangeSettings {
 
 extern uint8_t paused_for_filament_change;
 
+#if ENABLED(PAUSE_STOP_BUTTON)
+  extern bool pause_prompt_open,  // The Resume / Stop prompt is in use, so touches must reach its buttons
+              pause_prompt_stop;  // The print was stopped from the prompt
+#endif
+
 #define DXC_PARAMS OPTARG(DUAL_X_CARRIAGE, const int8_t DXC_ext=-1)
 #define DXC_ARGS   OPTARG(DUAL_X_CARRIAGE, const int8_t DXC_ext)
 #define DXC_PASS   OPTARG(DUAL_X_CARRIAGE, DXC_ext)

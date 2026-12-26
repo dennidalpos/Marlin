@@ -4646,6 +4646,10 @@
 // Stop from the main menu: "Stop Print", or "Interrompi taratura" during a Q5 wizard.
 #define HIDE_STATUS_STOP_BUTTON
 
+// FLSUN Q5 fork: "Resume Print" and "Stop Print" buttons on the TFT Color UI while a paused print
+// waits. Stop asks for confirmation. A touch elsewhere does nothing, instead of resuming the print.
+#define PAUSE_STOP_BUTTON
+
 // @section custom config menu
 
 // Custom Menu: Configuration Menu

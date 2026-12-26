@@ -631,6 +631,9 @@ public:
       #if ENABLED(ADVANCED_PAUSE_FEATURE)
         static void draw_hotend_status(const uint8_t row, const uint8_t extruder);
       #endif
+      #if ENABLED(PAUSE_STOP_BUTTON)
+        static void draw_pause_buttons(const screenFunc_t onResume, const screenFunc_t onStop);
+      #endif
 
       #if HAS_TOUCH_BUTTONS
         static bool on_edit_screen;

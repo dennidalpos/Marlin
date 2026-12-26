@@ -35,6 +35,9 @@
 
 #include "../MarlinCore.h"
 #include "../gcode/gcode.h"
+#if ENABLED(PAUSE_STOP_BUTTON)
+  #include "../gcode/queue.h"
+#endif
 #include "../module/motion.h"
 #include "../module/planner.h"
 #include "../module/printcounter.h"
@@ -616,11 +619,36 @@ void show_continue_prompt(const bool is_reload) {
   SERIAL_ECHO(is_reload ? F(_PMSG(STR_FILAMENT_CHANGE_INSERT) "\n") : F(_PMSG(STR_FILAMENT_CHANGE_WAIT) "\n"));
 }
 
+#if ENABLED(PAUSE_STOP_BUTTON)
+
+  bool pause_prompt_open, // = false
+       pause_prompt_stop; // = false
+
+  // Look after the Resume / Stop prompt while waiting
+  static void pause_prompt_task(const bool sd_paused) {
+    if (!pause_prompt_open) return;
+    if (sd_paused && !card.isFileOpen()) {      // Media removed or M524: the print is over
+      pause_prompt_stop = true;
+      ui.abort_print();
+      card.flag.abort_sd_printing = true;       // Let the main loop finish, as when not paused
+    }
+    else if (ui.on_status_screen())             // Keep the prompt up
+      ui.pause_show_message(PAUSE_MESSAGE_WAITING);
+  }
+
+#endif
+
 void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep_count/*=0*/ DXC_ARGS) {
   DEBUG_SECTION(wfc, "wait_for_confirmation", true);
   DEBUG_ECHOLNPGM("... is_reload:", is_reload, " maxbeep:", max_beep_count DXC_SAY);
 
   bool nozzle_timed_out = false;
+
+  #if ENABLED(PAUSE_STOP_BUTTON)
+    const bool sd_paused = paused_for_filament_change > 1;
+    pause_prompt_open = !is_reload;
+    pause_prompt_stop = false;
+  #endif
 
   show_continue_prompt(is_reload);
 
@@ -653,6 +681,11 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
   while (marlin.wait_for_user) {
     impatient_beep(max_beep_count);
 
+    #if ENABLED(PAUSE_STOP_BUTTON)
+      pause_prompt_task(sd_paused);
+      if (pause_prompt_stop) break;
+    #endif
+
     #if ENABLED(FILAMENT_CHANGE_RESUME_ON_INSERT)
       if (is_reload) {
         const millis_t ms = millis();
@@ -673,7 +706,8 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
     // Wait for the user to press the button to re-heat the nozzle, then
     // re-heat the nozzle, re-show the continue prompt, restart idle timers, start over
     if (nozzle_timed_out) {
-      ui.pause_show_message(PAUSE_MESSAGE_HEAT);
+      if (!TERN0(PAUSE_STOP_BUTTON, pause_prompt_open)) // The Resume / Stop prompt shows the timeout itself
+        ui.pause_show_message(PAUSE_MESSAGE_HEAT);
       #if ENABLED(SOVOL_SV06_RTS)
         rts.updateTempE0();
         rts.gotoPage(ID_HeatNozzle_L, ID_HeatNozzle_D);
@@ -688,6 +722,13 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
         ExtUI::onUserConfirmRequired(GET_TEXT_F(MSG_HEATER_TIMEOUT));
       #endif
 
+      #if ENABLED(PAUSE_STOP_BUTTON)
+        if (pause_prompt_open) {
+          for (marlin.wait_start(); marlin.wait_for_user; marlin.idle_no_sleep()) pause_prompt_task(sd_paused);
+          if (pause_prompt_stop) break;                 // Don't reheat
+        }
+        else
+      #endif
       TERN_(HAS_RESUME_CONTINUE, marlin.wait_for_user_response(0, true)); // Wait for LCD click or M108
 
       TERN_(HOST_PROMPT_SUPPORT, hostui.prompt_do(PROMPT_INFO, GET_TEXT_F(MSG_REHEATING)));
@@ -723,6 +764,20 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
     marlin.idle_no_sleep();
   }
   TERN_(DUAL_X_CARRIAGE, motion.set_extruder_duplication(saved_ext_dup_mode, saved_ext));
+
+  #if ENABLED(PAUSE_STOP_BUTTON)
+    if (pause_prompt_stop) {
+      // The print is over and resume_print() will do nothing. Leave no heater on or timed out.
+      IF_DISABLED(SD_ABORT_NO_COOLDOWN, thermalManager.disable_all_heaters());
+      HOTEND_LOOP() thermalManager.reset_hotend_idle_timer(e);
+      // Drop the M24 left by ui.pause_print(). It would replace the "aborted" message.
+      if (queue.injected_commands_P && !strcmp_P(M24_STR, queue.injected_commands_P))
+        queue.injected_commands_P = nullptr;
+    }
+    else if (pause_prompt_open && !paused_for_filament_change)
+      ui.return_to_status();  // resume_print() will do nothing, so close the prompt here
+    pause_prompt_open = false;
+  #endif
 }
 
 /**

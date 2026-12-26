@@ -35,7 +35,7 @@
 #if HAS_FILAMENT_SENSOR
   #include "../../feature/runout.h"
 #endif
-#if E_STEPPERS > 1 || ENABLED(FILAMENT_LOAD_UNLOAD_GCODES)
+#if E_STEPPERS > 1 || ANY(FILAMENT_LOAD_UNLOAD_GCODES, PAUSE_STOP_BUTTON)
   #include "../../MarlinCore.h"
 #endif
 
@@ -303,12 +303,44 @@ void lcd_pause_purge_message() {
   ));
 }
 
+#if ENABLED(PAUSE_STOP_BUTTON)
+
+  void lcd_pause_prompt();
+
+  static void lcd_pause_confirm_stop() {
+    MenuItem_confirm::select_screen(
+      GET_TEXT_F(MSG_BUTTON_STOP), GET_TEXT_F(MSG_BACK),
+      []{ pause_prompt_stop = true; ui.abort_print(); },
+      []{ ui.goto_screen(lcd_pause_prompt); },
+      GET_TEXT_F(MSG_STOP_PRINT), (const char *)nullptr, F("?")
+    );
+  }
+
+  // A paused print is waiting: nozzle temperature, Resume and Stop buttons.
+  // The same screen stays up after the nozzle times out. See wait_for_confirmation().
+  void lcd_pause_prompt() {
+    static celsius_t old_temp;
+    static bool old_timeout;
+    const celsius_t temp = thermalManager.wholeDegHotend(hotend_status_extruder);
+    const bool timeout = thermalManager.heater_idle[hotend_status_extruder].timed_out;
+    if (ui.should_draw() || temp != old_temp || timeout != old_timeout) {
+      old_temp = temp;
+      old_timeout = timeout;
+      MenuItem_static::draw(0, timeout ? GET_TEXT_F(MSG_HEATER_TIMEOUT) : pause_header(), SS_DEFAULT|SS_INVERT);
+      ui.draw_hotend_status(1, hotend_status_extruder);
+      ui.draw_pause_buttons(marlin.user_resume, []{ ui.goto_screen(lcd_pause_confirm_stop); });
+    }
+    ui.refresh(LCDVIEW_CALL_NO_REDRAW); // Keep calling, to follow the temperature
+  }
+
+#endif
+
 FORCE_INLINE screenFunc_t ap_message_screen(const PauseMessage message) {
   switch (message) {
     case PAUSE_MESSAGE_PARKING:  return lcd_pause_parking_message;
     case PAUSE_MESSAGE_CHANGING: return lcd_pause_changing_message;
     case PAUSE_MESSAGE_UNLOAD:   return lcd_pause_unload_message;
-    case PAUSE_MESSAGE_WAITING:  return lcd_pause_waiting_message;
+    case PAUSE_MESSAGE_WAITING:  return TERN(PAUSE_STOP_BUTTON, lcd_pause_prompt, lcd_pause_waiting_message);
     case PAUSE_MESSAGE_INSERT:   return lcd_pause_insert_message;
     case PAUSE_MESSAGE_LOAD:     return lcd_pause_load_message;
     case PAUSE_MESSAGE_PURGE:    return lcd_pause_purge_message;
