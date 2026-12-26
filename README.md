@@ -63,8 +63,10 @@ Il menu **Funzioni Q5** (menu principale, a stampante ferma, opzione del fork `Q
 
 Durante una stampa la schermata principale della Color UI **non** ha l'icona di Stop, per evitare che un
 tocco fantasma annulli la stampa (opzione del fork `HIDE_STATUS_STOP_BUTTON`): al suo posto resta l'icona
-SD in grigio, non attiva. Per fermare la stampa: menu principale → **Arresta stampa**. Se la stampa è in
-pausa il menu offre solo *Riprendi*: riprendi, poi arresta. In pausa l'icona SD è attiva: non toccarla.
+SD in grigio, non attiva. Per fermare la stampa: menu principale → **Arresta stampa**. In pausa la
+schermata mostra due tasti, **Riprendi stampa** e **Arresta stampa** (con conferma), e un tocco altrove non
+fa nulla (opzione del fork `PAUSE_STOP_BUTTON`). Dopo 45 secondi l'ugello si spegne e gli stessi tasti
+restano disponibili: *Riprendi stampa* lo riscalda e poi chiede di nuovo.
 
 **Tarature automatiche:** procedure guidate e numerate che vanno avanti da sole fino alla fine.
 
