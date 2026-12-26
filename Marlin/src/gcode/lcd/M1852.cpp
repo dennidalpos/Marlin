@@ -59,6 +59,7 @@ static void q5_prompt_screen() {
  */
 void GcodeSuite::M1852() {
   planner.synchronize();
+  if (q5_abort_pending()) return;             // Stopped while waiting for the moves: no prompt
 
   strncpy(q5_prompt_msg, parser.string_arg ?: "", sizeof(q5_prompt_msg) - 1);   // Last byte stays 0
   q5_prompt_cancel = false;
