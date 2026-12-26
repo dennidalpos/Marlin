@@ -53,7 +53,7 @@ VARIANTS = {
 }
 # Last commit installed and used on the real printer, by hand after each flash. Not listed: never tried.
 ON_PRINTER = {
-  "flsun-q5-colorui": ("67b414baef", "13/12/2026"),
+  "flsun-q5-colorui": ("7bec321ab5", "26/12/2026"),
 }
 # Probe diagnostics build: same pipeline, its own LEGGIMI (not for printing).
 DIAG = {

@@ -136,9 +136,14 @@ ugello e piano, `G33`, mesh, altezza ugello). La variante `4tmc` non è mai stat
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
-Sulla stampante è installata la build `67b414baef` (13/12). La build del 26/12 (`7bec321ab5`,
-`273ce311a7` per la variante `4tmc`) è riallineata a Marlin del 24/12 ed è compilata ma non ancora
-provata sulla stampante. Contiene: arresto di `G26`, `G29` e
+Sulla stampante è installata la build del 26/12, `7bec321ab5`, riallineata a Marlin del 24/12. La
+variante `4tmc` (`273ce311a7`) è solo compilata. Il 26/12 sono state provate le interruzioni delle
+procedure, sempre con mesh e valori salvati rimasti invariati: *Annulla* sul prompt; *Interrompi taratura*
+durante il riscaldamento del piano (*5 Altezza ugello*), durante *6 PID ugello*, *4 Mesh*, *3 Delta* e i
+3 punti di *1 Flusso rapido* (si fermano al punto in corso; dopo una `G29` la stampante rifà l'home, quindi
+*Taratura annullata* arriva dopo circa 20 secondi); `M524` da host all'inizio di *5 Altezza ugello*.
+Restano da provare: *9 Test primo layer*, pausa e arresto di una stampa da SD, `M108`, `M876` e `M524`
+nelle altre fasi, *2 Flusso completo* con il nuovo ordine. La build contiene: arresto di `G26`, `G29` e
 `G33` senza aspettare la fine, ugello a 50 mm dopo l'arresto di `G26`, *PID fallito: non salvato* e
 controllo della mesh nel flusso rapido, PID del piano prima di quello dell'ugello nel *Flusso completo* e ugello
 raffreddato a 50 °C prima di *Monta la sonda*,
