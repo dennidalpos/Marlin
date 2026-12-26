@@ -50,7 +50,10 @@ Le due varianti usano come valori predefiniti la calibrazione della mia Q5 del 1
 -0,28 / 0,32 / -0,05) e offset Z della sonda -19,72 mm, corretto con la prova della carta.
 Valgono dopo `M502` o con una EEPROM nuova; su un'altra Q5 vanno ricalibrati.
 `M502` azzera anche la calibrazione del touch: subito dopo rifalla con `M995`.
-La mesh UBL resta solo in EEPROM.
+La mesh UBL resta solo in EEPROM. `M502` e `M500` spengono il livellamento ma non cancellano la mesh
+dallo slot 0: *1 Flusso rapido*, *3 Delta* e un G-code iniziale con `G29 L0` la ricaricano, anche se era
+stata misurata con altri valori. Dopo un reset spegni e riaccendi, calibra il touch e usa *2 Flusso
+completo* prima di stampare.
 
 Su questa delta con sonda, la Z dopo l'home vale *altezza delta − offset sonda*: per abbassare
 l'ugello di x mm cambia l'offset sonda **oppure** l'altezza, mai entrambi.

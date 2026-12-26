@@ -13,7 +13,7 @@ Le voci di calibrazione standard di Marlin sono nascoste, così non ci si confon
 - **Fermare una procedura in corso:** menu principale → **Interrompi taratura** (in cima). Riscaldamenti e PID si fermano subito, la geometria (`G33`) e la mesh (`G29`) al punto in corso, il test primo layer all'elemento in corso, poi l'ugello sale a 50 mm. Anche i 3 punti del *Flusso rapido* si fermano al punto in corso, senza inclinare la mesh. Finisce prima solo un homing, che dura poco. Mentre una procedura è in corso *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra per errore.
 - **Fermare una stampa:** menu principale → **Arresta stampa** (la schermata principale non ha l'icona di Stop). In pausa la schermata mostra **Riprendi stampa** e **Arresta stampa** (con conferma); un tocco altrove non fa nulla. Dopo 45 secondi l'ugello si spegne e gli stessi tasti restano disponibili: *Riprendi stampa* lo riscalda e poi chiede di nuovo.
 - **Avanzamento:** la riga di stato mostra il passo in corso, per esempio `2/3 Mesh 3 punti`.
-- **Sonda:** la procedura chiede da sola quando agganciarla e quando toglierla. Fallo solo quando lo chiede.
+- **Sonda:** la procedura chiede da sola quando agganciarla e quando toglierla. Fallo solo quando lo chiede. **Leggi il messaggio prima di toccare Continua:** la stampante non sa se la sonda è montata, e *4 Mesh* (sonda montata) e *5 Altezza ugello* (sonda tolta) sono una sotto l'altra. Con la sonda montata, la voce 5 la schiaccia sul piano. Se il messaggio non è quello che ti aspetti, tocca *Annulla*.
 - **Piano:** le misure si fanno con il piano a 60 °C.
 - **Se una misura fallisce** compaiono *Sondaggio fallito: annullato* e tre bip: le misure non vengono salvate. Controlla la sonda e riprova.
 - **Se un PID fallisce** compare *PID fallito: non salvato*: restano i valori di prima.
@@ -92,7 +92,11 @@ I valori cambiano subito ma solo in memoria: per tenerli usa **7 Salva impostazi
 
 Oppure rifai **1 Flusso rapido** con la prova della carta.
 
-Se è stato inviato `M502` (impostazioni di fabbrica), ricalibra anche il touch: *Tarature automatiche → 8 Calibra touch* oppure `M995`.
+Se è stato inviato `M502` (impostazioni di fabbrica) e poi `M500`:
+
+1. spegni e riaccendi la stampante;
+2. ricalibra il touch: *Tarature automatiche → 8 Calibra touch* oppure `M995`;
+3. fai **2 Flusso completo** prima di stampare. Non usare *1 Flusso rapido*: la vecchia mesh resta in memoria e verrebbe riusata, anche se era stata misurata con altri valori.
 
 ## Tarature per una stampa ottimale
 
