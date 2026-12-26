@@ -627,10 +627,11 @@ void show_continue_prompt(const bool is_reload) {
   // Look after the Resume / Stop prompt while waiting
   static void pause_prompt_task(const bool sd_paused) {
     if (!pause_prompt_open) return;
-    if (sd_paused && !card.isFileOpen()) {      // Media removed or M524: the print is over
+    // Media removed or M524: the print is over. A closed file is not enough: it is also closed
+    // when it was read to the end and its last commands are still queued.
+    if (sd_paused && (card.flag.abort_sd_printing || !card.isMounted())) {
       pause_prompt_stop = true;
       ui.abort_print();
-      card.flag.abort_sd_printing = true;       // Let the main loop finish, as when not paused
     }
     else if (ui.on_status_screen())             // Keep the prompt up
       ui.pause_show_message(PAUSE_MESSAGE_WAITING);
@@ -767,15 +768,18 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
 
   #if ENABLED(PAUSE_STOP_BUTTON)
     if (pause_prompt_stop) {
-      // The print is over and resume_print() will do nothing. Leave no heater on or timed out.
+      // The print is over: heaters off, and let the main loop finish even if the file is closed
       IF_DISABLED(SD_ABORT_NO_COOLDOWN, thermalManager.disable_all_heaters());
-      HOTEND_LOOP() thermalManager.reset_hotend_idle_timer(e);
+      if (sd_paused) card.flag.abort_sd_printing = true;
       // Drop the M24 left by ui.pause_print(). It would replace the "aborted" message.
       if (queue.injected_commands_P && !strcmp_P(M24_STR, queue.injected_commands_P))
         queue.injected_commands_P = nullptr;
     }
-    else if (pause_prompt_open && !paused_for_filament_change)
-      ui.return_to_status();  // resume_print() will do nothing, so close the prompt here
+    if (pause_prompt_open && !paused_for_filament_change) {
+      // resume_print() will do nothing, so close the prompt and leave no nozzle timed out
+      if (!pause_prompt_stop) ui.return_to_status();
+      HOTEND_LOOP() thermalManager.reset_hotend_idle_timer(e);
+    }
     pause_prompt_open = false;
   #endif
 }
