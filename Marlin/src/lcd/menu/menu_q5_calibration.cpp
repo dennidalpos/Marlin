@@ -70,12 +70,15 @@ void q5_inject(FSTR_P const fgcode, const bool is_abort/*=false*/) {
 
 // Replace the rest of the running script with Q5_WIZARD_ABORT. M303, M190 and M109 stop at
 // once (as with M108), G33 and G29 P1 after the current point and G26 after the current
-// element (q5_abort_pending).
+// element (q5_abort_pending). Also called for M524 from a host, which can be repeated: abort
+// commands already queued or running go on, they don't start over.
 void q5_abort_wizard() {
   if (!q5_wizard_running()) return ui.return_to_status();   // Already over: nothing to stop
-  q5_inject(F(Q5_WIZARD_ABORT), true);
+  if (!q5_script_is_abort) {
+    q5_inject(F(Q5_WIZARD_ABORT), true);
+    ui.set_status(F("Interruzione in corso..."));
+  }
   marlin.end_waiting();
-  ui.set_status(F("Interruzione in corso..."));
   ui.return_to_status();
 }
 

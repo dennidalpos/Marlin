@@ -33,6 +33,10 @@
   #include "../gcode/queue.h"
 #endif
 
+#if ENABLED(Q5_CALIBRATION_MENU)
+  bool q5_wizard_running();             // menu_q5_calibration.cpp
+#endif
+
 #if HAS_FILAMENT_SENSOR
   #include "runout.h"
 #endif
@@ -206,7 +210,8 @@ void HostUI::action(FSTR_P const fstr, const bool eol) {
       case PROMPT_PAUSE_RESUME:
         #if ALL(ADVANCED_PAUSE_FEATURE, HAS_MEDIA)
           extern const char M24_STR[];
-          queue.inject_P(M24_STR);
+          // FLSUN Q5 fork: M24 would replace the rest of a running wizard
+          if (!TERN0(Q5_CALIBRATION_MENU, q5_wizard_running())) queue.inject_P(M24_STR);
         #endif
         break;
       case PROMPT_INFO:

@@ -261,12 +261,13 @@
 #endif
 
 #ifdef PID_FAIL_SCRIPT_ABORT
-  bool q5_wizard_running();             // menu_q5_calibration.cpp
-  bool q5_abort_pending();
+  bool q5_abort_pending();              // menu_q5_calibration.cpp
   void q5_inject(FSTR_P const fgcode, const bool is_abort=false);
 #endif
 #if ENABLED(Q5_CALIBRATION_MENU)
   bool q5_prompt_open();                // M1852.cpp
+  bool q5_wizard_running();             // menu_q5_calibration.cpp
+  void q5_abort_wizard();
 #endif
 
 #if ANY(TEMP_SENSOR_0_IS_THERMISTOR, TEMP_SENSOR_1_IS_THERMISTOR, TEMP_SENSOR_2_IS_THERMISTOR, TEMP_SENSOR_3_IS_THERMISTOR, \
@@ -705,6 +706,14 @@ volatile bool Temperature::raw_temps_ready = false;
     hal.idletask();
 
     TERN_(HAS_ADS1115, update_ads1115());
+
+    #if ALL(Q5_CALIBRATION_MENU, EMERGENCY_PARSER, HAS_MEDIA)
+      // FLSUN Q5 fork: task() doesn't run while tuning, so look here for M524 during a wizard
+      if (emergency_parser.sd_abort_by_M524 && q5_wizard_running()) {
+        emergency_parser.sd_abort_by_M524 = false;
+        q5_abort_wizard();
+      }
+    #endif
 
     const bool temp_ready = updateTemperaturesIfReady();
 
@@ -2605,8 +2614,15 @@ void Temperature::task() {
     #if HAS_MEDIA
       if (emergency_parser.sd_abort_by_M524) { // Abort SD print immediately
         emergency_parser.sd_abort_by_M524 = false;
-        card.flag.abort_sd_printing = true;
-        gcode.M524();
+        #if ENABLED(Q5_CALIBRATION_MENU)
+          if (q5_wizard_running())
+            q5_abort_wizard();                   // FLSUN Q5 fork: M524 also stops a calibration
+          else
+        #endif
+        {
+          card.flag.abort_sd_printing = true;
+          gcode.M524();
+        }
       }
     #endif
   #endif
