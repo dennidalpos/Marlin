@@ -19,6 +19,12 @@ If a rebase conflicts it is aborted and nothing is pushed: the branches already 
 rebased, the conflicting one and the ones after it are untouched. Rebase it by hand in its
 worktree (the script prints the command), then run again: it carries on with the rest.
 
+If a pre-push hook looks for personal data, the authors' emails in public Marlin would block the push.
+The findings already reviewed are listed in .sbcheck-ignore, a local file never committed, in the
+bugfix-2.1.x worktree. The hook reads the list only from the index, so the script pushes from that
+worktree and stages the list just for the push; the hook stays on and still blocks anything else.
+A list that is already staged (by you, or by a run that was killed) is used, left there and reported.
+
 --build rebuilds every firmware afterwards with make_leggimi.py --build.
 
 Usage, from anywhere (Python with PlatformIO only needed for --build):
@@ -33,13 +39,16 @@ and add (branch, parent) to STACK, parents first.
 The master copy of this script is on the fork's `fork-tools` branch.
 """
 import argparse
+import signal
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 BASE = "bugfix-2.1.x"
 UPSTREAM = "upstream"   # MarlinFirmware/Marlin, push disabled
 FORK = "origin"         # dennidalpos/Marlin
+REVIEWED = ".sbcheck-ignore"  # findings of the pre-push hook already reviewed: local, never committed
 
 # (branch, parent). Parents must come before their children.
 STACK = [
@@ -103,6 +112,51 @@ def old_base(branch, parent):
   if parent == BASE:  # Only ever fast-forwarded: no need for the reflog, whose entries expire
     return git("merge-base", parent, branch, check=False).stdout.strip() or None
   return git("merge-base", "--fork-point", parent, branch, check=False).stdout.strip() or None
+
+
+def staged(path):
+  """Is the reviewed list in the index of `path`? Yes also when git cannot tell."""
+  return git("ls-files", "--error-unmatch", "--", REVIEWED, cwd=path, check=False).returncode != 1
+
+
+def unstage(path):
+  """Take the list out of the index, nothing else. False, with the command to run, if it stays there."""
+  handler = signal.signal(signal.SIGINT, signal.SIG_IGN)  # A second Ctrl+C must not stop this
+  try:
+    for _ in range(5):  # Another git may hold index.lock for a moment
+      if not staged(path):
+        return True
+      r = git("update-index", "--force-remove", "--", REVIEWED, cwd=path, check=False)
+      if r.returncode == 0:
+        return True
+      time.sleep(1)
+  finally:
+    signal.signal(signal.SIGINT, handler)
+  print(f"\n*** WARNING: {REVIEWED} is STILL STAGED in {path}: do not commit there.\n{r.stderr}"
+        f"*** Fix it with: git -C \"{path}\" reset -- {REVIEWED}\n", file=sys.stderr)
+  return False
+
+
+def push(args, where):
+  """git push, from the worktree `where` and with its reviewed list staged meanwhile, if it has one."""
+  clean = True
+  if not where or not (where / REVIEWED).is_file():
+    r = git(*args, check=False)
+  elif staged(where):
+    print(f"{REVIEWED} was already staged in {where}: left as it is.\n"
+          f"  If an interrupted run left it there: git -C \"{where}\" reset -- {REVIEWED}")
+    r = git(*args, cwd=where, check=False)
+  else:
+    try:
+      r = git("update-index", "--add", "--", REVIEWED, cwd=where, check=False)
+      if r.returncode == 0:
+        r = git(*args, cwd=where, check=False)
+    finally:
+      clean = unstage(where)
+  if r.returncode:
+    sys.exit(f"Push failed (local branches are updated):\n{r.stdout}{r.stderr}")
+  if not clean:
+    sys.exit("Pushed, but the index needs the fix above.")
 
 
 def main():
@@ -193,9 +247,7 @@ def main():
       for b, _ in STACK:
         remote = rev(f"{FORK}/{b}") or ""
         args += [f"--force-with-lease={b}:{remote}", f"+{b}:{b}"]
-    r = git(*args, check=False)
-    if r.returncode:
-      sys.exit(f"Push failed (local branches are updated):\n{r.stdout}{r.stderr}")
+    push(args, where)
     print(f"Pushed {BASE}" + (f" and {len(STACK)} printer branch(es)" if opt.rebase else "") + f" to {FORK}.")
 
   for b, _ in STACK:

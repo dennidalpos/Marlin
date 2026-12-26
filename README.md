@@ -251,9 +251,20 @@ python D:\GITHUB\Marlin-q5\firmware\tools\sync_fork.py --no-push          # solo
 ```
 
 Senza `--rebase` i branch delle stampanti restano dove sono: si riallineano quando si sceglie.
-Se sul PC c'è un hook `pre-push` che cerca dati personali, può bloccare il push per le email degli autori già
-presenti nei file pubblici di Marlin. In quel caso `bugfix-2.1.x` è già aggiornato in locale ma non sul fork:
-rivedi gli avvisi e ripeti il push, senza saltare il controllo con `--no-verify`.
+
+Sul PC di lavoro c'è un hook pre-push che cerca dati personali. Le email degli autori già presenti nei
+file pubblici di Marlin lo farebbero scattare a ogni push:
+
+- Gli avvisi già rivisti stanno in una lista locale, mai committata, nel worktree di `bugfix-2.1.x`.
+- L'hook legge la lista solo se è nell'indice di git. Lo script fa il push da quel worktree, aggiunge
+  la lista all'indice solo per la durata del push e poi la toglie, anche se il push fallisce o si
+  preme Ctrl+C. Il resto dell'indice non cambia. Con `--dry-run` e `--no-push` non tocca l'indice.
+- L'hook resta sempre attivo. Se trova un avviso non in lista blocca il push e lo script lo mostra:
+  `bugfix-2.1.x` è già aggiornato in locale ma non sul fork. Rivedi l'avviso e rilancia, senza
+  `--no-verify`.
+- Se la lista è già nell'indice, per scelta o perché uno script è stato chiuso a metà, viene usata e
+  lasciata lì. Lo script lo segnala e stampa il comando per toglierla.
+- Se la lista non c'è, il push è normale e decide solo l'hook.
 
 Con `--rebase` ogni branch viene ribasato nel proprio worktree, che deve essere senza modifiche
 non salvate. In caso di conflitto lo script annulla il rebase di quel branch, non fa push e stampa
