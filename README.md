@@ -136,14 +136,16 @@ ugello e piano, `G33`, mesh, altezza ugello). La variante `4tmc` non è mai stat
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
-Sulla stampante è installata la build `67b414baef` (13/12). La build del 24/12 (`724277c6af`,
-`2466b9f3cf` per la variante `4tmc`) è riallineata a Marlin del 24/12 ed è compilata ma non ancora
+Sulla stampante è installata la build `67b414baef` (13/12). La build del 26/12 (`7bec321ab5`,
+`273ce311a7` per la variante `4tmc`) è riallineata a Marlin del 24/12 ed è compilata ma non ancora
 provata sulla stampante. Contiene: arresto di `G26`, `G29` e
 `G33` senza aspettare la fine, ugello a 50 mm dopo l'arresto di `G26`, *PID fallito: non salvato* e
 controllo della mesh nel flusso rapido, PID del piano prima di quello dell'ugello nel *Flusso completo* e ugello
 raffreddato a 50 °C prima di *Monta la sonda*,
 `G29 J` che si ferma al punto in corso, `M108` da host che vale come *Continua* e schermata principale
-senza icona di Stop durante la stampa.
+senza icona di Stop durante la stampa. Dal 26/12 anche: tasti *Riprendi stampa* e *Arresta stampa* durante
+la pausa, `M524` che interrompe una procedura, `M876` ignorato durante una procedura e nessun prompt dopo
+un'interruzione.
 
 La voce *9 Test primo layer* (dalla build `587cb40824`, spurgo al bordo e retrazione 3 mm) non è ancora
 stata provata sulla stampante: la versione precedente (`G26` subito dopo l'home, senza spurgo e con
