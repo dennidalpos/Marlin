@@ -1990,6 +1990,8 @@ uint8_t expand_u8str_P(char * const outstr, PGM_P const ptpl, const int8_t ind, 
         card.abortFilePrintSoon();
       else if (card.isMounted())
         card.closefile();
+      // FLSUN Q5 fork: also end a host print in the main loop, as M524 does. A host may not react to "cancel".
+      TERN_(PAUSE_STOP_BUTTON, card.flag.abort_sd_printing = true);
     #endif
     #ifdef ACTION_ON_CANCEL
       hostui.cancel();

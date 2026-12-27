@@ -39,6 +39,7 @@
 #include "../../module/planner.h"
 #include "../../module/delta.h"
 #include "../../module/settings.h"
+#include "../../sd/cardreader.h"
 #include "../../feature/bedlevel/bedlevel.h"
 
 void menu_advanced_temperature();   // menu_advanced.cpp
@@ -81,9 +82,13 @@ void q5_abort_wizard() {
   ui.return_to_status();
 }
 
-// Queue a script and follow it on the status screen. Never over a running one.
+// Queue a script and follow it on the status screen. Never over a running one, nor while a stopped
+// print waits for a long command to end: its G28XY would run after the script, over the -/+ screen.
 static void q5_run(FSTR_P const fgcode) {
-  if (!q5_wizard_running()) q5_inject(fgcode);
+  if (TERN0(HAS_MEDIA, card.flag.abort_sd_printing))
+    ui.set_status(F("Arresto in corso, riprova"));
+  else if (!q5_wizard_running())
+    q5_inject(fgcode);
   ui.return_to_status();
 }
 

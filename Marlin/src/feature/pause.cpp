@@ -173,16 +173,13 @@ static xyze_pos_t resume_position;
       queue.injected_commands_P = nullptr;
   }
 
-  // Stop the paused print. Without an open file ui.abort_print() drops an abort from M524.
-  // Keep it, so the main loop still clears the queue and homes.
+  // Stop the paused print
   static void stop_paused_print() {
     if (host_print_stopped()) {           // Already stopped, and the host knows
       marlin.end_waiting();
       return ui.return_to_status();
     }
-    const bool aborting = card.flag.abort_sd_printing;
     ui.abort_print();
-    if (aborting) card.flag.abort_sd_printing = true;
   }
 
   // End the paused print instead of resuming it

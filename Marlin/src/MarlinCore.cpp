@@ -425,9 +425,11 @@ void Marlin::startOrResumeJob() {
 
     IF_DISABLED(NO_SD_AUTOSTART, card.autofile_cancel());
     card.abortFilePrintNow(TERN_(SD_RESORT, true));
+    if (marlin.is(MF_SD_COMPLETE)) marlin.setState(MF_RUNNING); // Stopped at the end of the file: no M1001
 
     queue.clear();
     motion.quickstop_stepper();
+    queue.clear();  // Again: quickstop takes a second and still receives host commands
 
     print_job_timer.abort();
 
