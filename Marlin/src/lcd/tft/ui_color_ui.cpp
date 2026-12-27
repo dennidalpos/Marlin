@@ -986,14 +986,15 @@ void MenuItem_confirm::draw_select_screen(FSTR_P const yes, FSTR_P const no, con
 
   #if ENABLED(PAUSE_STOP_BUTTON)
 
-    // Resume and Stop, between the hotend status (row 1) and the place of the select screen buttons.
-    // They must not overlap the latter: a touch still held when the screen changes would press them.
-    void MarlinUI::draw_pause_buttons(const screenFunc_t onResume, const screenFunc_t onStop) {
+    // Resume (Reheat after a nozzle timeout) and Stop, between the hotend status (row 1) and the place
+    // of the select screen buttons. They must not overlap the latter: a touch still held when the
+    // screen changes would press them.
+    void MarlinUI::draw_pause_buttons(const bool timeout, const screenFunc_t onResume, const screenFunc_t onStop) {
       constexpr uint16_t y = MENU_TOP_LINE_Y + 2 * (MENU_LINE_HEIGHT),
                          w = TFT_WIDTH - 2 * (X_MARGIN),
                          h = (BUTTON_CONFIRM_Y - y - 2 * (Y_MARGIN)) / 2;
       touch.clear();
-      tft.drawSimpleBtn(GET_TEXT(MSG_RESUME_PRINT), X_MARGIN, y, w, h, COLOR_CONTROL_CONFIRM, COLOR_BLACK, BTN_FILLED, false, BUTTON, intptr_t(onResume));
+      tft.drawSimpleBtn(timeout ? GET_TEXT(MSG_REHEAT) : GET_TEXT(MSG_RESUME_PRINT), X_MARGIN, y, w, h, COLOR_CONTROL_CONFIRM, COLOR_BLACK, BTN_FILLED, false, BUTTON, intptr_t(onResume));
       tft.drawSimpleBtn(GET_TEXT(MSG_STOP_PRINT), X_MARGIN, y + h + (Y_MARGIN), w, h, COLOR_CONTROL_CANCEL, COLOR_BLACK, BTN_FILLED, false, BUTTON, intptr_t(onStop));
     }
 

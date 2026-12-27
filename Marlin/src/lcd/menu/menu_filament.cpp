@@ -317,7 +317,8 @@ void lcd_pause_purge_message() {
   }
 
   // A paused print is waiting: nozzle temperature, Resume and Stop buttons.
-  // The same screen stays up after the nozzle times out. See wait_for_confirmation().
+  // The same screen stays up after the nozzle times out, with "Reheat" in place of "Resume".
+  // See wait_for_confirmation().
   void lcd_pause_prompt() {
     static celsius_t old_temp;
     static bool old_timeout;
@@ -328,7 +329,7 @@ void lcd_pause_purge_message() {
       old_timeout = timeout;
       MenuItem_static::draw(0, timeout ? GET_TEXT_F(MSG_HEATER_TIMEOUT) : pause_header(), SS_DEFAULT|SS_INVERT);
       ui.draw_hotend_status(1, hotend_status_extruder);
-      ui.draw_pause_buttons(marlin.user_resume, []{ ui.goto_screen(lcd_pause_confirm_stop); });
+      ui.draw_pause_buttons(timeout, marlin.user_resume, []{ ui.goto_screen(lcd_pause_confirm_stop); });
     }
     ui.refresh(LCDVIEW_CALL_NO_REDRAW); // Keep calling, to follow the temperature
   }
