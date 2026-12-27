@@ -87,15 +87,16 @@ static void q5_run(FSTR_P const fgcode) {
   ui.return_to_status();
 }
 
-static void q5_no_mesh() {
-  ui.set_status(F("Nessuna mesh: fai prima 4 Mesh"));
+static void q5_no_mesh(FSTR_P const fmsg) {
+  ui.set_status(fmsg);
   ui.return_to_status();
 }
 
 // Flows that reload the mesh in slot 0 (G29 L0) only start with a mesh slot in use. After M502
-// none is, but slot 0 still holds the old mesh, measured with other settings.
+// none is, but slot 0 still holds the old mesh, measured with other settings. The delta values
+// are the defaults too, so point to the full flow and not just to a new mesh.
 static void q5_run_with_mesh(FSTR_P const fgcode) {
-  if (bedlevel.storage_slot < 0) return q5_no_mesh();
+  if (bedlevel.storage_slot < 0) return q5_no_mesh(F("Nessuna mesh: fai 2 Completo"));
   q5_run(fgcode);
 }
 
@@ -106,7 +107,8 @@ static void q5_run_with_mesh(FSTR_P const fgcode) {
     bed_mesh_t saved;
     GRID_LOOP(x, y) saved[x][y] = NAN;    // Stays invalid if the slot can't be read
     settings.load_mesh(0, &saved);
-    GRID_LOOP(x, y) if (isnan(saved[x][y])) return q5_no_mesh();
+    if (bedlevel.storage_slot >= 0)       // With no slot in use q5_run_with_mesh() shows its own message
+      GRID_LOOP(x, y) if (isnan(saved[x][y])) return q5_no_mesh(F("Nessuna mesh: fai prima 4 Mesh"));
     q5_run_with_mesh(F(Q5_AUTO_1_GCODE));
   }
 #endif
