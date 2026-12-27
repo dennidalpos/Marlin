@@ -4586,9 +4586,13 @@
   // Run by "No": the offset is already put back; raise, bed off.
   #define Q5_ZOFFSET_NOSAVE_GCODE "G0 Z50 F600\nM140 S0\nM117 Altezza non salvata"
 
+  // Stop at Z25 and ask to remove the probe before the nozzle goes down. The items that start
+  // without the probe ask again here: a wrong touch and one Continue must not crush it.
+  #define _Q5_PROBE_OFF(XY) "G0 " XY " Z25 F3000\nM1852 Togli la sonda\n"
+
   // Last step of the flows that change the nozzle height: unlock the menus, ask to remove the probe,
   // nozzle to Z0 at the center, then the -/+ screen (paper test).
-  #define _Q5_NOZZLE_STEP(S) "M77\nG0 X0 Y0 Z25 F3000\nM1852 Togli la sonda\nG0 Z0 F600\nM117 " S " Carta: -/+ poi OK\nM1851"
+  #define _Q5_NOZZLE_STEP(S) "M77\n" _Q5_PROBE_OFF("X0 Y0") "G0 Z0 F600\nM117 " S " Carta: -/+ poi OK\nM1851"
 
   // Mesh: full UBL mesh in slot 0, fade 10 mm, save.
   #define _Q5_MESH "G28\nG29 P1\nG29 P3\nG29 P3\nG29 S0\nG29 A\nG29 F10\nM500\n"
@@ -4616,9 +4620,9 @@
   #define Q5_AUTO_4_DESC "4 Mesh (G29)"
   #define Q5_AUTO_4_GCODE "M1852 Mesh: monta la sonda\nM190 S60\nM117 Mesh G29\nM420 S0\n" _Q5_MESH "M140 S0\nG0 X0 Y0 Z50 F3000\nM1852 Togli la sonda\nM117 Mesh salvata\nM300 S1000 P500"
 
-  // 5. Nozzle height (first layer): probe off, bed at 60°C, home, nozzle to Z0, -/+ screen.
+  // 5. Nozzle height (first layer): probe off, bed at 60°C, home, ask again at Z25, nozzle to Z0, -/+ screen.
   #define Q5_AUTO_5_DESC "5 Altezza ugello"
-  #define Q5_AUTO_5_GCODE "M1852 Altezza: togli la sonda\nM190 S60\nM77\nG28\nG0 X0 Y0 Z5 F3000\nG0 Z0 F600\nM117 Carta: -/+ poi OK\nM1851"
+  #define Q5_AUTO_5_GCODE "M1852 Altezza: togli la sonda\nM190 S60\nM77\nG28\n" _Q5_PROBE_OFF("X0 Y0") "G0 Z0 F600\nM117 Carta: -/+ poi OK\nM1851"
 
   // 6. Nozzle PID, save.
   #define Q5_AUTO_6_DESC "6 PID ugello"
@@ -4635,9 +4639,9 @@
   // 9. First layer test (G26): one layer of circles and lines on every reachable mesh point, PLA at 210/60°C
   //    (Cura first layer). Heats and primes 10 mm parked at the bed edge, so the ooze stays off the pattern,
   //    retracts 3 mm between elements (bowden; the G26 default of 1 mm strings) and starts from the center.
-  //    Probe off, filament loaded. G26 turns the heaters off at the end. "Interrompi taratura" stops the pattern.
+  //    Probe off (asks again at Z25), filament loaded. G26 turns the heaters off at the end. "Interrompi taratura" stops the pattern.
   #define Q5_AUTO_9_DESC "9 Test primo layer"
-  #define Q5_AUTO_9_GCODE "M1852 Test: togli sonda, carica PLA\nG28\nG0 X0 Y-95 Z5 F3000\nM117 Test primo layer\nG26 B60 H210 P10 Q3 X0 Y0\nG0 X0 Y0 Z50 F3000\nM117 Test primo layer finito\nM300 S1000 P500"
+  #define Q5_AUTO_9_GCODE "M1852 Test: togli sonda, carica PLA\nG28\n" _Q5_PROBE_OFF("X0 Y-95") "G0 Z5 F3000\nM117 Test primo layer\nG26 B60 H210 P10 Q3 X0 Y0\nG0 X0 Y0 Z50 F3000\nM117 Test primo layer finito\nM300 S1000 P500"
 #endif
 
 // @section lcd

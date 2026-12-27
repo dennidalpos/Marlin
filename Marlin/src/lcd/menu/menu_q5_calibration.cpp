@@ -193,8 +193,8 @@ static void menu_q5_manual() {
   YESNO_ITEM_F(F("2 Mesh: modifica punti"), _ubl_goto_map_screen, nullptr, F("Sonda tolta?"));
   YESNO_ITEM_F(F("3 Mesh: salva"), q5_save_mesh, nullptr, F("Salva mesh in slot 0?"));
 
-  // Nozzle height: home, nozzle to Z0 at the center, -/+ screen (OK asks to save)
-  YESNO_ITEM_F(F("4 Altezza ugello -/+"), []{ q5_run(F("G28\nG0 X0 Y0 Z5 F3000\nG0 Z0 F600\nM1851")); }, nullptr, F("Sonda tolta?"));
+  // Nozzle height: home, ask again for the probe at Z25, nozzle to Z0 at the center, -/+ screen (OK asks to save)
+  YESNO_ITEM_F(F("4 Altezza ugello -/+"), []{ q5_run(F("G28\n" _Q5_PROBE_OFF("X0 Y0") "G0 Z0 F600\nM1851")); }, nullptr, F("Sonda tolta?"));
 
   // PID values (Kp Ki Kd for nozzle and bed)
   SUBMENU_F(F("5 PID: valori"), menu_advanced_temperature);
