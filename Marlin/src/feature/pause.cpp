@@ -164,8 +164,9 @@ static xyze_pos_t resume_position;
     IF_DISABLED(SD_ABORT_NO_COOLDOWN, thermalManager.disable_all_heaters());
     HOTEND_LOOP() thermalManager.reset_hotend_idle_timer(e);
     paused_for_filament_change = 0;       // ui.abort_print() leaves it alone if it stops a Q5 script instead
-    // Let the main loop finish even if the file is closed
-    if (sd_print_paused) card.flag.abort_sd_printing = true;
+    // Let the main loop finish, even with no open file: host commands already queued must not run,
+    // as M109 or M190 would turn a heater on again
+    card.flag.abort_sd_printing = true;
     sd_print_paused = print_parked = false;
     // Drop the M24 left by ui.pause_print(). It would replace the "aborted" message.
     if (queue.injected_commands_P && !strcmp_P(M24_STR, queue.injected_commands_P))
