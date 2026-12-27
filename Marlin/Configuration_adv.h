@@ -4560,6 +4560,8 @@
  * The clip-on probe hangs ~19 mm below the nozzle: every wizard asks for it before probing and
  * asks to remove it before the nozzle goes down. Bed at 60°C for probing. M190 starts the print
  * job timer (PRINTJOB_TIMER_AUTOSTART), which locks the menus; M77 or M140 S0 unlock them.
+ * M108 from a host is Continue in an M1852 prompt, but not where the message starts with '!':
+ * use it wherever the probe must be removed, so that only the display can confirm.
  *
  * Requires a MarlinUI menu, DELTA_AUTO_CALIBRATION, AUTO_BED_LEVELING_UBL, BABYSTEP_ZPROBE_OFFSET.
  */
@@ -4588,7 +4590,7 @@
 
   // Stop at Z25 and ask to remove the probe before the nozzle goes down. The items that start
   // without the probe ask again here: a wrong touch and one Continue must not crush it.
-  #define _Q5_PROBE_OFF(XY) "G0 " XY " Z25 F3000\nM1852 Togli la sonda\n"
+  #define _Q5_PROBE_OFF(XY) "G0 " XY " Z25 F3000\nM1852 !Togli la sonda\n"
 
   // Last step of the flows that change the nozzle height: unlock the menus, ask to remove the probe,
   // nozzle to Z0 at the center, then the -/+ screen (paper test).
@@ -4609,7 +4611,7 @@
   // 2. Complete (~45 min): PID bed (first, so it starts cold) and nozzle, full delta (G33), full mesh, nozzle height.
   //    The nozzle cools to 50°C before the prompt to mount the clip-on probe next to it.
   #define Q5_AUTO_2_DESC "2 Flusso completo"
-  #define Q5_AUTO_2_GCODE "M1852 Completa: togli la sonda\nG28\nM117 1/5 PID piano\n" _Q5_PID_BED "M117 2/5 PID ugello\n" _Q5_PID_HOTEND "M500\nM140 S60\nM106 S255\nM109 R50\nM107\nM104 S0\nM190 S60\nM1852 Monta la sonda\nM117 3/5 Delta G33\nM420 S0\nG28\nG33 P1\nG33\nM117 4/5 Mesh G29\n" _Q5_MESH _Q5_NOZZLE_STEP("5/5")
+  #define Q5_AUTO_2_GCODE "M1852 !Completa: togli la sonda\nG28\nM117 1/5 PID piano\n" _Q5_PID_BED "M117 2/5 PID ugello\n" _Q5_PID_HOTEND "M500\nM140 S60\nM106 S255\nM109 R50\nM107\nM104 S0\nM190 S60\nM1852 Monta la sonda\nM117 3/5 Delta G33\nM420 S0\nG28\nG33 P1\nG33\nM117 4/5 Mesh G29\n" _Q5_MESH _Q5_NOZZLE_STEP("5/5")
 
   // 3. Delta only: center height and full delta calibration, saved mesh reloaded, nozzle height.
   //    Only starts with a mesh in use (not after M502).
@@ -4618,15 +4620,15 @@
 
   // 4. Mesh only: full UBL mesh in slot 0. The nozzle height does not change.
   #define Q5_AUTO_4_DESC "4 Mesh (G29)"
-  #define Q5_AUTO_4_GCODE "M1852 Mesh: monta la sonda\nM190 S60\nM117 Mesh G29\nM420 S0\n" _Q5_MESH "M140 S0\nG0 X0 Y0 Z50 F3000\nM1852 Togli la sonda\nM117 Mesh salvata\nM300 S1000 P500"
+  #define Q5_AUTO_4_GCODE "M1852 Mesh: monta la sonda\nM190 S60\nM117 Mesh G29\nM420 S0\n" _Q5_MESH "M140 S0\nG0 X0 Y0 Z50 F3000\nM1852 !Togli la sonda\nM117 Mesh salvata\nM300 S1000 P500"
 
   // 5. Nozzle height (first layer): probe off, bed at 60°C, home, ask again at Z25, nozzle to Z0, -/+ screen.
   #define Q5_AUTO_5_DESC "5 Altezza ugello"
-  #define Q5_AUTO_5_GCODE "M1852 Altezza: togli la sonda\nM190 S60\nM77\nG28\n" _Q5_PROBE_OFF("X0 Y0") "G0 Z0 F600\nM117 Carta: -/+ poi OK\nM1851"
+  #define Q5_AUTO_5_GCODE "M1852 !Altezza: togli la sonda\nM190 S60\nM77\nG28\n" _Q5_PROBE_OFF("X0 Y0") "G0 Z0 F600\nM117 Carta: -/+ poi OK\nM1851"
 
   // 6. Nozzle PID, save.
   #define Q5_AUTO_6_DESC "6 PID ugello"
-  #define Q5_AUTO_6_GCODE "M1852 PID ugello: togli la sonda\nG28\nM117 PID ugello\n" _Q5_PID_HOTEND "M500\nM117 PID ugello salvato\nM300 S1000 P500"
+  #define Q5_AUTO_6_GCODE "M1852 !PID ugello: togli la sonda\nG28\nM117 PID ugello\n" _Q5_PID_HOTEND "M500\nM117 PID ugello salvato\nM300 S1000 P500"
 
   // 7. Bed PID (~10 min), save.
   #define Q5_AUTO_7_DESC "7 PID piano"
@@ -4641,7 +4643,7 @@
   //    retracts 3 mm between elements (bowden; the G26 default of 1 mm strings) and starts from the center.
   //    Probe off (asks again at Z25), filament loaded. G26 turns the heaters off at the end. "Interrompi taratura" stops the pattern.
   #define Q5_AUTO_9_DESC "9 Test primo layer"
-  #define Q5_AUTO_9_GCODE "M1852 Test: togli sonda, carica PLA\nG28\n" _Q5_PROBE_OFF("X0 Y-95") "G0 Z5 F3000\nM117 Test primo layer\nG26 B60 H210 P10 Q3 X0 Y0\nG0 X0 Y0 Z50 F3000\nM117 Test primo layer finito\nM300 S1000 P500"
+  #define Q5_AUTO_9_GCODE "M1852 !Test: togli sonda, carica PLA\nG28\n" _Q5_PROBE_OFF("X0 Y-95") "G0 Z5 F3000\nM117 Test primo layer\nG26 B60 H210 P10 Q3 X0 Y0\nG0 X0 Y0 Z50 F3000\nM117 Test primo layer finito\nM300 S1000 P500"
 #endif
 
 // @section lcd

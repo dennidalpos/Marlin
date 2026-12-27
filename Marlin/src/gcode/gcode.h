@@ -362,7 +362,7 @@
  * M997 - Perform in-application firmware update
  * M999 - Restart after being stopped by error
  * M1851 - Open the nozzle height (-/+) screen, or the mesh point editor with P1. (Requires Q5_CALIBRATION_MENU)
- * M1852 - Continue / Cancel prompt on the display; Cancel aborts the wizard. (Requires Q5_CALIBRATION_MENU)
+ * M1852 - Continue / Cancel prompt on the display; Cancel aborts the wizard. With a leading '!' M108 is ignored. (Requires Q5_CALIBRATION_MENU)
  * M7422 - Dump the Creality v4.2.x bootloader info page. (Requires CREALITY_BOOTLOADER_INFO_DUMP)
  *
  * D... - Custom Development G-code. Add hooks to "gcode_D.cpp" for developers to test features. (Requires MARLIN_DEV_MODE)
