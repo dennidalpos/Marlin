@@ -5379,7 +5379,7 @@ void Temperature::isr() {
           // Print stopped or media removed: don't wait, so the main loop can end it and turn off the heaters
           if (card.flag.abort_sd_printing || sd_print_gone()) marlin.heatup_done();
         #endif
-        // FLSUN Q5 fork: a wizard stopped just before this wait (e.g., in the first move of G26)
+        // FLSUN Q5 fork: a wizard stopped just before this wait
         if (TERN0(Q5_CALIBRATION_MENU, q5_abort_pending())) marlin.heatup_done();
 
         const celsius_float_t temp = heater.celsius;

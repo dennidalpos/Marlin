@@ -4590,7 +4590,7 @@
 
   // Stop at Z25 and ask to remove the probe before the nozzle goes down. The items that start
   // without the probe ask again here: a wrong touch and one Continue must not crush it.
-  #define _Q5_PROBE_OFF(XY) "G0 " XY " Z25 F3000\nM1852 !Togli la sonda\n"
+  #define _Q5_PROBE_OFF(XY) "G90\nG0 " XY " Z25 F3000\nM1852 !Togli la sonda\n"
 
   // Last step of the flows that change the nozzle height: unlock the menus, ask to remove the probe,
   // nozzle to Z0 at the center, then the -/+ screen (paper test).
@@ -4638,12 +4638,12 @@
   #define Q5_AUTO_8_DESC "8 Calibra touch"
   #define Q5_AUTO_8_GCODE "M995"
 
-  // 9. First layer test (G26): one layer of circles and lines on every reachable mesh point, PLA at 210/60°C
-  //    (Cura first layer). Heats and primes 10 mm parked at the bed edge, so the ooze stays off the pattern,
-  //    retracts 3 mm between elements (bowden; the G26 default of 1 mm strings) and starts from the center.
-  //    Probe off (asks again at Z25), filament loaded. G26 turns the heaters off at the end. "Interrompi taratura" stops the pattern.
+  // 9. First layer test (M1853, ~15 min): one layer, a double border around 9 solid squares joined by bars, PLA at
+  //    210/60°C, with the line width, speed and retraction of the Cura profile. The nozzle heats at Z25 over
+  //    the start of the purge, off the pattern. Probe off (asks again at Z25), filament loaded, mesh in use.
+  //    "Interrompi taratura" stops it.
   #define Q5_AUTO_9_DESC "9 Test primo layer"
-  #define Q5_AUTO_9_GCODE "M1852 !Test: togli sonda, carica PLA\nG28\n" _Q5_PROBE_OFF("X0 Y-95") "G0 Z5 F3000\nM117 Test primo layer\nG26 B60 H210 P10 Q3 X0 Y0\nG0 X0 Y0 Z50 F3000\nM117 Test primo layer finito\nM300 S1000 P500"
+  #define Q5_AUTO_9_GCODE "M1852 !Test: togli sonda, carica PLA\nG28\nM420 S1\n" _Q5_PROBE_OFF("X-54 Y-78") "M117 Test: riscaldamento\nM104 S150\nM190 S60\nM109 S210\nM117 Test primo layer\nM1853\nM104 S0\nM140 S0\nG0 X0 Y0 F3000\nM117 Test primo layer finito\nM300 S1000 P500"
 #endif
 
 // @section lcd

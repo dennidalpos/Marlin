@@ -115,10 +115,6 @@
   #include "../../lcd/extui/ui_api.h"
 #endif
 
-#if ENABLED(Q5_CALIBRATION_MENU)
-  bool q5_abort_pending();              // menu_q5_calibration.cpp
-#endif
-
 #if ENABLED(UBL_HILBERT_CURVE)
   #include "../../feature/bedlevel/hilbert_curve.h"
 #endif
@@ -164,8 +160,6 @@ float g26_random_deviation = 0.0;
    * If the LCD is clicked, cancel, wait for release, return true
    */
   bool user_canceled() {
-    // FLSUN Q5 fork: the Color UI status screen has no click area, so stop from the menu
-    if (TERN0(Q5_CALIBRATION_MENU, q5_abort_pending())) return true;
     if (!ui.button_pressed()) return false; // Return if the button isn't pressed
     LCD_MESSAGE_MAX(MSG_G26_CANCELED);
     ui.quick_feedback();
@@ -859,10 +853,6 @@ void GcodeSuite::G26() {
   g26.retract_filament(motion.destination);
   motion.destination.z = Z_CLEARANCE_BETWEEN_PROBES;
   move_to(motion.destination, 0);         // Raise the nozzle
-
-  // FLSUN Q5 fork: wizard stopped, so its last raise won't run. Take the hot nozzle away from
-  // the bed here: after M501 in the abort commands the axes need homing again.
-  if (TERN0(Q5_CALIBRATION_MENU, q5_abort_pending())) motion.do_z_clearance(50, false);
 
   #if HAS_VOLUMETRIC_EXTRUSION
     parser.volumetric_enabled = volumetric_was_enabled;

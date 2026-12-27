@@ -69,8 +69,8 @@ void q5_inject(FSTR_P const fgcode, const bool is_abort/*=false*/) {
 }
 
 // Replace the rest of the running script with Q5_WIZARD_ABORT. M303, M190 and M109 stop at
-// once (as with M108), G33 and G29 P1 after the current point and G26 after the current
-// element (q5_abort_pending). Also called for M524 from a host, which can be repeated: abort
+// once (as with M108), G33 and G29 P1 after the current point and M1853 within a
+// second (q5_abort_pending). Also called for M524 from a host, which can be repeated: abort
 // commands already queued or running go on, they don't start over.
 void q5_abort_wizard() {
   if (!q5_wizard_running()) return ui.return_to_status();   // Already over: nothing to stop
@@ -180,7 +180,7 @@ static void menu_q5_auto() {
     Q5_AUTO_ITEM(8);
   #endif
   #if defined(Q5_AUTO_9_DESC) && defined(Q5_AUTO_9_GCODE)
-    Q5_AUTO_ITEM(9);
+    ACTION_ITEM_F(F(Q5_AUTO_9_DESC), []{ q5_run_with_mesh(F(Q5_AUTO_9_GCODE)); });
   #endif
   END_MENU();
 }

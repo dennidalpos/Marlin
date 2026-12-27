@@ -1212,6 +1212,7 @@ void GcodeSuite::process_parsed_command(bool no_ok/*=false*/) {
       #if ENABLED(Q5_CALIBRATION_MENU)
         case 1851: M1851(); break;                                // M1851: Open the nozzle height (-/+) screen
         case 1852: M1852(); break;                                // M1852: Continue / Cancel prompt in a wizard
+        case 1853: M1853(); break;                                // M1853: First layer test pattern
       #endif
 
       #if ENABLED(CREALITY_BOOTLOADER_INFO_DUMP)
