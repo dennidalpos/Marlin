@@ -79,8 +79,9 @@ tolta durante la pausa, anche mentre la testa si parcheggia, la stampa finisce e
   ugello spenti, timer fermo, ultimi valori salvati ricaricati (`M501`). Resta quello che la procedura
   ha già salvato: il PID prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo
   *Togli la sonda* (flussi 1-4).
-- Da host (seriale, OctoPrint) `M108` vale come *Continua*. Non inviarlo con la sonda montata: conferma anche
-  *Togli la sonda* e subito dopo l'ugello scende a Z0. `M524` interrompe la procedura come *Interrompi
+- Da host (seriale, OctoPrint) `M108` vale come *Continua*, tranne dove il messaggio chiede di togliere la sonda:
+  lì viene ignorato e si conferma solo dal display. Con le build fino a `5fb3ea143b` confermava anche quelli: non
+  inviarlo con la sonda montata. `M524` interrompe la procedura come *Interrompi
   taratura*, anche mentre aspetta *Continua*. Non ripeterlo a procedura finita:
   lì è il normale arresto di Marlin, che spegne tutto e fa un homing. `M876` viene ignorato.
 - La riga di stato mostra il passo, per esempio `2/3 Mesh 3 punti`.
@@ -143,6 +144,9 @@ ugello e piano, `G33`, mesh, altezza ugello). La variante `4tmc` non è mai stat
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
+La build più recente è `0ad30c74ce` (`4tmc` `61dd558ab2`) del 27/12, solo compilata e non ancora installata: rispetto a
+`5fb3ea143b` ignora `M108` da host sui messaggi che chiedono di togliere la sonda.
+
 Sulla stampante è installata la build del 27/12 `5fb3ea143b`, con la EEPROM riportata ai predefiniti: prima di
 stampare serve *2 Flusso completo*. La variante `4tmc` è solo compilata. Il 26/12, con `7bec321ab5`, sono state provate le interruzioni delle
 procedure, sempre con mesh e valori salvati rimasti invariati: *Annulla* sul prompt; *Interrompi taratura*
@@ -170,9 +174,9 @@ temperatura; interruzione che non si perde se la SD viene rimessa e tolta di nuo
 USB in pausa; riscaldatori spenti e nessuna ripresa se si arresta dal menu una stampa via USB in qualsiasi momento della
 pausa o di un `M600`; attesa del piano prima di una `G29` interrotta quando si arresta la stampa; spurgo completo anche tenendo il
 dito su *Riprendi stampa*; rifiuto di una mesh salvata con altezze assurde (oltre 10 mm). Da Marlin arrivano una correzione all'avvio della microSD, i movimenti di sola Z o solo estrusore non più
-spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra descrivono questa build.
+spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra descrivono la build `0ad30c74ce`.
 
-Limiti noti di questa build, letti nel codice:
+Limiti noti delle due build, letti nel codice:
 
 - Durante un `M600` non c'è un tasto per fermare la stampa: mentre aspetta il filamento, un tocco vale come *Continua*.
   Per fermarla invia `M524` da host oppure, se stampi da SD, togli la scheda. Il tasto manca anche mentre la testa si
