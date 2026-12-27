@@ -707,6 +707,9 @@ volatile bool Temperature::raw_temps_ready = false;
 
     TERN_(HAS_ADS1115, update_ads1115());
 
+    // task() doesn't run while tuning, so handle an emergency stop here
+    TERN_(EMERGENCY_PARSER, if (emergency_parser.killed_by_M112) marlin.kill(FPSTR(M112_KILL_STR), nullptr, true));
+
     #if ALL(Q5_CALIBRATION_MENU, EMERGENCY_PARSER, HAS_MEDIA)
       // FLSUN Q5 fork: task() doesn't run while tuning, so look here for M524 during a wizard
       if (emergency_parser.sd_abort_by_M524 && q5_wizard_running()) {
