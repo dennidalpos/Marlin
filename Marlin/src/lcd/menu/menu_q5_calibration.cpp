@@ -92,24 +92,25 @@ static void q5_no_mesh(FSTR_P const fmsg) {
   ui.return_to_status();
 }
 
-// Flows that reload the mesh in slot 0 (G29 L0) only start with a mesh slot in use. After M502
-// none is, but slot 0 still holds the old mesh, measured with other settings. The delta values
+// Items that need a mesh only start with a mesh slot in use. After M502 none is: edits can't be
+// saved, and slot 0 still holds the old mesh, measured with other settings. The delta values
 // are the defaults too, so point to the full flow and not just to a new mesh.
 static void q5_run_with_mesh(FSTR_P const fgcode) {
   if (bedlevel.storage_slot < 0) return q5_no_mesh(F("Nessuna mesh: fai 2 Completo"));
   q5_run(fgcode);
 }
 
-#if defined(Q5_AUTO_1_DESC) && defined(Q5_AUTO_1_GCODE)
-  // The quick flow re-tilts the mesh saved in slot 0 (G29 J) and saves it again: without a
-  // valid one it would save a plane from 3 points. Check the slot, not the mesh in use.
-  static void q5_run_quick() {
+#if (defined(Q5_AUTO_1_DESC) && defined(Q5_AUTO_1_GCODE)) || (defined(Q5_AUTO_3_DESC) && defined(Q5_AUTO_3_GCODE))
+  // Flows that reload the mesh in slot 0 (G29 L0) also need a valid one there. The quick flow
+  // re-tilts it (G29 J) and saves it again: without one it would save a plane from 3 points.
+  // Check the slot, not the mesh in use.
+  static void q5_run_with_saved_mesh(FSTR_P const fgcode) {
     bed_mesh_t saved;
     GRID_LOOP(x, y) saved[x][y] = NAN;    // Stays invalid if the slot can't be read
     settings.load_mesh(0, &saved);
     if (bedlevel.storage_slot >= 0)       // With no slot in use q5_run_with_mesh() shows its own message
       GRID_LOOP(x, y) if (isnan(saved[x][y])) return q5_no_mesh(F("Nessuna mesh: fai prima 4 Mesh"));
-    q5_run_with_mesh(F(Q5_AUTO_1_GCODE));
+    q5_run_with_mesh(fgcode);
   }
 #endif
 
@@ -150,13 +151,13 @@ static void menu_q5_auto() {
   BACK_ITEM_F(F(Q5_MENU_TITLE));
   #define Q5_AUTO_ITEM(N) ACTION_ITEM_F(F(Q5_AUTO_##N##_DESC), []{ q5_run(F(Q5_AUTO_##N##_GCODE)); })
   #if defined(Q5_AUTO_1_DESC) && defined(Q5_AUTO_1_GCODE)
-    ACTION_ITEM_F(F(Q5_AUTO_1_DESC), q5_run_quick);
+    ACTION_ITEM_F(F(Q5_AUTO_1_DESC), []{ q5_run_with_saved_mesh(F(Q5_AUTO_1_GCODE)); });
   #endif
   #if defined(Q5_AUTO_2_DESC) && defined(Q5_AUTO_2_GCODE)
     Q5_AUTO_ITEM(2);
   #endif
   #if defined(Q5_AUTO_3_DESC) && defined(Q5_AUTO_3_GCODE)
-    ACTION_ITEM_F(F(Q5_AUTO_3_DESC), []{ q5_run_with_mesh(F(Q5_AUTO_3_GCODE)); });
+    ACTION_ITEM_F(F(Q5_AUTO_3_DESC), []{ q5_run_with_saved_mesh(F(Q5_AUTO_3_GCODE)); });
   #endif
   #if defined(Q5_AUTO_4_DESC) && defined(Q5_AUTO_4_GCODE)
     Q5_AUTO_ITEM(4);
@@ -192,7 +193,7 @@ static void menu_q5_manual() {
 
   // Mesh points with the nozzle and a sheet of paper (G29 P4), then save them to slot 0.
   // Home and ask again for the probe at Z25 before the map, which moves the nozzle near the bed.
-  YESNO_ITEM_F(F("2 Mesh: modifica punti"), []{ q5_run(F("G28\n" _Q5_PROBE_OFF("X0 Y0") "M1851 P1")); }, nullptr, F("Sonda tolta?"));
+  YESNO_ITEM_F(F("2 Mesh: modifica punti"), []{ q5_run_with_mesh(F("G28\n" _Q5_PROBE_OFF("X0 Y0") "M1851 P1")); }, nullptr, F("Sonda tolta?"));
   YESNO_ITEM_F(F("3 Mesh: salva"), q5_save_mesh, nullptr, F("Salva mesh in slot 0?"));
 
   // Nozzle height: home, ask again for the probe at Z25, nozzle to Z0 at the center, -/+ screen (OK asks to save)
