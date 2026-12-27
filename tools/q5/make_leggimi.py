@@ -359,8 +359,8 @@ def render(folder, branch):
    Durante una procedura *Funzioni Q5* e *Pausa* sono nascosti.
    - *1 Flusso rapido* (controllo periodico, circa 5 minuti): monta la sonda, piano a 60 °C, `G33 P1`, la mesh dello
      slot 0 viene ricaricata e riallineata con 3 punti (`G29 J`), `M500`, poi altezza ugello. Se nello slot 0 non c'è
-     una mesh valida, o se nessuna mesh è in uso (dopo `M502`), non parte e lo dice: fai prima *4 Mesh (G29)* o il
-     flusso completo.
+     una mesh valida non parte e chiede prima *4 Mesh (G29)*; se nessuna mesh è in uso (dopo `M502`) non parte e
+     rimanda a *2 Flusso completo*.
    - *2 Flusso completo* (prima installazione o meccanica cambiata, circa 35 minuti): senza sonda PID piano
      (60 °C) e ugello (210 °C, ventola accesa) con `M303 U1`, ugello raffreddato a 50 °C, poi monta la sonda: `G33 P1`, `G33`,
      mesh UBL completa (`G29 P1`, `G29 P3`) nello slot 0 con fade 10 mm, `M500`, poi altezza ugello.

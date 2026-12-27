@@ -166,6 +166,9 @@ senza una mesh in uso (dopo `M502` rimandano a *2 Flusso completo*), tasto *Risc
 
 Limiti noti di questa build, letti nel codice:
 
+- Senza una mesh in uso (per esempio dopo `M502`) *Tarature manuali → 2 Mesh: modifica punti* si apre lo stesso, ma
+  *3 Mesh: salva* poi rifiuta e le correzioni si perdono: fai prima *2 Flusso completo*.
+- *3 Delta* controlla che uno slot mesh sia in uso, non che la mesh nello slot 0 sia valida, come fa *1 Flusso rapido*.
 - Se la SD viene tolta durante un `M600`, la stampa si chiude quando finisce il movimento in corso (fino a circa 30 secondi).
 - In una stampa via USB in pausa non inserire e togliere una SD: *Riprendi stampa* non riporterebbe la testa in posizione,
   e dopo un `M600` l'ugello potrebbe non scaldare più fino al riavvio. Se l'host risponde *Resume* (`M876`) prima
@@ -288,6 +291,10 @@ python D:\GITHUB\Marlin-q5\firmware\tools\sync_fork.py --rebase           # ... 
 python D:\GITHUB\Marlin-q5\firmware\tools\sync_fork.py --rebase --build   # ... e ricompila tutti i firmware
 python D:\GITHUB\Marlin-q5\firmware\tools\sync_fork.py --no-push          # solo in locale
 ```
+
+`--build` usa lo stesso Python con cui lanci lo script, che deve avere PlatformIO (`q5serial.py` richiede invece
+`pyserial`). Su questo PC il `python` predefinito (3.15) non li ha: al suo posto usa
+`& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"`.
 
 Senza `--rebase` i branch delle stampanti restano dove sono: si riallineano quando si sceglie.
 
