@@ -159,7 +159,7 @@ senza icona di Stop durante la stampa. Dal 26/12 anche: tasti *Riprendi stampa* 
 la pausa, `M524` che interrompe una procedura, `M876` ignorato durante una procedura e nessun prompt dopo
 un'interruzione.
 
-La build del 27/12 da installare (`e2b727e52f`, `4tmc` `a0e0864a6c`, riallineata a Marlin dello stesso giorno) è compilata ma **non ancora installata né provata**. Aggiunge:
+La build del 27/12 da installare (`5fb3ea143b`, `4tmc` `84ef443f1f`, riallineata a Marlin dello stesso giorno) è compilata ma **non ancora installata né provata**. Aggiunge:
 `M112` immediato durante un PID, fine della stampa se la SD viene tolta in qualsiasi momento della pausa, della ripresa o di un `M600`,
 seconda conferma *Togli la sonda* a 25 mm (voci 5, 9 e manuali 2 e 4), *1 Flusso rapido* e *3 Delta* bloccati
 senza una mesh in uso (dopo `M502` rimandano a *2 Flusso completo*), tasto *Riscalda* in pausa a ugello spento,
@@ -167,7 +167,8 @@ senza una mesh in uso (dopo `M502` rimandano a *2 Flusso completo*), tasto *Risc
 stampa via USB che resta valida se si inserisce e si toglie una SD, *Resume* dell'host (`M876`) ignorato se arriva prima che la
 pausa sia partita (poi va ripetuto). Rispetto a `74f9e71374` aggiunge: arresto di una stampa anche durante `M109` e `M190`, senza aspettare la
 temperatura; interruzione che non si perde se la SD viene rimessa e tolta di nuovo; `M524` che chiude subito una stampa via
-USB in pausa; riscaldatori spenti se si arresta dal menu una stampa via USB durante un `M600`; spurgo completo anche tenendo il
+USB in pausa; riscaldatori spenti e nessuna ripresa se si arresta dal menu una stampa via USB in qualsiasi momento della
+pausa o di un `M600`; attesa del piano prima di una `G29` interrotta quando si arresta la stampa; spurgo completo anche tenendo il
 dito su *Riprendi stampa*; rifiuto di una mesh salvata con altezze assurde (oltre 10 mm). Da Marlin arrivano una correzione all'avvio della microSD, i movimenti di sola Z o solo estrusore non più
 spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra descrivono questa build.
 
