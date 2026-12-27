@@ -88,7 +88,7 @@ extern uint8_t paused_for_filament_change;
   extern bool pause_prompt_open,  // The Resume / Stop prompt is in use, so touches must reach its buttons
               pause_prompt_stop,  // The print was stopped from the prompt
               sd_print_paused;    // An SD print was paused, and has not resumed or ended yet
-  bool sd_print_gone();           // The paused SD print is over (stopped or media removed): end any wait
+  bool sd_print_gone();           // The paused print is over (stopped or media removed): end any wait
 #endif
 
 #define DXC_PARAMS OPTARG(DUAL_X_CARRIAGE, const int8_t DXC_ext=-1)

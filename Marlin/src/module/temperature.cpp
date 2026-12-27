@@ -5743,6 +5743,12 @@ void Temperature::isr() {
 
         marlin.idle();
         gcode.reset_stepper_timeout(); // Keep steppers powered
+
+        // Print or wizard stopped: don't wait, as in wait_for_heater
+        #if ENABLED(PAUSE_STOP_BUTTON)
+          if (card.flag.abort_sd_printing || sd_print_gone()) marlin.heatup_done();
+        #endif
+        if (TERN0(Q5_CALIBRATION_MENU, q5_abort_pending())) marlin.heatup_done();
       }
 
       // If wait_for_heatup is set, the heaters settled, no cancel
