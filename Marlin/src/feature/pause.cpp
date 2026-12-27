@@ -143,6 +143,40 @@ static xyze_pos_t resume_position;
   inline void first_impatient_beep(const int8_t) {}
 #endif
 
+#if ENABLED(PAUSE_STOP_BUTTON)
+
+  static bool sd_print_paused; // = false     // An SD print was paused, and has not resumed or ended yet
+
+  // The paused SD print is over: stopped, or its media was removed. Removal clears the pause counter,
+  // so it counts even if media is back in. A closed file is not enough: it is also closed when it was
+  // read to the end and its last commands are still queued.
+  static bool sd_print_gone() {
+    return sd_print_paused && (card.flag.abort_sd_printing || !card.isMounted() || !paused_for_filament_change);
+  }
+
+  // The print is over: heaters off, and no nozzle left timed out, or the next print could not heat it
+  static void finish_stopped_print() {
+    IF_DISABLED(SD_ABORT_NO_COOLDOWN, thermalManager.disable_all_heaters());
+    HOTEND_LOOP() thermalManager.reset_hotend_idle_timer(e);
+    // Let the main loop finish even if the file is closed
+    if (sd_print_paused) card.flag.abort_sd_printing = true;
+    sd_print_paused = false;
+    // Drop the M24 left by ui.pause_print(). It would replace the "aborted" message.
+    if (queue.injected_commands_P && !strcmp_P(M24_STR, queue.injected_commands_P))
+      queue.injected_commands_P = nullptr;
+  }
+
+  // End the paused SD print instead of resuming it
+  static void end_sd_print() {
+    ui.abort_print();
+    finish_stopped_print();
+  }
+
+#else
+  constexpr bool sd_print_gone() { return false; }
+  inline void end_sd_print() {}
+#endif
+
 /**
  * Ensure a safe temperature for extrusion
  *
@@ -155,6 +189,8 @@ static xyze_pos_t resume_position;
 static bool ensure_safe_temperature(const bool wait=true, const PauseMode mode=PAUSE_MODE_SAME) {
   DEBUG_SECTION(est, "ensure_safe_temperature", true);
   DEBUG_ECHOLNPGM("... wait:", wait, " mode:", mode);
+
+  if (sd_print_gone()) return false;
 
   #if ENABLED(PREVENT_COLD_EXTRUSION)
     if (!DEBUGGING(DRYRUN) && thermalManager.targetTooColdToExtrude(motion.extruder))
@@ -173,10 +209,12 @@ static bool ensure_safe_temperature(const bool wait=true, const PauseMode mode=P
   #if DISABLED(CREALITY_RTS)
     // Allow interruption by Emergency Parser M108
     marlin.wait_for_heatup = TERN1(PREVENT_COLD_EXTRUSION, !thermalManager.allow_cold_extrude);
-    while (marlin.is_heating() && !thermalManager.hotendReachedTarget(motion.extruder))
+    while (marlin.is_heating() && !thermalManager.hotendReachedTarget(motion.extruder) && !sd_print_gone())
       marlin.idle();
     marlin.heatup_done();
   #endif
+
+  if (sd_print_gone()) return false;
 
   #if ENABLED(PREVENT_COLD_EXTRUSION)
     // A user can cancel wait-for-heating with M108
@@ -235,12 +273,13 @@ bool load_filament(
       hostui.prompt_do(PROMPT_USER_CONTINUE, F("Load Filament T"), tool, FPSTR(CONTINUE_STR));
     #endif
 
-    while (marlin.wait_for_user) {
+    while (marlin.wait_for_user && !sd_print_gone()) {
       impatient_beep(max_beep_count);
       if (TERN0(FILAMENT_CHANGE_RESUME_ON_INSERT, !active_filament_is_out()))
         marlin.user_resume();
       marlin.idle_no_sleep();
     }
+    if (sd_print_gone()) return false;
   }
 
   if (show_lcd) ui.pause_show_message(PAUSE_MESSAGE_LOAD, mode);
@@ -283,7 +322,7 @@ bool load_filament(
     TERN_(EXTENSIBLE_UI, ExtUI::onUserConfirmRequired(GET_TEXT_F(MSG_FILAMENT_CHANGE_PURGE)));
     TERN_(HOST_PROMPT_SUPPORT, hostui.continue_prompt(GET_TEXT_F(MSG_FILAMENT_CHANGE_PURGE)));
     marlin.wait_start(); // A click or M108 breaks the purge_length loop
-    for (float purge_count = purge_length; purge_count > 0 && marlin.wait_for_user; --purge_count)
+    for (float purge_count = purge_length; purge_count > 0 && marlin.wait_for_user && !sd_print_gone(); --purge_count)
       motion.unscaled_e_move(1, ADVANCED_PAUSE_PURGE_FEEDRATE);
     marlin.user_resume();
 
@@ -462,11 +501,6 @@ bool unload_filament(
  */
 uint8_t paused_for_filament_change = 0;
 
-#if ENABLED(PAUSE_STOP_BUTTON)
-  // An SD print was paused. Media removal clears paused_for_filament_change, even while parking.
-  static bool sd_print_paused; // = false
-#endif
-
 bool pause_print(
   const float     retract,
   const xyz_pos_t &park_point,
@@ -499,7 +533,7 @@ bool pause_print(
       card.pauseSDPrint();
       ++paused_for_filament_change; // Indicate SD pause also
     }
-    TERN_(PAUSE_STOP_BUTTON, sd_print_paused = was_sd_printing);
+    TERN_(PAUSE_STOP_BUTTON, sd_print_paused = was_sd_printing || card.flag.abort_sd_printing); // Or just ended, with the abort still to run
   #endif
 
   print_job_timer.pause();
@@ -630,17 +664,13 @@ void show_continue_prompt(const bool is_reload) {
   bool pause_prompt_open, // = false
        pause_prompt_stop; // = false
 
-  // Look after the Resume / Stop prompt while waiting
-  static void pause_prompt_task(const bool sd_paused) {
-    if (!pause_prompt_open) return;
-    // Media removed or M524: the print is over. A closed file is not enough: it is also closed
-    // when it was read to the end and its last commands are still queued.
-    // Media removed while parking may be back in already, but its removal canceled the pause.
-    if (sd_paused && (card.flag.abort_sd_printing || !card.isMounted() || !paused_for_filament_change)) {
+  // Look after the prompt while waiting
+  static void pause_prompt_task() {
+    if (sd_print_gone()) {                      // Don't wait for a touch, in a filament change either
       pause_prompt_stop = true;
       ui.abort_print();
     }
-    else if (ui.on_status_screen())             // Keep the prompt up
+    else if (pause_prompt_open && ui.on_status_screen()) // Keep the prompt up
       ui.pause_show_message(PAUSE_MESSAGE_WAITING);
   }
 
@@ -653,7 +683,6 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
   bool nozzle_timed_out = false;
 
   #if ENABLED(PAUSE_STOP_BUTTON)
-    const bool sd_paused = sd_print_paused;
     pause_prompt_open = !is_reload;
     pause_prompt_stop = false;
   #endif
@@ -690,7 +719,7 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
     impatient_beep(max_beep_count);
 
     #if ENABLED(PAUSE_STOP_BUTTON)
-      pause_prompt_task(sd_paused);
+      pause_prompt_task();
       if (pause_prompt_stop) break;
     #endif
 
@@ -731,13 +760,12 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
       #endif
 
       #if ENABLED(PAUSE_STOP_BUTTON)
-        if (pause_prompt_open) {
-          for (marlin.wait_start(); marlin.wait_for_user; marlin.idle_no_sleep()) pause_prompt_task(sd_paused);
-          if (pause_prompt_stop) break;                 // Don't reheat
-        }
-        else
+        for (marlin.wait_start(); marlin.wait_for_user; marlin.idle_no_sleep()) pause_prompt_task(); // Wait for a button or M108
+        if (pause_prompt_stop) break;                   // Don't reheat
+        if (!pause_prompt_open) while (ui.button_pressed()) safe_delay(50); // As in wait_for_user_response
+      #else
+        TERN_(HAS_RESUME_CONTINUE, marlin.wait_for_user_response(0, true)); // Wait for LCD click or M108
       #endif
-      TERN_(HAS_RESUME_CONTINUE, marlin.wait_for_user_response(0, true)); // Wait for LCD click or M108
 
       TERN_(HOST_PROMPT_SUPPORT, hostui.prompt_do(PROMPT_INFO, GET_TEXT_F(MSG_REHEATING)));
 
@@ -774,14 +802,7 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
   TERN_(DUAL_X_CARRIAGE, motion.set_extruder_duplication(saved_ext_dup_mode, saved_ext));
 
   #if ENABLED(PAUSE_STOP_BUTTON)
-    if (pause_prompt_stop) {
-      // The print is over: heaters off, and let the main loop finish even if the file is closed
-      IF_DISABLED(SD_ABORT_NO_COOLDOWN, thermalManager.disable_all_heaters());
-      if (sd_paused) card.flag.abort_sd_printing = true;
-      // Drop the M24 left by ui.pause_print(). It would replace the "aborted" message.
-      if (queue.injected_commands_P && !strcmp_P(M24_STR, queue.injected_commands_P))
-        queue.injected_commands_P = nullptr;
-    }
+    if (pause_prompt_stop) finish_stopped_print();
     if (pause_prompt_open && !paused_for_filament_change) {
       // resume_print() will do nothing, so close the prompt and leave no nozzle timed out
       if (!pause_prompt_stop) ui.return_to_status();
@@ -842,6 +863,8 @@ void resume_print(
   );
   //*/
 
+  if (sd_print_gone()) return end_sd_print();
+
   // Guard resume if not actually paused
   if (!paused_for_filament_change) return;
 
@@ -858,6 +881,8 @@ void resume_print(
   // Load the new filament
   load_filament(slow_load_length, fast_load_length, purge_length, max_beep_count, show_lcd, nozzle_timed_out, PAUSE_MODE_SAME DXC_PASS);
 
+  if (sd_print_gone()) return end_sd_print();
+
   if (targetTemp > 0) {
     thermalManager.setTargetHotend(targetTemp, motion.extruder);
     thermalManager.wait_for_hotend(motion.extruder, false);
@@ -867,6 +892,8 @@ void resume_print(
 
   // Check Temperature before moving hotend
   ensure_safe_temperature(DISABLED(BELTPRINTER));
+
+  if (sd_print_gone()) return end_sd_print();
 
   // Retract to prevent oozing
   motion.unscaled_e_move(-(PAUSE_PARK_RETRACT_LENGTH), feedRate_t(PAUSE_PARK_RETRACT_FEEDRATE));
@@ -914,6 +941,9 @@ void resume_print(
   motion.destination.e = motion.position.e = resume_position.e;
   motion.sync_plan_position_e();
 
+  if (sd_print_gone()) return end_sd_print();
+  TERN_(PAUSE_STOP_BUTTON, sd_print_paused = false);
+
   ui.pause_show_message(PAUSE_MESSAGE_STATUS);
   #if ENABLED(SOVOL_SV06_RTS)
     if (pause_flag)
@@ -928,7 +958,7 @@ void resume_print(
     hostui.resume();
   #endif
 
-  --paused_for_filament_change;
+  if (paused_for_filament_change) --paused_for_filament_change; // Media removal may have cleared it
 
   TERN_(HOST_PROMPT_SUPPORT, hostui.prompt_open(PROMPT_INFO, F("Resuming"), FPSTR(DISMISS_STR)));
 
