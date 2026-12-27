@@ -30,15 +30,20 @@
 #include "../../lcd/marlinui.h"
 #include "../../lcd/menu/menu.h"
 
+void _ubl_goto_map_screen();  // menu_ubl.cpp
+
 /**
  * M1851: Open the nozzle height (probe Z offset) -/+ screen. FLSUN Q5 fork.
  *
  * Waits for moves to finish, then shows the -/+ screen. OK asks whether to save:
  * Yes runs Q5_ZOFFSET_SAVE_GCODE; No puts back the offset this command started from
  * and runs Q5_ZOFFSET_NOSAVE_GCODE. Both return to the status screen.
+ *
+ *   P1   Open the mesh point editor (UBL map) instead
  */
 void GcodeSuite::M1851() {
   planner.synchronize();
+  if (parser.intval('P') == 1) return _ubl_goto_map_screen();
   q5_zoffset_start = probe.offset.z;
   ui.goto_screen(lcd_babystep_zoffset_save);
 }

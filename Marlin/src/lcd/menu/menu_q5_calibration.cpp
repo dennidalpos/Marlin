@@ -41,7 +41,6 @@
 #include "../../module/settings.h"
 #include "../../feature/bedlevel/bedlevel.h"
 
-void _ubl_goto_map_screen();        // menu_ubl.cpp
 void menu_advanced_temperature();   // menu_advanced.cpp
 
 // The Q5 script injected last. Other injected commands are not a wizard: Pause, for one,
@@ -189,8 +188,9 @@ static void menu_q5_manual() {
   // Delta geometry (M665 H R L, M666 X Y Z, tower angles)
   SUBMENU_F(F("1 Delta: parametri"), menu_q5_delta);
 
-  // Mesh points with the nozzle and a sheet of paper (G29 P4), then save them to slot 0
-  YESNO_ITEM_F(F("2 Mesh: modifica punti"), _ubl_goto_map_screen, nullptr, F("Sonda tolta?"));
+  // Mesh points with the nozzle and a sheet of paper (G29 P4), then save them to slot 0.
+  // Home and ask again for the probe at Z25 before the map, which moves the nozzle near the bed.
+  YESNO_ITEM_F(F("2 Mesh: modifica punti"), []{ q5_run(F("G28\n" _Q5_PROBE_OFF("X0 Y0") "M1851 P1")); }, nullptr, F("Sonda tolta?"));
   YESNO_ITEM_F(F("3 Mesh: salva"), q5_save_mesh, nullptr, F("Salva mesh in slot 0?"));
 
   // Nozzle height: home, ask again for the probe at Z25, nozzle to Z0 at the center, -/+ screen (OK asks to save)
