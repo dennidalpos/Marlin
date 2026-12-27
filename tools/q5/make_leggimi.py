@@ -359,12 +359,13 @@ def render(folder, branch):
    Durante una procedura *Funzioni Q5* e *Pausa* sono nascosti.
    - *1 Flusso rapido* (controllo periodico, circa 5 minuti): monta la sonda, piano a 60 °C, `G33 P1`, la mesh dello
      slot 0 viene ricaricata e riallineata con 3 punti (`G29 J`), `M500`, poi altezza ugello. Se nello slot 0 non c'è
-     una mesh valida non parte e lo dice: fai prima *4 Mesh (G29)* o il flusso completo.
+     una mesh valida, o se nessuna mesh è in uso (dopo `M502`), non parte e lo dice: fai prima *4 Mesh (G29)* o il
+     flusso completo.
    - *2 Flusso completo* (prima installazione o meccanica cambiata, circa 35 minuti): senza sonda PID piano
      (60 °C) e ugello (210 °C, ventola accesa) con `M303 U1`, ugello raffreddato a 50 °C, poi monta la sonda: `G33 P1`, `G33`,
      mesh UBL completa (`G29 P1`, `G29 P3`) nello slot 0 con fade 10 mm, `M500`, poi altezza ugello.
    - Singole: *3 Delta (G33)* (poi altezza ugello), *4 Mesh (G29)*, *5 Altezza ugello*, *6 PID ugello*, *7 PID piano*,
-     *8 Calibra touch*. Ognuna salva da sola.
+     *8 Calibra touch*. Ognuna salva da sola. *3 Delta* parte solo con una mesh in uso.
    - *9 Test primo layer* (sonda tolta, PLA caricato): scalda e spurga al bordo, poi disegna un solo strato di cerchi e
      linee dal centro (`G26`). Non cambia né salva niente. Si ferma con *Interrompi taratura*, non toccando lo schermo.
    - Se una misura fallisce compare **Sondaggio fallito: annullato** con tre bip: il resto viene saltato, piano e
@@ -374,7 +375,7 @@ def render(folder, branch):
    - I menu standard che ripetono la calibrazione (*Sonda e livella*, *Configurazione → Calibrazione delta* e
      *Impostazioni cinematica*) sono nascosti. Da host `G33`, `G29`, `M851` e `M665` funzionano come sempre.
 3. Altezza dell'ugello (primo layer): chiude i flussi 1, 2, 3 e la voce 5. L'effettore si ferma a 25 mm e chiede di
-   togliere la sonda (sporge circa 19 mm sotto l'ugello); con ✓ l'ugello scende a Z0 al centro e si apre da sola la
+   togliere la sonda (sporge circa 19 mm sotto l'ugello), anche se la voce 5 lo aveva già chiesto; con ✓ l'ugello scende a Z0 al centro e si apre da sola la
    schermata **−/+** (babystep Z, 0,0125 mm per tocco, aggiorna `M851`). Con un foglio di carta sotto l'ugello tocca
    finché la carta frena leggermente, poi **OK**: **Salva altezza ugello?** *Sì* salva (`M500`), sale a 50 mm e spegne
    il piano; *No* rimette l'altezza di prima, sale e spegne il piano. A mano: *{menu} → Tarature manuali → 4 Altezza ugello -/+*.

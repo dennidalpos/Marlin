@@ -51,8 +51,8 @@ Le due varianti usano come valori predefiniti la calibrazione della mia Q5 del 1
 Valgono dopo `M502` o con una EEPROM nuova; su un'altra Q5 vanno ricalibrati.
 `M502` azzera anche la calibrazione del touch: subito dopo rifalla con `M995`.
 La mesh UBL resta solo in EEPROM. `M502` e `M500` spengono il livellamento ma non cancellano la mesh
-dallo slot 0: *1 Flusso rapido*, *3 Delta* e un G-code iniziale con `G29 L0` la ricaricano, anche se era
-stata misurata con altri valori. Dopo un reset spegni e riaccendi, calibra il touch e usa *2 Flusso
+dallo slot 0: un G-code iniziale con `G29 L0` (quello di Cura) la ricarica, anche se era stata misurata con
+altri valori. *1 Flusso rapido* e *3 Delta* invece non partono finché nessuna mesh è in uso. Dopo un reset spegni e riaccendi, calibra il touch e usa *2 Flusso
 completo* prima di stampare.
 
 Su questa delta con sonda, la Z dopo l'home vale *altezza delta − offset sonda*: per abbassare
@@ -68,8 +68,9 @@ Durante una stampa la schermata principale della Color UI **non** ha l'icona di 
 tocco fantasma annulli la stampa (opzione del fork `HIDE_STATUS_STOP_BUTTON`): al suo posto resta l'icona
 SD in grigio, non attiva. Per fermare la stampa: menu principale → **Arresta stampa**. In pausa la
 schermata mostra due tasti, **Riprendi stampa** e **Arresta stampa** (con conferma), e un tocco altrove non
-fa nulla (opzione del fork `PAUSE_STOP_BUTTON`). Dopo 45 secondi l'ugello si spegne e gli stessi tasti
-restano disponibili: *Riprendi stampa* lo riscalda e poi chiede di nuovo.
+fa nulla (opzione del fork `PAUSE_STOP_BUTTON`). Dopo 45 secondi l'ugello si spegne e il primo tasto
+diventa **Riscalda**: a temperatura raggiunta torna *Riprendi stampa* e serve un secondo tocco. Se la SD viene
+tolta durante la pausa, anche mentre la testa si parcheggia, la stampa finisce e i riscaldatori si spengono.
 
 **Tarature automatiche:** procedure guidate e numerate che vanno avanti da sole fino alla fine.
 
@@ -89,20 +90,23 @@ restano disponibili: *Riprendi stampa* lo riscalda e poi chiede di nuovo.
   (`G29 J`) si fermano al punto in corso, senza inclinare la mesh. Finisce prima solo un homing
   (`G28`), che dura poco. Mentre una procedura è in corso
   *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra che sostituirebbe quella in corso.
+- Prima di abbassare l'ugello, le voci 5 e 9 e la voce manuale 4 si fermano a 25 mm e chiedono di nuovo
+  *Togli la sonda*: un tocco sulla riga sbagliata e un solo *Continua* non schiacciano la sonda.
+- `M112` (arresto di emergenza) da host agisce subito anche durante un PID (`M303`).
 - I flussi 1, 2, 3 e la voce 5 finiscono con *Togli la sonda*, l'ugello a Z0 al centro e la
   schermata **−/+** (`M1851`, babystep Z, 0,0125 mm per tocco, aggiorna `M851`). **OK** chiede
   *Salva altezza ugello?*: *Sì* salva, sale a 50 mm e spegne il piano; *No* rimette l'altezza di prima, sale e spegne il piano.
 
 | Voce | Cosa fa | Durata |
 | --- | --- | --- |
-| 1 Flusso rapido | `G33 P1`, mesh dello slot 0 riallineata con 3 punti (`G29 J`), altezza ugello. Parte solo se nello slot 0 c'è una mesh valida | ~5 min |
+| 1 Flusso rapido | `G33 P1`, mesh dello slot 0 riallineata con 3 punti (`G29 J`), altezza ugello. Parte solo se nello slot 0 c'è una mesh valida e in uso | ~5 min |
 | 2 Flusso completo | PID piano (60 °C) e ugello (210 °C, ventola accesa), ugello raffreddato a 50 °C prima di montare la sonda, `G33`, mesh UBL completa, altezza ugello | ~35 min |
-| 3 Delta (G33) | `G33 P1` + `G33`, mesh salvata ricaricata, altezza ugello | ~20 min |
+| 3 Delta (G33) | `G33 P1` + `G33`, mesh salvata ricaricata, altezza ugello. Parte solo con una mesh in uso | ~20 min |
 | 4 Mesh (G29) | mesh UBL completa nello slot 0, fade 10 mm | ~10 min |
-| 5 Altezza ugello | piano a 60 °C, home, prova della carta | 2-3 min |
+| 5 Altezza ugello | piano a 60 °C, home, seconda conferma a 25 mm, prova della carta | 2-3 min |
 | 6 PID ugello / 7 PID piano | `M303 … U1`, poi `M500`. Se fallisce non salva e compare *PID fallito: non salvato* | 5-10 min |
 | 8 Calibra touch | `M995`, 4 crocette | 1 min |
-| 9 Test primo layer | senza sonda e con PLA: home, ugello parcheggiato al bordo (X0 Y-95 Z5) dove scalda (piano 60 °C, ugello 210 °C) e spurga 10 mm, poi `G26` dal centro su tutti i punti della mesh con retrazione 3 mm (bowden). *Interrompi taratura* ferma il disegno (toccare lo schermo non basta) | ~15 min (stima) |
+| 9 Test primo layer | senza sonda e con PLA: home, seconda conferma a 25 mm, ugello parcheggiato al bordo (X0 Y-95 Z5) dove scalda (piano 60 °C, ugello 210 °C) e spurga 10 mm, poi `G26` dal centro su tutti i punti della mesh con retrazione 3 mm (bowden). *Interrompi taratura* ferma il disegno (toccare lo schermo non basta) | ~15 min (stima) |
 
 **Tarature manuali:** una voce per taratura; i valori cambiano in RAM finché non li salvi.
 
@@ -111,7 +115,7 @@ restano disponibili: *Riprendi stampa* lo riscalda e poi chiede di nuovo.
 | 1 Delta: parametri | H, Ex/Ey/Ez, raggio, angoli torri, braccio. La mesh resta: dopo una correzione grande rifai *4 Mesh* |
 | 2 Mesh: modifica punti | chiede *Sonda tolta?*, home, mappa dei punti con regolazione a carta (`G29 P4`). Porta sempre l'ugello a contatto con la carta prima di confermare: un punto confermato senza regolarlo viene salvato 0,2 mm più alto |
 | 3 Mesh: salva | `G29 S0` e `M500`, solo se è caricata una mesh valida |
-| 4 Altezza ugello -/+ | chiede *Sonda tolta?*, home, ugello a Z0 al centro, schermata −/+ |
+| 4 Altezza ugello -/+ | chiede *Sonda tolta?*, home, *Togli la sonda* a 25 mm, ugello a Z0 al centro, schermata −/+ |
 | 5 PID: valori | Kp, Ki, Kd di ugello e piano |
 | 6 E-steps | passi/mm dell'estrusore |
 | 7 Salva impostazioni | `M500` |
@@ -140,7 +144,7 @@ scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fi
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
 Sulla stampante è installata la build del 26/12, `7bec321ab5`, riallineata a Marlin del 24/12. La
-variante `4tmc` (`273ce311a7`) è solo compilata. Il 26/12 sono state provate le interruzioni delle
+variante `4tmc` è solo compilata. Il 26/12 sono state provate le interruzioni delle
 procedure, sempre con mesh e valori salvati rimasti invariati: *Annulla* sul prompt; *Interrompi taratura*
 durante il riscaldamento del piano (*5 Altezza ugello*), durante *6 PID ugello*, *4 Mesh*, *3 Delta* e i
 3 punti di *1 Flusso rapido* (si fermano al punto in corso; dopo una `G29` la stampante rifà l'home, quindi
@@ -154,6 +158,11 @@ raffreddato a 50 °C prima di *Monta la sonda*,
 senza icona di Stop durante la stampa. Dal 26/12 anche: tasti *Riprendi stampa* e *Arresta stampa* durante
 la pausa, `M524` che interrompe una procedura, `M876` ignorato durante una procedura e nessun prompt dopo
 un'interruzione.
+
+La build del 27/12 (`0c1e64ae24`, `4tmc` `2e952c8eb2`) è compilata ma **non ancora installata né provata**. Aggiunge:
+`M112` immediato durante un PID, fine della stampa se la SD viene tolta mentre la testa si parcheggia,
+seconda conferma *Togli la sonda* a 25 mm (voci 5, 9 e manuale 4), *1 Flusso rapido* e *3 Delta* bloccati
+senza una mesh in uso, tasto *Riscalda* in pausa a ugello spento. Le istruzioni qui sopra descrivono questa build.
 
 La voce *9 Test primo layer* (dalla build `587cb40824`, spurgo al bordo e retrazione 3 mm) non è ancora
 stata provata sulla stampante: la versione precedente (`G26` subito dopo l'home, senza spurgo e con

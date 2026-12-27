@@ -11,9 +11,9 @@ Le voci di calibrazione standard di Marlin sono nascoste, così non ci si confon
 
 - **Comandi a schermo:** quando serve un tuo intervento compare una schermata *Funzioni Q5* con il messaggio (per esempio *Monta la sonda*) e due tasti: **✓ Continua** e **✗ Annulla**. *Annulla* interrompe la procedura: piano e ugello si spengono e tornano gli ultimi valori salvati (`M501`). Resta quello che la procedura ha già salvato: il PID prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo *Togli la sonda* (flussi 1-4).
 - **Fermare una procedura in corso:** menu principale → **Interrompi taratura** (in cima). Riscaldamenti e PID si fermano subito, la geometria (`G33`) e la mesh (`G29`) al punto in corso, il test primo layer all'elemento in corso, poi l'ugello sale a 50 mm. Anche i 3 punti del *Flusso rapido* si fermano al punto in corso, senza inclinare la mesh. Finisce prima solo un homing, che dura poco. Mentre una procedura è in corso *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra per errore.
-- **Fermare una stampa:** menu principale → **Arresta stampa** (la schermata principale non ha l'icona di Stop). In pausa la schermata mostra **Riprendi stampa** e **Arresta stampa** (con conferma); un tocco altrove non fa nulla. Dopo 45 secondi l'ugello si spegne e gli stessi tasti restano disponibili: *Riprendi stampa* lo riscalda e poi chiede di nuovo.
+- **Fermare una stampa:** menu principale → **Arresta stampa** (la schermata principale non ha l'icona di Stop). In pausa la schermata mostra **Riprendi stampa** e **Arresta stampa** (con conferma); un tocco altrove non fa nulla. Dopo 45 secondi l'ugello si spegne e il primo tasto diventa **Riscalda**: toccalo, aspetta la temperatura, poi tocca **Riprendi stampa**. Se togli la SD durante la pausa la stampa finisce e i riscaldatori si spengono.
 - **Avanzamento:** la riga di stato mostra il passo in corso, per esempio `2/3 Mesh 3 punti`.
-- **Sonda:** la procedura chiede da sola quando agganciarla e quando toglierla. Fallo solo quando lo chiede. **Leggi il messaggio prima di toccare Continua:** la stampante non sa se la sonda è montata, e *4 Mesh* (sonda montata) e *5 Altezza ugello* (sonda tolta) sono una sotto l'altra. Con la sonda montata, la voce 5 la schiaccia sul piano. Se il messaggio non è quello che ti aspetti, tocca *Annulla*.
+- **Sonda:** la procedura chiede da sola quando agganciarla e quando toglierla. Fallo solo quando lo chiede. **Leggi il messaggio prima di toccare Continua:** la stampante non sa se la sonda è montata, e *4 Mesh* (sonda montata) e *5 Altezza ugello* (sonda tolta) sono una sotto l'altra. Le voci che abbassano l'ugello (*5 Altezza ugello*, *9 Test primo layer*, *Tarature manuali → 4*) si fermano a 25 mm e chiedono ancora **Togli la sonda**: confermare con la sonda montata la schiaccia sul piano. Se il messaggio non è quello che ti aspetti, tocca *Annulla*.
 - **Piano:** le misure si fanno con il piano a 60 °C.
 - **Se una misura fallisce** compaiono *Sondaggio fallito: annullato* e tre bip: le misure non vengono salvate. Controlla la sonda e riprova.
 - **Se un PID fallisce** compare *PID fallito: non salvato*: restano i valori di prima.
@@ -34,7 +34,7 @@ Le voci di calibrazione standard di Marlin sono nascoste, così non ci si confon
 
 ### 1 Flusso rapido
 
-1. *Funzioni Q5 → Tarature automatiche → 1 Flusso rapido*. Serve una mesh già salvata: se compare *Nessuna mesh: fai prima 4 Mesh*, usa *4 Mesh (G29)* o *2 Flusso completo*.
+1. *Funzioni Q5 → Tarature automatiche → 1 Flusso rapido*. Serve una mesh già salvata e in uso: se compare *Nessuna mesh: fai prima 4 Mesh*, usa *4 Mesh (G29)* o *2 Flusso completo*.
 2. **Monta la sonda** e tocca ✓.
 3. Piano a 60 °C, `1/3` altezza al centro (`G33 P1`), `2/3` la mesh salvata viene riallineata con 3 punti e salvata.
 4. `3/3`: si ferma in alto e chiede **Togli la sonda**: toglila e tocca ✓. L'ugello scende sul piano.
@@ -50,7 +50,7 @@ Le voci di calibrazione standard di Marlin sono nascoste, così non ci si confon
 
 ## Prova della carta (altezza ugello)
 
-Chiude i flussi 1, 2, 3 e la voce 5. Si apre da sola la schermata con i tasti **−** e **+**.
+Chiude i flussi 1, 2, 3 e la voce 5. Prima l'ugello si ferma a 25 mm e chiede **Togli la sonda**, anche se l'hai già tolta: controlla e tocca ✓. Poi si apre da sola la schermata con i tasti **−** e **+**.
 
 1. Metti un foglio di carta normale tra ugello e piano.
 2. **−** abbassa l'ugello, **+** lo alza (ogni tocco circa 0,01 mm). Muovi la carta mentre regoli: deve **frenare leggermente**, senza strapparsi.
@@ -64,14 +64,14 @@ Il primo layer si può correggere anche durante la stampa, da *Regola*, poi *Tar
 
 ## Tarature manuali
 
-I valori cambiano subito ma solo in memoria: per tenerli usa **7 Salva impostazioni**; **8 Annulla modifiche** ricarica gli ultimi salvati.
+I valori cambiano subito ma solo in memoria: per tenerli usa **7 Salva impostazioni**; **8 Annulla modifiche** ricarica gli ultimi salvati. Salva anche prima di usare *4 Altezza ugello*: se lì tocchi *Annulla*, le modifiche non salvate si perdono.
 
 | Voce | Cosa fa |
 | --- | --- |
 | **1 Delta: parametri** | altezza H, finecorsa Ex/Ey/Ez, raggio, angoli torri Tx/Ty/Tz, braccio. La mesh resta: dopo una correzione grande rifai *4 Mesh (G29)*. |
 | **2 Mesh: modifica punti** | chiede *Sonda tolta?*, fa l'homing e apre la mappa: scegli un punto, l'ugello ci va e regoli l'altezza con la carta. Porta sempre l'ugello a contatto prima di confermare: un punto confermato senza regolarlo viene salvato 0,2 mm più alto. |
 | **3 Mesh: salva** | salva la mesh modificata nello slot 0 e le impostazioni. Se non c'è una mesh valida caricata (per esempio dopo `M502`) non salva e lo dice. |
-| **4 Altezza ugello -/+** | chiede *Sonda tolta?*, homing, ugello al centro su Z0, poi la stessa schermata −/+ della prova della carta (senza scaldare il piano). |
+| **4 Altezza ugello -/+** | chiede *Sonda tolta?*, homing, si ferma a 25 mm e chiede *Togli la sonda*, ugello al centro su Z0, poi la stessa schermata −/+ della prova della carta (senza scaldare il piano). |
 | **5 PID: valori** | Kp, Ki, Kd di ugello e piano. |
 | **6 E-steps** | passi/mm dell'estrusore (vedi *3. Passi estrusore* sotto). |
 | **7 Salva impostazioni** | `M500`. |
@@ -96,7 +96,7 @@ Se è stato inviato `M502` (impostazioni di fabbrica) e poi `M500`:
 
 1. spegni e riaccendi la stampante;
 2. ricalibra il touch: *Tarature automatiche → 8 Calibra touch* oppure `M995`;
-3. fai **2 Flusso completo** prima di stampare. Non usare *1 Flusso rapido*: la vecchia mesh resta in memoria e verrebbe riusata, anche se era stata misurata con altri valori.
+3. fai **2 Flusso completo** prima di stampare. *1 Flusso rapido* e *3 Delta* non partono finché non c'è una mesh nuova (*Nessuna mesh: fai prima 4 Mesh*). La vecchia mesh però resta in memoria e il G-code iniziale di Cura (`G29 L0`) la ricarica, anche se era stata misurata con altri valori.
 
 ## Tarature per una stampa ottimale
 
