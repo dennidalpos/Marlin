@@ -143,8 +143,8 @@ ugello e piano, `G33`, mesh, altezza ugello). La variante `4tmc` non è mai stat
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
-Sulla stampante è installata la build del 26/12, `7bec321ab5`, riallineata a Marlin del 24/12. La
-variante `4tmc` è solo compilata. Il 26/12 sono state provate le interruzioni delle
+Sulla stampante è installata la build del 27/12 `74f9e71374`, con la EEPROM riportata ai predefiniti: prima di
+stampare serve *2 Flusso completo*. La variante `4tmc` è solo compilata. Il 26/12, con `7bec321ab5`, sono state provate le interruzioni delle
 procedure, sempre con mesh e valori salvati rimasti invariati: *Annulla* sul prompt; *Interrompi taratura*
 durante il riscaldamento del piano (*5 Altezza ugello*), durante *6 PID ugello*, *4 Mesh*, *3 Delta* e i
 3 punti di *1 Flusso rapido* (si fermano al punto in corso; dopo una `G29` la stampante rifà l'home, quindi
@@ -159,13 +159,16 @@ senza icona di Stop durante la stampa. Dal 26/12 anche: tasti *Riprendi stampa* 
 la pausa, `M524` che interrompe una procedura, `M876` ignorato durante una procedura e nessun prompt dopo
 un'interruzione.
 
-La build del 27/12 (`74f9e71374`, `4tmc` `e28005cb8d`, riallineata a Marlin dello stesso giorno) è compilata ma **non ancora installata né provata**. Aggiunge:
+La build del 27/12 da installare (`e2b727e52f`, `4tmc` `a0e0864a6c`, riallineata a Marlin dello stesso giorno) è compilata ma **non ancora installata né provata**. Aggiunge:
 `M112` immediato durante un PID, fine della stampa se la SD viene tolta in qualsiasi momento della pausa, della ripresa o di un `M600`,
 seconda conferma *Togli la sonda* a 25 mm (voci 5, 9 e manuali 2 e 4), *1 Flusso rapido* e *3 Delta* bloccati
 senza una mesh in uso (dopo `M502` rimandano a *2 Flusso completo*), tasto *Riscalda* in pausa a ugello spento,
 *2 Mesh: modifica punti* bloccata senza una mesh in uso, *3 Delta* bloccata se la mesh nello slot 0 non è valida, pausa di una
 stampa via USB che resta valida se si inserisce e si toglie una SD, *Resume* dell'host (`M876`) ignorato se arriva prima che la
-pausa sia partita (poi va ripetuto). Da Marlin arrivano una correzione all'avvio della microSD, i movimenti di sola Z o solo estrusore non più
+pausa sia partita (poi va ripetuto). Rispetto a `74f9e71374` aggiunge: arresto di una stampa anche durante `M109` e `M190`, senza aspettare la
+temperatura; interruzione che non si perde se la SD viene rimessa e tolta di nuovo; `M524` che chiude subito una stampa via
+USB in pausa; riscaldatori spenti se si arresta dal menu una stampa via USB durante un `M600`; spurgo completo anche tenendo il
+dito su *Riprendi stampa*; rifiuto di una mesh salvata con altezze assurde (oltre 10 mm). Da Marlin arrivano una correzione all'avvio della microSD, i movimenti di sola Z o solo estrusore non più
 spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra descrivono questa build.
 
 Limiti noti di questa build, letti nel codice:
