@@ -71,9 +71,9 @@ schermata mostra due tasti, **Riprendi stampa** e **Arresta stampa** (con confer
 fa nulla (opzione del fork `PAUSE_STOP_BUTTON`). Dopo 45 secondi l'ugello si spegne e il primo tasto
 diventa **Riscalda**: a temperatura raggiunta torna *Riprendi stampa* e serve un secondo tocco. Se la SD viene
 tolta durante la pausa, anche mentre la testa si parcheggia, la stampa finisce e i riscaldatori si spengono.
-*Arresta stampa* in pausa chiude nello stesso modo anche una stampa via USB: i comandi già ricevuti dal PC vengono
-scartati e la stampante fa un homing XY. Fuori dalla pausa, con una stampa via USB il tasto avvisa solo il programma sul
-PC: se non reagisce, invia `M524`.
+*Arresta stampa* chiude nello stesso modo anche una stampa via USB, in pausa o no: riscaldatori spenti, comandi già
+ricevuti dal PC scartati e homing XY. Un comando lungo in corso (`G28`, `G29`) finisce prima. Il programma sul PC viene
+avvisato: se ignora l'avviso e continua a inviare comandi, la stampante li esegue, quindi fermalo anche lì.
 
 **Tarature automatiche:** procedure guidate e numerate che vanno avanti da sole fino alla fine.
 
@@ -147,9 +147,10 @@ ugello e piano, `G33`, mesh, altezza ugello). La variante `4tmc` non è mai stat
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
-La build più recente è `b40083e96b` (`4tmc` `f01be3d85c`) del 27/12, solo compilata e non ancora installata. Rispetto a
-`5fb3ea143b` ignora `M108` da host sui messaggi che chiedono di togliere la sonda e, quando si arresta in pausa o in `M600` una
-stampa via USB, scarta i comandi già ricevuti: prima un `M109` o `M190` in coda poteva riaccendere un riscaldatore.
+La build più recente è `330d9bdeab` (`4tmc` `8c95de08f7`) del 27/12, solo compilata e non ancora installata. Rispetto a
+`5fb3ea143b` ignora `M108` da host sui messaggi che chiedono di togliere la sonda, e *Arresta stampa* ferma davvero anche una
+stampa via USB: prima, fuori dalla pausa, avvisava solo il PC, e in pausa o in `M600` un `M109` o `M190` in coda poteva
+riaccendere un riscaldatore.
 
 Sulla stampante è installata la build del 27/12 `5fb3ea143b`, con la EEPROM riportata ai predefiniti: prima di
 stampare serve *2 Flusso completo*. La variante `4tmc` è solo compilata. Il 26/12, con `7bec321ab5`, sono state provate le interruzioni delle
@@ -178,7 +179,7 @@ temperatura; interruzione che non si perde se la SD viene rimessa e tolta di nuo
 USB in pausa; riscaldatori spenti e nessuna ripresa se si arresta dal menu una stampa via USB in qualsiasi momento della
 pausa o di un `M600`; attesa del piano prima di una `G29` interrotta quando si arresta la stampa; spurgo completo anche tenendo il
 dito su *Riprendi stampa*; rifiuto di una mesh salvata con altezze assurde (oltre 10 mm). Da Marlin arrivano una correzione all'avvio della microSD, i movimenti di sola Z o solo estrusore non più
-spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra descrivono la build `b40083e96b`.
+spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra descrivono la build `330d9bdeab`.
 
 Limiti noti delle due build, letti nel codice:
 
