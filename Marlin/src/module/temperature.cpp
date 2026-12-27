@@ -74,6 +74,10 @@
   #include "../libs/nozzle.h"
 #endif
 
+#if ENABLED(PAUSE_STOP_BUTTON)
+  #include "../feature/pause.h"
+#endif
+
 #if HAS_CUTTER
   #include "../feature/spindle_laser.h"
 #endif
@@ -5369,6 +5373,11 @@ void Temperature::isr() {
 
         marlin.idle();
         gcode.reset_stepper_timeout(); // Keep steppers powered
+
+        #if ENABLED(PAUSE_STOP_BUTTON)
+          // Media removed in a pause or M600: don't wait, so the print can end and turn off the heaters
+          if (sd_print_gone()) marlin.heatup_done();
+        #endif
 
         const celsius_float_t temp = heater.celsius;
 

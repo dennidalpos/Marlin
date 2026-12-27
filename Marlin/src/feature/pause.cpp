@@ -150,7 +150,7 @@ static xyze_pos_t resume_position;
   // The paused SD print is over: stopped, or its media was removed. Removal clears the pause counter,
   // so it counts even if media is back in. A closed file is not enough: it is also closed when it was
   // read to the end and its last commands are still queued.
-  static bool sd_print_gone() {
+  bool sd_print_gone() {
     return sd_print_paused && (card.flag.abort_sd_printing || !card.isMounted() || !paused_for_filament_change);
   }
 
