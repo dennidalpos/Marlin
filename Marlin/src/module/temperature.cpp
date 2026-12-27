@@ -272,6 +272,7 @@
   bool q5_prompt_open();                // M1852.cpp
   bool q5_wizard_running();             // menu_q5_calibration.cpp
   void q5_abort_wizard();
+  bool q5_abort_pending();
 #endif
 
 #if ANY(TEMP_SENSOR_0_IS_THERMISTOR, TEMP_SENSOR_1_IS_THERMISTOR, TEMP_SENSOR_2_IS_THERMISTOR, TEMP_SENSOR_3_IS_THERMISTOR, \
@@ -5375,9 +5376,11 @@ void Temperature::isr() {
         gcode.reset_stepper_timeout(); // Keep steppers powered
 
         #if ENABLED(PAUSE_STOP_BUTTON)
-          // Media removed in a pause or M600: don't wait, so the print can end and turn off the heaters
-          if (sd_print_gone()) marlin.heatup_done();
+          // Print stopped or media removed: don't wait, so the main loop can end it and turn off the heaters
+          if (card.flag.abort_sd_printing || sd_print_gone()) marlin.heatup_done();
         #endif
+        // FLSUN Q5 fork: a wizard stopped just before this wait (e.g., in the first move of G26)
+        if (TERN0(Q5_CALIBRATION_MENU, q5_abort_pending())) marlin.heatup_done();
 
         const celsius_float_t temp = heater.celsius;
 

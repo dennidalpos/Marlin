@@ -842,7 +842,7 @@ void CardReader::release() {
   // Card removed while printing? Abort!
   if (isStillPrinting())
     abortFilePrintSoon();
-  else
+  else if (!flag.abort_sd_printing)   // An abort may still wait for a long command to end. Leave it to the main loop.
     endFilePrintNow();
 
   flag.mounted = false;

@@ -147,11 +147,12 @@ static xyze_pos_t resume_position;
 
   bool sd_print_paused; // = false
 
-  // The paused SD print is over: stopped, or its media was removed. Removal clears the pause counter,
-  // so it counts even if media is back in. A closed file is not enough: it is also closed when it was
-  // read to the end and its last commands are still queued.
+  // The paused print is over: stopped (M524 also stops a host print), or an SD print lost its media.
+  // Removal clears the pause counter, so it counts even if media is back in. A closed file is not
+  // enough: it is also closed when it was read to the end and its last commands are still queued.
   bool sd_print_gone() {
-    return sd_print_paused && (card.flag.abort_sd_printing || !card.isMounted() || !paused_for_filament_change);
+    if (card.flag.abort_sd_printing) return sd_print_paused || paused_for_filament_change;
+    return sd_print_paused && (!card.isMounted() || !paused_for_filament_change);
   }
 
   // The print is over: heaters off, and no nozzle left timed out, or the next print could not heat it
@@ -167,9 +168,17 @@ static xyze_pos_t resume_position;
       queue.injected_commands_P = nullptr;
   }
 
-  // End the paused SD print instead of resuming it
-  static void end_sd_print() {
+  // Stop the paused print. Without an open file ui.abort_print() drops an abort from M524.
+  // Keep it, so the main loop still clears the queue and homes.
+  static void stop_paused_print() {
+    const bool aborting = card.flag.abort_sd_printing;
     ui.abort_print();
+    if (aborting) card.flag.abort_sd_printing = true;
+  }
+
+  // End the paused print instead of resuming it
+  static void end_sd_print() {
+    stop_paused_print();
     finish_stopped_print();
   }
 
@@ -669,7 +678,7 @@ void show_continue_prompt(const bool is_reload) {
   static void pause_prompt_task() {
     if (sd_print_gone()) {                      // Don't wait for a touch, in a filament change either
       pause_prompt_stop = true;
-      ui.abort_print();
+      stop_paused_print();
     }
     else if (pause_prompt_open && ui.on_status_screen()) // Keep the prompt up
       ui.pause_show_message(PAUSE_MESSAGE_WAITING);
@@ -721,7 +730,7 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
 
     #if ENABLED(PAUSE_STOP_BUTTON)
       pause_prompt_task();
-      if (pause_prompt_stop) break;
+      if (pause_prompt_stop || !paused_for_filament_change) break;  // Stopped from the prompt or the menu
     #endif
 
     #if ENABLED(FILAMENT_CHANGE_RESUME_ON_INSERT)
@@ -762,7 +771,7 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
 
       #if ENABLED(PAUSE_STOP_BUTTON)
         for (marlin.wait_start(); marlin.wait_for_user; marlin.idle_no_sleep()) pause_prompt_task(); // Wait for a button or M108
-        if (pause_prompt_stop) break;                   // Don't reheat
+        if (pause_prompt_stop || !paused_for_filament_change) break;  // Don't reheat
         if (!pause_prompt_open) while (ui.button_pressed()) safe_delay(50); // As in wait_for_user_response
       #else
         TERN_(HAS_RESUME_CONTINUE, marlin.wait_for_user_response(0, true)); // Wait for LCD click or M108
@@ -803,7 +812,11 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
   TERN_(DUAL_X_CARRIAGE, motion.set_extruder_duplication(saved_ext_dup_mode, saved_ext));
 
   #if ENABLED(PAUSE_STOP_BUTTON)
-    if (pause_prompt_stop) finish_stopped_print();
+    // A host print can also be stopped from the menu during M600. resume_print() ends an SD print.
+    if (pause_prompt_stop || !(paused_for_filament_change || pause_prompt_open || sd_print_paused)) {
+      if (!pause_prompt_stop) ui.return_to_status();
+      finish_stopped_print();
+    }
     if (pause_prompt_open && !paused_for_filament_change) {
       // resume_print() will do nothing, so close the prompt and leave no nozzle timed out
       if (!pause_prompt_stop) ui.return_to_status();
