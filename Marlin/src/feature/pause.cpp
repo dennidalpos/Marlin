@@ -145,7 +145,7 @@ static xyze_pos_t resume_position;
 
 #if ENABLED(PAUSE_STOP_BUTTON)
 
-  static bool sd_print_paused; // = false     // An SD print was paused, and has not resumed or ended yet
+  bool sd_print_paused; // = false
 
   // The paused SD print is over: stopped, or its media was removed. Removal clears the pause counter,
   // so it counts even if media is back in. A closed file is not enough: it is also closed when it was
@@ -158,6 +158,7 @@ static xyze_pos_t resume_position;
   static void finish_stopped_print() {
     IF_DISABLED(SD_ABORT_NO_COOLDOWN, thermalManager.disable_all_heaters());
     HOTEND_LOOP() thermalManager.reset_hotend_idle_timer(e);
+    paused_for_filament_change = 0;       // ui.abort_print() leaves it alone if it stops a Q5 script instead
     // Let the main loop finish even if the file is closed
     if (sd_print_paused) card.flag.abort_sd_printing = true;
     sd_print_paused = false;

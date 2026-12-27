@@ -924,7 +924,10 @@ void CardReader::startOrResumeFilePrinting() {
 // Run tasks upon finishing or aborting a file print.
 //
 void CardReader::endFilePrintNow(TERN_(SD_RESORT, const bool re_sort/*=false*/)) {
-  TERN_(ADVANCED_PAUSE_FEATURE, paused_for_filament_change = 0);
+  #if ENABLED(ADVANCED_PAUSE_FEATURE)
+    // A paused host print doesn't use the media, so leave its pause alone
+    if (TERN1(PAUSE_STOP_BUTTON, sd_print_paused)) paused_for_filament_change = 0;
+  #endif
   TERN_(DWIN_CREALITY_LCD, hmiFlag.print_finish = flag.sdprinting);
   flag.abort_sd_printing = false;
   if (isFileOpen()) myfile.close();

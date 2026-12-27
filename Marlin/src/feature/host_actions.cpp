@@ -210,8 +210,10 @@ void HostUI::action(FSTR_P const fstr, const bool eol) {
       case PROMPT_PAUSE_RESUME:
         #if ALL(ADVANCED_PAUSE_FEATURE, HAS_MEDIA)
           extern const char M24_STR[];
-          // FLSUN Q5 fork: M24 would replace the rest of a running wizard
-          if (!TERN0(Q5_CALIBRATION_MENU, q5_wizard_running())) queue.inject_P(M24_STR);
+          // FLSUN Q5 fork: M24 would replace the rest of a running wizard,
+          // or the "M25 P" from ui.pause_print() if the pause hasn't started yet
+          if (!TERN0(Q5_CALIBRATION_MENU, q5_wizard_running()) && TERN1(PARK_HEAD_ON_PAUSE, !marlin.printingIsActive()))
+            queue.inject_P(M24_STR);
         #endif
         break;
       case PROMPT_INFO:
