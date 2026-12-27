@@ -414,6 +414,15 @@ void Marlin::startOrResumeJob() {
 #if HAS_MEDIA
 
   inline void abortSDPrinting() {
+    #if ENABLED(PAUSE_STOP_BUTTON)
+      // Drop a pause from ui.pause_print() that is still waiting to run. With no print left
+      // to pause it would park and wait for a touch.
+      if (queue.injected_commands_P && !strncmp_P("M25 P", queue.injected_commands_P, 5)) {
+        queue.injected_commands_P = nullptr;
+        ui.abort_print(); // Close the "parking" message
+      }
+    #endif
+
     IF_DISABLED(NO_SD_AUTOSTART, card.autofile_cancel());
     card.abortFilePrintNow(TERN_(SD_RESORT, true));
 

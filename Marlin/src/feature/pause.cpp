@@ -462,6 +462,11 @@ bool unload_filament(
  */
 uint8_t paused_for_filament_change = 0;
 
+#if ENABLED(PAUSE_STOP_BUTTON)
+  // An SD print was paused. Media removal clears paused_for_filament_change, even while parking.
+  static bool sd_print_paused; // = false
+#endif
+
 bool pause_print(
   const float     retract,
   const xyz_pos_t &park_point,
@@ -494,6 +499,7 @@ bool pause_print(
       card.pauseSDPrint();
       ++paused_for_filament_change; // Indicate SD pause also
     }
+    TERN_(PAUSE_STOP_BUTTON, sd_print_paused = was_sd_printing);
   #endif
 
   print_job_timer.pause();
@@ -629,7 +635,8 @@ void show_continue_prompt(const bool is_reload) {
     if (!pause_prompt_open) return;
     // Media removed or M524: the print is over. A closed file is not enough: it is also closed
     // when it was read to the end and its last commands are still queued.
-    if (sd_paused && (card.flag.abort_sd_printing || !card.isMounted())) {
+    // Media removed while parking may be back in already, but its removal canceled the pause.
+    if (sd_paused && (card.flag.abort_sd_printing || !card.isMounted() || !paused_for_filament_change)) {
       pause_prompt_stop = true;
       ui.abort_print();
     }
@@ -646,7 +653,7 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
   bool nozzle_timed_out = false;
 
   #if ENABLED(PAUSE_STOP_BUTTON)
-    const bool sd_paused = paused_for_filament_change > 1;
+    const bool sd_paused = sd_print_paused;
     pause_prompt_open = !is_reload;
     pause_prompt_stop = false;
   #endif
