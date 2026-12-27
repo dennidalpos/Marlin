@@ -89,8 +89,8 @@ avvisato: se ignora l'avviso e continua a inviare comandi, la stampante li esegu
   lì è il normale arresto di Marlin, che spegne tutto e fa un homing. `M876` viene ignorato.
 - La riga di stato mostra il passo, per esempio `2/3 Mesh 3 punti`.
 - Per fermare una procedura in corso: menu principale → **Interrompi taratura** (in cima).
-  Riscaldamenti e PID si fermano subito, `G33` e `G29` al punto in corso, `G26` (test
-  primo layer) all'elemento in corso, poi l'ugello sale a 50 mm. Anche i 3 punti del *Flusso rapido*
+  Riscaldamenti e PID si fermano subito, `G33` e `G29` al punto in corso, il test
+  primo layer in circa un secondo, poi l'ugello sale a 50 mm. Anche i 3 punti del *Flusso rapido*
   (`G29 J`) si fermano al punto in corso, senza inclinare la mesh. Finisce prima solo un homing
   (`G28`), che dura poco. Mentre una procedura è in corso
   *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra che sostituirebbe quella in corso.
@@ -110,7 +110,7 @@ avvisato: se ignora l'avviso e continua a inviare comandi, la stampante li esegu
 | 5 Altezza ugello | piano a 60 °C, home, seconda conferma a 25 mm, prova della carta | 2-3 min |
 | 6 PID ugello / 7 PID piano | `M303 … U1`, poi `M500`. Se fallisce non salva e compare *PID fallito: non salvato* | 5-10 min |
 | 8 Calibra touch | `M995`, 4 crocette | 1 min |
-| 9 Test primo layer | senza sonda e con PLA: home, seconda conferma a 25 mm, ugello parcheggiato al bordo (X0 Y-95 Z5) dove scalda (piano 60 °C, ugello 210 °C) e spurga 10 mm, poi `G26` dal centro su tutti i punti della mesh con retrazione 3 mm (bowden). *Interrompi taratura* ferma il disegno (toccare lo schermo non basta) | ~15 min (stima) |
+| 9 Test primo layer | senza sonda e con PLA: home, seconda conferma a 25 mm, scalda a 25 mm sopra il bordo davanti (piano 60 °C, ugello 210 °C), spurga e disegna un solo strato (`M1853`): un doppio bordo e 9 quadrati pieni uniti da linee, con flusso, velocità e retrazione del profilo Cura. Non parte senza una mesh in uso. *Interrompi taratura* ferma il disegno (toccare lo schermo non basta) | ~15 min (stima) |
 
 **Tarature manuali:** una voce per taratura; i valori cambiano in RAM finché non li salvi.
 
@@ -147,8 +147,9 @@ ugello e piano, `G33`, mesh, altezza ugello). La variante `4tmc` non è mai stat
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
-La build più recente è `330d9bdeab` (`4tmc` `8c95de08f7`) del 27/12, installata la sera stessa ma con le novità non ancora provate. Rispetto a
-`5fb3ea143b` ignora `M108` da host sui messaggi che chiedono di togliere la sonda, e *Arresta stampa* ferma davvero anche una
+La build più recente è `38b4be73de` (`4tmc` `bc11b67654`) del 27/12, solo compilata e non ancora installata: ha un nuovo
+disegno in *9 Test primo layer*. Sulla stampante c'è `330d9bdeab`, della stessa sera, con le novità non ancora provate. Entrambe, rispetto a
+`5fb3ea143b`, ignorano `M108` da host sui messaggi che chiedono di togliere la sonda, e *Arresta stampa* ferma davvero anche una
 stampa via USB: prima, fuori dalla pausa, avvisava solo il PC, e in pausa o in `M600` un `M109` o `M190` in coda poteva
 riaccendere un riscaldatore.
 
@@ -159,8 +160,8 @@ durante il riscaldamento del piano (*5 Altezza ugello*), durante *6 PID ugello*,
 3 punti di *1 Flusso rapido* (si fermano al punto in corso; dopo una `G29` la stampante rifà l'home, quindi
 *Taratura annullata* arriva dopo circa 20 secondi); `M524` da host all'inizio di *5 Altezza ugello*.
 Restano da provare: *9 Test primo layer*, pausa e arresto di una stampa (da SD e via USB), `M600`, `M112`
-durante un PID, `M108`, `M876` e `M524` nelle altre fasi, *2 Flusso completo* con il nuovo ordine. La build contiene: arresto di `G26`, `G29` e
-`G33` senza aspettare la fine, ugello a 50 mm dopo l'arresto di `G26`, *PID fallito: non salvato* e
+durante un PID, `M108`, `M876` e `M524` nelle altre fasi, *2 Flusso completo* con il nuovo ordine. La build contiene: arresto di `G29` e
+`G33` senza aspettare la fine, ugello a 50 mm dopo l'arresto del test primo layer, *PID fallito: non salvato* e
 controllo della mesh nel flusso rapido, PID del piano prima di quello dell'ugello nel *Flusso completo* e ugello
 raffreddato a 50 °C prima di *Monta la sonda*,
 `G29 J` che si ferma al punto in corso, `M108` da host che vale come *Continua* e schermata principale
@@ -179,7 +180,7 @@ temperatura; interruzione che non si perde se la SD viene rimessa e tolta di nuo
 USB in pausa; riscaldatori spenti e nessuna ripresa se si arresta dal menu una stampa via USB in qualsiasi momento della
 pausa o di un `M600`; attesa del piano prima di una `G29` interrotta quando si arresta la stampa; spurgo completo anche tenendo il
 dito su *Riprendi stampa*; rifiuto di una mesh salvata con altezze assurde (oltre 10 mm). Da Marlin arrivano una correzione all'avvio della microSD, i movimenti di sola Z o solo estrusore non più
-spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra descrivono la build `330d9bdeab`.
+spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra descrivono la build `38b4be73de`.
 
 Limiti noti delle due build, letti nel codice:
 
@@ -191,9 +192,10 @@ Limiti noti delle due build, letti nel codice:
 - Dopo `M502` il G-code iniziale dei profili Cura (`G29 L0`) ricarica comunque la vecchia mesh: non stampare prima di
   aver rifatto la taratura con *2 Flusso completo*.
 
-La voce *9 Test primo layer* (dalla build `587cb40824`, spurgo al bordo e retrazione 3 mm) non è ancora
-stata provata sulla stampante: la versione precedente (`G26` subito dopo l'home, senza spurgo e con
-retrazione 1 mm) colava dall'alto e lasciava fili tra i cerchi.
+Il disegno della voce *9 Test primo layer* è nuovo dalla build `38b4be73de` e non è ancora stato provato sulla
+stampante. Riproduce un test fatto con Cura che è venuto bene. Prima usava `G26`: provato il 27/12, è arrivato alla
+fine ma con un brutto primo layer. Con i valori predefiniti `G26` mette circa 2,2 volte il filamento di Cura per ogni
+mm di linea. Nella build `G26` è disattivato (`G26_MESH_VALIDATION`).
 
 Nella variante `4tmc` Linear Advance è disattivato: il TMC2208 standalone dell'estrusore lavora
 in stealthChop e potrebbe perdere passi. Nella variante di serie è attivo con K = 0, quindi senza

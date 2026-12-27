@@ -353,7 +353,7 @@ def render(folder, branch):
    ferma il timer e ricarica gli ultimi valori salvati (`M501`). Resta quello che la procedura ha già salvato: il PID
    prima di *Monta la sonda* (flusso 2), geometria e mesh prima dell'ultimo *Togli la sonda* (flussi 1-4).
    Per fermare una procedura in corso: menu principale → *Interrompi taratura*. Geometria
-   (`G33`) e mesh (`G29`) si fermano al punto in corso, il test primo layer all'elemento in corso, poi l'ugello sale a 50 mm.
+   (`G33`) e mesh (`G29`) si fermano al punto in corso, il test primo layer in circa un secondo, poi l'ugello sale a 50 mm.
    Anche i 3 punti del *Flusso rapido* (`G29 J`) si fermano al punto in corso, senza inclinare la mesh. Finisce
    prima solo un homing (`G28`), che dura poco.
    Durante una procedura *Funzioni Q5* e *Pausa* sono nascosti.
@@ -366,8 +366,8 @@ def render(folder, branch):
      mesh UBL completa (`G29 P1`, `G29 P3`) nello slot 0 con fade 10 mm, `M500`, poi altezza ugello.
    - Singole: *3 Delta (G33)* (poi altezza ugello), *4 Mesh (G29)*, *5 Altezza ugello*, *6 PID ugello*, *7 PID piano*,
      *8 Calibra touch*. Ognuna salva da sola. *3 Delta* parte solo se nello slot 0 c'è una mesh valida e in uso.
-   - *9 Test primo layer* (sonda tolta, PLA caricato): scalda e spurga al bordo, poi disegna un solo strato di cerchi e
-     linee dal centro (`G26`). Non cambia né salva niente. Si ferma con *Interrompi taratura*, non toccando lo schermo.
+   - *9 Test primo layer* (sonda tolta, PLA caricato, mesh in uso): scalda, spurga davanti e disegna un solo strato con un
+     doppio bordo e 9 quadrati pieni uniti da linee (`M1853`). Non cambia né salva niente. Si ferma con *Interrompi taratura*, non toccando lo schermo.
    - Se una misura fallisce compare **Sondaggio fallito: annullato** con tre bip: il resto viene saltato, piano e
      ugello si spengono e le misure non vengono salvate. Controlla che la sonda sia agganciata e collegata e riprova.
      Se fallisce un PID compare **PID fallito: non salvato** e restano i valori di prima.
