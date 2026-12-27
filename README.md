@@ -147,14 +147,13 @@ ugello e piano, `G33`, mesh, altezza ugello). La variante `4tmc` non è mai stat
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
-La build più recente è `38b4be73de` (`4tmc` `bc11b67654`) del 27/12, solo compilata e non ancora installata: ha un nuovo
-disegno in *9 Test primo layer*. Sulla stampante c'è `330d9bdeab`, della stessa sera, con le novità non ancora provate. Entrambe, rispetto a
-`5fb3ea143b`, ignorano `M108` da host sui messaggi che chiedono di togliere la sonda, e *Arresta stampa* ferma davvero anche una
+La build più recente è `38b4be73de` (`4tmc` `bc11b67654`) del 27/12, installata la sera stessa ma con le novità non
+ancora provate. Ha un nuovo disegno in *9 Test primo layer* e, rispetto a `5fb3ea143b`, ignora `M108` da host sui messaggi che chiedono di togliere la sonda, e *Arresta stampa* ferma davvero anche una
 stampa via USB: prima, fuori dalla pausa, avvisava solo il PC, e in pausa o in `M600` un `M109` o `M190` in coda poteva
 riaccendere un riscaldatore.
 
 Sulla stampante, dopo il ripristino della EEPROM del 26/12, ci sono di nuovo PID, geometria, mesh e altezza ugello
-tarati, riletti dopo il flash. La variante `4tmc` è solo compilata. Il 26/12, con `7bec321ab5`, sono state provate le interruzioni delle
+tarati, rimasti identici con l'ultimo flash. La variante `4tmc` è solo compilata. Il 26/12, con `7bec321ab5`, sono state provate le interruzioni delle
 procedure, sempre con mesh e valori salvati rimasti invariati: *Annulla* sul prompt; *Interrompi taratura*
 durante il riscaldamento del piano (*5 Altezza ugello*), durante *6 PID ugello*, *4 Mesh*, *3 Delta* e i
 3 punti di *1 Flusso rapido* (si fermano al punto in corso; dopo una `G29` la stampante rifà l'home, quindi
