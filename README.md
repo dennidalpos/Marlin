@@ -15,7 +15,7 @@ per tenere il fork aggiornato.
 | `fork-tools` | questo README, workflow e script (branch predefinito) | — |
 
 I branch delle stampanti sono pensati come una pila: ognuno contiene solo i propri commit sopra
-la base. Dal 24/12/2026 la pila è allineata: `flsun-q5-4tmc-colorui` è `flsun-q5-colorui` più un solo
+la base. La pila è allineata a Marlin del 27/12/2026 (`850e3ebec1`): `flsun-q5-4tmc-colorui` è `flsun-q5-colorui` più un solo
 commit con le 3 righe di configurazione del quarto driver. Le modifiche comuni si fanno su
 `flsun-q5-colorui`, poi si riporta quel commit sopra la nuova base (`sync_fork.py --rebase`).
 
@@ -159,13 +159,14 @@ senza icona di Stop durante la stampa. Dal 26/12 anche: tasti *Riprendi stampa* 
 la pausa, `M524` che interrompe una procedura, `M876` ignorato durante una procedura e nessun prompt dopo
 un'interruzione.
 
-La build del 27/12 (`a751be6bce`, `4tmc` `2248360068`) è compilata ma **non ancora installata né provata**. Aggiunge:
+La build del 27/12 (`74f9e71374`, `4tmc` `e28005cb8d`, riallineata a Marlin dello stesso giorno) è compilata ma **non ancora installata né provata**. Aggiunge:
 `M112` immediato durante un PID, fine della stampa se la SD viene tolta in qualsiasi momento della pausa, della ripresa o di un `M600`,
 seconda conferma *Togli la sonda* a 25 mm (voci 5, 9 e manuali 2 e 4), *1 Flusso rapido* e *3 Delta* bloccati
 senza una mesh in uso (dopo `M502` rimandano a *2 Flusso completo*), tasto *Riscalda* in pausa a ugello spento,
 *2 Mesh: modifica punti* bloccata senza una mesh in uso, *3 Delta* bloccata se la mesh nello slot 0 non è valida, pausa di una
 stampa via USB che resta valida se si inserisce e si toglie una SD, *Resume* dell'host (`M876`) ignorato se arriva prima che la
-pausa sia partita (poi va ripetuto). Le istruzioni qui sopra descrivono questa build.
+pausa sia partita (poi va ripetuto). Da Marlin arrivano una correzione all'avvio della microSD, i movimenti di sola Z o solo estrusore non più
+spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra descrivono questa build.
 
 Limiti noti di questa build, letti nel codice:
 
