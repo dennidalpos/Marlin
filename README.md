@@ -101,7 +101,7 @@ tolta durante la pausa, anche mentre la testa si parcheggia, la stampa finisce e
 | --- | --- | --- |
 | 1 Flusso rapido | `G33 P1`, mesh dello slot 0 riallineata con 3 punti (`G29 J`), altezza ugello. Parte solo se nello slot 0 c'è una mesh valida e in uso | ~5 min |
 | 2 Flusso completo | PID piano (60 °C) e ugello (210 °C, ventola accesa), ugello raffreddato a 50 °C prima di montare la sonda, `G33`, mesh UBL completa, altezza ugello | ~35 min |
-| 3 Delta (G33) | `G33 P1` + `G33`, mesh salvata ricaricata, altezza ugello. Parte solo con una mesh in uso | ~20 min |
+| 3 Delta (G33) | `G33 P1` + `G33`, mesh salvata ricaricata, altezza ugello. Parte solo se nello slot 0 c'è una mesh valida e in uso | ~20 min |
 | 4 Mesh (G29) | mesh UBL completa nello slot 0, fade 10 mm | ~10 min |
 | 5 Altezza ugello | piano a 60 °C, home, seconda conferma a 25 mm, prova della carta | 2-3 min |
 | 6 PID ugello / 7 PID piano | `M303 … U1`, poi `M500`. Se fallisce non salva e compare *PID fallito: non salvato* | 5-10 min |
@@ -113,7 +113,7 @@ tolta durante la pausa, anche mentre la testa si parcheggia, la stampa finisce e
 | Voce | Cosa fa |
 | --- | --- |
 | 1 Delta: parametri | H, Ex/Ey/Ez, raggio, angoli torri, braccio. La mesh resta: dopo una correzione grande rifai *4 Mesh* |
-| 2 Mesh: modifica punti | chiede *Sonda tolta?*, home, *Togli la sonda* a 25 mm, mappa dei punti con regolazione a carta (`G29 P4`). Porta sempre l'ugello a contatto con la carta prima di confermare: un punto confermato senza regolarlo viene salvato 0,2 mm più alto. Dalla mappa si torna alla schermata principale: poi salva con *3 Mesh: salva*. Fallo prima di rientrare nella voce: *Annulla* a 25 mm e *Interrompi taratura* ricaricano i valori salvati, e le modifiche non salvate (mesh, delta, PID, E-steps) si perdono |
+| 2 Mesh: modifica punti | parte solo con una mesh in uso. Chiede *Sonda tolta?*, home, *Togli la sonda* a 25 mm, mappa dei punti con regolazione a carta (`G29 P4`). Porta sempre l'ugello a contatto con la carta prima di confermare: un punto confermato senza regolarlo viene salvato 0,2 mm più alto. Dalla mappa si torna alla schermata principale: poi salva con *3 Mesh: salva*. Fallo prima di rientrare nella voce: *Annulla* a 25 mm e *Interrompi taratura* ricaricano i valori salvati, e le modifiche non salvate (mesh, delta, PID, E-steps) si perdono |
 | 3 Mesh: salva | `G29 S0` e `M500`, solo se è caricata una mesh valida |
 | 4 Altezza ugello -/+ | chiede *Sonda tolta?*, home, *Togli la sonda* a 25 mm, ugello a Z0 al centro, schermata −/+ |
 | 5 PID: valori | Kp, Ki, Kd di ugello e piano |
@@ -159,20 +159,17 @@ senza icona di Stop durante la stampa. Dal 26/12 anche: tasti *Riprendi stampa* 
 la pausa, `M524` che interrompe una procedura, `M876` ignorato durante una procedura e nessun prompt dopo
 un'interruzione.
 
-La build del 27/12 (`04a17578e8`, `4tmc` `42d92a1870`) è compilata ma **non ancora installata né provata**. Aggiunge:
+La build del 27/12 (`a751be6bce`, `4tmc` `2248360068`) è compilata ma **non ancora installata né provata**. Aggiunge:
 `M112` immediato durante un PID, fine della stampa se la SD viene tolta in qualsiasi momento della pausa, della ripresa o di un `M600`,
 seconda conferma *Togli la sonda* a 25 mm (voci 5, 9 e manuali 2 e 4), *1 Flusso rapido* e *3 Delta* bloccati
-senza una mesh in uso (dopo `M502` rimandano a *2 Flusso completo*), tasto *Riscalda* in pausa a ugello spento. Le istruzioni qui sopra descrivono questa build.
+senza una mesh in uso (dopo `M502` rimandano a *2 Flusso completo*), tasto *Riscalda* in pausa a ugello spento,
+*2 Mesh: modifica punti* bloccata senza una mesh in uso, *3 Delta* bloccata se la mesh nello slot 0 non è valida, pausa di una
+stampa via USB che resta valida se si inserisce e si toglie una SD, *Resume* dell'host (`M876`) ignorato se arriva prima che la
+pausa sia partita (poi va ripetuto). Le istruzioni qui sopra descrivono questa build.
 
 Limiti noti di questa build, letti nel codice:
 
-- Senza una mesh in uso (per esempio dopo `M502`) *Tarature manuali → 2 Mesh: modifica punti* si apre lo stesso, ma
-  *3 Mesh: salva* poi rifiuta e le correzioni si perdono: fai prima *2 Flusso completo*.
-- *3 Delta* controlla che uno slot mesh sia in uso, non che la mesh nello slot 0 sia valida, come fa *1 Flusso rapido*.
 - Se la SD viene tolta durante un `M600`, la stampa si chiude quando finisce il movimento in corso (fino a circa 30 secondi).
-- In una stampa via USB in pausa non inserire e togliere una SD: *Riprendi stampa* non riporterebbe la testa in posizione,
-  e dopo un `M600` l'ugello potrebbe non scaldare più fino al riavvio. Se l'host risponde *Resume* (`M876`) prima
-  che la pausa parta, la pausa si perde.
 - Dopo `M502` il G-code iniziale dei profili Cura (`G29 L0`) ricarica comunque la vecchia mesh: non stampare prima di
   aver rifatto la taratura con *2 Flusso completo*.
 

@@ -365,7 +365,7 @@ def render(folder, branch):
      (60 °C) e ugello (210 °C, ventola accesa) con `M303 U1`, ugello raffreddato a 50 °C, poi monta la sonda: `G33 P1`, `G33`,
      mesh UBL completa (`G29 P1`, `G29 P3`) nello slot 0 con fade 10 mm, `M500`, poi altezza ugello.
    - Singole: *3 Delta (G33)* (poi altezza ugello), *4 Mesh (G29)*, *5 Altezza ugello*, *6 PID ugello*, *7 PID piano*,
-     *8 Calibra touch*. Ognuna salva da sola. *3 Delta* parte solo con una mesh in uso.
+     *8 Calibra touch*. Ognuna salva da sola. *3 Delta* parte solo se nello slot 0 c'è una mesh valida e in uso.
    - *9 Test primo layer* (sonda tolta, PLA caricato): scalda e spurga al bordo, poi disegna un solo strato di cerchi e
      linee dal centro (`G26`). Non cambia né salva niente. Si ferma con *Interrompi taratura*, non toccando lo schermo.
    - Se una misura fallisce compare **Sondaggio fallito: annullato** con tre bip: il resto viene saltato, piano e
@@ -381,7 +381,7 @@ def render(folder, branch):
    il piano; *No* rimette l'altezza di prima, sale e spegne il piano. A mano: *{menu} → Tarature manuali → 4 Altezza ugello -/+*.
    - *{menu} → Tarature manuali*: i valori cambiano in RAM; *7 Salva impostazioni* li salva, *8 Annulla modifiche*
      ricarica quelli salvati. *1 Delta: parametri* tiene la mesh: dopo una correzione grande rifai *4 Mesh*.
-     *2 Mesh: modifica punti* (sonda tolta, richiesta di nuovo a 25 mm) corregge i singoli punti con la carta (porta sempre l'ugello a
+     *2 Mesh: modifica punti* (solo con una mesh in uso; sonda tolta, richiesta di nuovo a 25 mm) corregge i singoli punti con la carta (porta sempre l'ugello a
      contatto prima di confermare, altrimenti il punto viene salvato 0,2 mm più alto), poi *3 Mesh: salva*."""
   elif auto_cal:
     cal_steps = f"""2. Calibrazione dal menu *{menu}* (guida breve: `QUICKCONFIG.md` in questa cartella):
