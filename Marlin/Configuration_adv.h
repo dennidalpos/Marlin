@@ -4598,7 +4598,7 @@
   #define _Q5_PID_BED    "M303 E-1 S60 C8 U1\n"
 
   // 1. Quick (~5 min): center height (G33 P1), saved mesh re-tilted with 3 points (G29 J), nozzle height.
-  //    Only starts with a valid mesh in slot 0.
+  //    Only starts with a valid mesh in slot 0, in use (not after M502).
   #define Q5_AUTO_1_DESC "1 Flusso rapido"
   #define Q5_AUTO_1_GCODE "M1852 Rapida: monta la sonda\nM190 S60\nM117 1/3 Altezza delta\nM420 S0\nG28\nG33 P1\nG28\nM117 2/3 Mesh 3 punti\nG29 L0\nM420 S1\nG29 J\nG29 S0\nG29 A\nG29 F10\nM500\n" _Q5_NOZZLE_STEP("3/3")
 
@@ -4608,6 +4608,7 @@
   #define Q5_AUTO_2_GCODE "M1852 Completa: togli la sonda\nG28\nM117 1/5 PID piano\n" _Q5_PID_BED "M117 2/5 PID ugello\n" _Q5_PID_HOTEND "M500\nM140 S60\nM106 S255\nM109 R50\nM107\nM104 S0\nM190 S60\nM1852 Monta la sonda\nM117 3/5 Delta G33\nM420 S0\nG28\nG33 P1\nG33\nM117 4/5 Mesh G29\n" _Q5_MESH _Q5_NOZZLE_STEP("5/5")
 
   // 3. Delta only: center height and full delta calibration, saved mesh reloaded, nozzle height.
+  //    Only starts with a mesh in use (not after M502).
   #define Q5_AUTO_3_DESC "3 Delta (G33)"
   #define Q5_AUTO_3_GCODE "M1852 Delta: monta la sonda\nM190 S60\nM117 1/2 Delta G33\nM420 S0\nG28\nG33 P1\nG33\nG28\nG29 L0\nG29 A\nG29 F10\nM500\n" _Q5_NOZZLE_STEP("2/2")
 

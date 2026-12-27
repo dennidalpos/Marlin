@@ -88,6 +88,18 @@ static void q5_run(FSTR_P const fgcode) {
   ui.return_to_status();
 }
 
+static void q5_no_mesh() {
+  ui.set_status(F("Nessuna mesh: fai prima 4 Mesh"));
+  ui.return_to_status();
+}
+
+// Flows that reload the mesh in slot 0 (G29 L0) only start with a mesh slot in use. After M502
+// none is, but slot 0 still holds the old mesh, measured with other settings.
+static void q5_run_with_mesh(FSTR_P const fgcode) {
+  if (bedlevel.storage_slot < 0) return q5_no_mesh();
+  q5_run(fgcode);
+}
+
 #if defined(Q5_AUTO_1_DESC) && defined(Q5_AUTO_1_GCODE)
   // The quick flow re-tilts the mesh saved in slot 0 (G29 J) and saves it again: without a
   // valid one it would save a plane from 3 points. Check the slot, not the mesh in use.
@@ -95,11 +107,8 @@ static void q5_run(FSTR_P const fgcode) {
     bed_mesh_t saved;
     GRID_LOOP(x, y) saved[x][y] = NAN;    // Stays invalid if the slot can't be read
     settings.load_mesh(0, &saved);
-    GRID_LOOP(x, y) if (isnan(saved[x][y])) {
-      ui.set_status(F("Nessuna mesh: fai prima 4 Mesh"));
-      return ui.return_to_status();
-    }
-    q5_run(F(Q5_AUTO_1_GCODE));
+    GRID_LOOP(x, y) if (isnan(saved[x][y])) return q5_no_mesh();
+    q5_run_with_mesh(F(Q5_AUTO_1_GCODE));
   }
 #endif
 
@@ -146,7 +155,7 @@ static void menu_q5_auto() {
     Q5_AUTO_ITEM(2);
   #endif
   #if defined(Q5_AUTO_3_DESC) && defined(Q5_AUTO_3_GCODE)
-    Q5_AUTO_ITEM(3);
+    ACTION_ITEM_F(F(Q5_AUTO_3_DESC), []{ q5_run_with_mesh(F(Q5_AUTO_3_GCODE)); });
   #endif
   #if defined(Q5_AUTO_4_DESC) && defined(Q5_AUTO_4_GCODE)
     Q5_AUTO_ITEM(4);
