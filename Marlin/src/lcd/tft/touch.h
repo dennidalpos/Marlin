@@ -124,6 +124,7 @@ class Touch {
       }
       return false;
     }
+    static bool is_held() { return hold_timer.enabled(); }  // Started by a touch, cancelled on release
     static void disable() { enabled = false; }
     static void enable() { enabled = true; }
     #if HAS_DISPLAY_SLEEP

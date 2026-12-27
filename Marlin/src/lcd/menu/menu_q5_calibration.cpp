@@ -103,13 +103,13 @@ static void q5_run_with_mesh(FSTR_P const fgcode) {
 #if (defined(Q5_AUTO_1_DESC) && defined(Q5_AUTO_1_GCODE)) || (defined(Q5_AUTO_3_DESC) && defined(Q5_AUTO_3_GCODE))
   // Flows that reload the mesh in slot 0 (G29 L0) also need a valid one there. The quick flow
   // re-tilts it (G29 J) and saves it again: without one it would save a plane from 3 points.
-  // Check the slot, not the mesh in use.
+  // Check the slot, not the mesh in use. Slots have no checksum, so also refuse absurd heights.
   static void q5_run_with_saved_mesh(FSTR_P const fgcode) {
     bed_mesh_t saved;
     GRID_LOOP(x, y) saved[x][y] = NAN;    // Stays invalid if the slot can't be read
     settings.load_mesh(0, &saved);
     if (bedlevel.storage_slot >= 0)       // With no slot in use q5_run_with_mesh() shows its own message
-      GRID_LOOP(x, y) if (isnan(saved[x][y])) return q5_no_mesh(F("Nessuna mesh: fai prima 4 Mesh"));
+      GRID_LOOP(x, y) if (!(ABS(saved[x][y]) < 10.0f)) return q5_no_mesh(F("Nessuna mesh: fai prima 4 Mesh"));
     q5_run_with_mesh(fgcode);
   }
 #endif

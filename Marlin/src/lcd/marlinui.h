@@ -934,6 +934,10 @@ public:
 
   static bool button_pressed() { return hw_button_pressed() || TERN0(TOUCH_SCREEN, touch_pressed()); }
 
+  #if ENABLED(TOUCH_SCREEN)
+    static bool touch_held();   // A finger is on the screen, as of the last idle()
+  #endif
+
   #if ENABLED(TOUCH_SCREEN_CALIBRATION)
     static void touch_calibration_screen();
   #endif

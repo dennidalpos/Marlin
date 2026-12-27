@@ -504,4 +504,8 @@ bool MarlinUI::touch_pressed() {
   return touch.is_clicked();
 }
 
+bool MarlinUI::touch_held() {
+  return touch.is_held();
+}
+
 #endif // TOUCH_SCREEN

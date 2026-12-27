@@ -331,6 +331,11 @@ bool load_filament(
 
     TERN_(EXTENSIBLE_UI, ExtUI::onUserConfirmRequired(GET_TEXT_F(MSG_FILAMENT_CHANGE_PURGE)));
     TERN_(HOST_PROMPT_SUPPORT, hostui.continue_prompt(GET_TEXT_F(MSG_FILAMENT_CHANGE_PURGE)));
+    #if ALL(PAUSE_STOP_BUTTON, TOUCH_SCREEN)
+      // A finger still on "Resume" would count as a click and cut the purge short
+      const MTimeout24 release_timer(5000);
+      while (ui.touch_held() && release_timer.pending() && !sd_print_gone()) marlin.idle_no_sleep();
+    #endif
     marlin.wait_start(); // A click or M108 breaks the purge_length loop
     for (float purge_count = purge_length; purge_count > 0 && marlin.wait_for_user && !sd_print_gone(); --purge_count)
       motion.unscaled_e_move(1, ADVANCED_PAUSE_PURGE_FEEDRATE);
