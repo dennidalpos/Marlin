@@ -90,7 +90,7 @@ tolta durante la pausa, anche mentre la testa si parcheggia, la stampa finisce e
   (`G29 J`) si fermano al punto in corso, senza inclinare la mesh. Finisce prima solo un homing
   (`G28`), che dura poco. Mentre una procedura è in corso
   *Funzioni Q5* e *Pausa* sono nascosti, così non se ne avvia un'altra che sostituirebbe quella in corso.
-- Prima di abbassare l'ugello, le voci 5 e 9 e la voce manuale 4 si fermano a 25 mm e chiedono di nuovo
+- Prima di abbassare l'ugello, le voci 5 e 9 e le voci manuali 2 e 4 si fermano a 25 mm e chiedono di nuovo
   *Togli la sonda*: un tocco sulla riga sbagliata e un solo *Continua* non schiacciano la sonda.
 - `M112` (arresto di emergenza) da host agisce subito anche durante un PID (`M303`).
 - I flussi 1, 2, 3 e la voce 5 finiscono con *Togli la sonda*, l'ugello a Z0 al centro e la
@@ -113,7 +113,7 @@ tolta durante la pausa, anche mentre la testa si parcheggia, la stampa finisce e
 | Voce | Cosa fa |
 | --- | --- |
 | 1 Delta: parametri | H, Ex/Ey/Ez, raggio, angoli torri, braccio. La mesh resta: dopo una correzione grande rifai *4 Mesh* |
-| 2 Mesh: modifica punti | chiede *Sonda tolta?*, home, mappa dei punti con regolazione a carta (`G29 P4`). Porta sempre l'ugello a contatto con la carta prima di confermare: un punto confermato senza regolarlo viene salvato 0,2 mm più alto |
+| 2 Mesh: modifica punti | chiede *Sonda tolta?*, home, *Togli la sonda* a 25 mm, mappa dei punti con regolazione a carta (`G29 P4`). Porta sempre l'ugello a contatto con la carta prima di confermare: un punto confermato senza regolarlo viene salvato 0,2 mm più alto. Dalla mappa si torna alla schermata principale: poi salva con *3 Mesh: salva*. Fallo prima di rientrare nella voce: *Annulla* a 25 mm e *Interrompi taratura* ricaricano i valori salvati, e le modifiche non salvate (mesh, delta, PID, E-steps) si perdono |
 | 3 Mesh: salva | `G29 S0` e `M500`, solo se è caricata una mesh valida |
 | 4 Altezza ugello -/+ | chiede *Sonda tolta?*, home, *Togli la sonda* a 25 mm, ugello a Z0 al centro, schermata −/+ |
 | 5 PID: valori | Kp, Ki, Kd di ugello e piano |
@@ -159,22 +159,19 @@ senza icona di Stop durante la stampa. Dal 26/12 anche: tasti *Riprendi stampa* 
 la pausa, `M524` che interrompe una procedura, `M876` ignorato durante una procedura e nessun prompt dopo
 un'interruzione.
 
-La build del 27/12 (`3e2c2d1c58`, `4tmc` `89dde20f00`) è compilata ma **non ancora installata né provata**. Aggiunge:
+La build del 27/12 (`04a17578e8`, `4tmc` `42d92a1870`) è compilata ma **non ancora installata né provata**. Aggiunge:
 `M112` immediato durante un PID, fine della stampa se la SD viene tolta in qualsiasi momento della pausa, della ripresa o di un `M600`,
-seconda conferma *Togli la sonda* a 25 mm (voci 5, 9 e manuale 4), *1 Flusso rapido* e *3 Delta* bloccati
-senza una mesh in uso, tasto *Riscalda* in pausa a ugello spento. Le istruzioni qui sopra descrivono questa build.
+seconda conferma *Togli la sonda* a 25 mm (voci 5, 9 e manuali 2 e 4), *1 Flusso rapido* e *3 Delta* bloccati
+senza una mesh in uso (dopo `M502` rimandano a *2 Flusso completo*), tasto *Riscalda* in pausa a ugello spento. Le istruzioni qui sopra descrivono questa build.
 
 Limiti noti di questa build, letti nel codice:
 
-- *Tarature manuali → 2 Mesh: modifica punti* chiede una sola volta *Sonda tolta?*, senza la seconda conferma a 25 mm:
-  controlla che la sonda sia smontata prima di confermare.
 - Se la SD viene tolta durante un `M600`, la stampa si chiude quando finisce il movimento in corso (fino a circa 30 secondi).
-  Con `M600 R` e una temperatura più bassa finisce prima il raffreddamento: qualche minuto, con il piano acceso.
 - In una stampa via USB in pausa non inserire e togliere una SD: *Riprendi stampa* non riporterebbe la testa in posizione,
   e dopo un `M600` l'ugello potrebbe non scaldare più fino al riavvio. Se l'host risponde *Resume* (`M876`) prima
   che la pausa parta, la pausa si perde.
-- Dopo `M502`, *3 Delta* consiglia *4 Mesh*, ma va fatto *2 Flusso completo*. Il G-code iniziale dei profili Cura
-  (`G29 L0`) ricarica comunque la vecchia mesh: non stampare prima di aver rifatto la taratura.
+- Dopo `M502` il G-code iniziale dei profili Cura (`G29 L0`) ricarica comunque la vecchia mesh: non stampare prima di
+  aver rifatto la taratura con *2 Flusso completo*.
 
 La voce *9 Test primo layer* (dalla build `587cb40824`, spurgo al bordo e retrazione 3 mm) non è ancora
 stata provata sulla stampante: la versione precedente (`G26` subito dopo l'home, senza spurgo e con

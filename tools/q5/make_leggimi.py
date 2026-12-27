@@ -381,7 +381,7 @@ def render(folder, branch):
    il piano; *No* rimette l'altezza di prima, sale e spegne il piano. A mano: *{menu} → Tarature manuali → 4 Altezza ugello -/+*.
    - *{menu} → Tarature manuali*: i valori cambiano in RAM; *7 Salva impostazioni* li salva, *8 Annulla modifiche*
      ricarica quelli salvati. *1 Delta: parametri* tiene la mesh: dopo una correzione grande rifai *4 Mesh*.
-     *2 Mesh: modifica punti* (sonda tolta) corregge i singoli punti con la carta (porta sempre l'ugello a
+     *2 Mesh: modifica punti* (sonda tolta, richiesta di nuovo a 25 mm) corregge i singoli punti con la carta (porta sempre l'ugello a
      contatto prima di confermare, altrimenti il punto viene salvato 0,2 mm più alto), poi *3 Mesh: salva*."""
   elif auto_cal:
     cal_steps = f"""2. Calibrazione dal menu *{menu}* (guida breve: `QUICKCONFIG.md` in questa cartella):
