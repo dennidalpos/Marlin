@@ -159,8 +159,8 @@ senza icona di Stop durante la stampa. Dal 26/12 anche: tasti *Riprendi stampa* 
 la pausa, `M524` che interrompe una procedura, `M876` ignorato durante una procedura e nessun prompt dopo
 un'interruzione.
 
-La build del 27/12 (`0c1e64ae24`, `4tmc` `2e952c8eb2`) è compilata ma **non ancora installata né provata**. Aggiunge:
-`M112` immediato durante un PID, fine della stampa se la SD viene tolta mentre la testa si parcheggia,
+La build del 27/12 (`3e2c2d1c58`, `4tmc` `89dde20f00`) è compilata ma **non ancora installata né provata**. Aggiunge:
+`M112` immediato durante un PID, fine della stampa se la SD viene tolta in qualsiasi momento della pausa, della ripresa o di un `M600`,
 seconda conferma *Togli la sonda* a 25 mm (voci 5, 9 e manuale 4), *1 Flusso rapido* e *3 Delta* bloccati
 senza una mesh in uso, tasto *Riscalda* in pausa a ugello spento. Le istruzioni qui sopra descrivono questa build.
 
