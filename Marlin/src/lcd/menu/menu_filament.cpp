@@ -305,21 +305,21 @@ void lcd_pause_purge_message() {
 
 #if ENABLED(PAUSE_STOP_BUTTON)
 
-  void lcd_pause_prompt();
+  static bool pause_prompt_insert;          // The prompt waits for filament (M600), not to resume
+  static screenFunc_t pause_stop_origin;    // The screen to go back to
 
   static void lcd_pause_confirm_stop() {
     MenuItem_confirm::select_screen(
       GET_TEXT_F(MSG_BUTTON_STOP), GET_TEXT_F(MSG_BACK),
       []{ pause_prompt_stop = true; ui.abort_print(); },
-      []{ ui.goto_screen(lcd_pause_prompt); },
+      []{ ui.goto_screen(pause_stop_origin); },
       GET_TEXT_F(MSG_STOP_PRINT), (const char *)nullptr, F("?")
     );
   }
 
-  // A paused print is waiting: nozzle temperature, Resume and Stop buttons.
-  // The same screen stays up after the nozzle times out, with "Reheat" in place of "Resume".
-  // See wait_for_confirmation().
-  void lcd_pause_prompt() {
+  // A paused print or a filament change is waiting: nozzle temperature, a button to go on and Stop.
+  // While the nozzle heats there is only Stop.
+  static void _lcd_pause_prompt(const bool heating) {
     static celsius_t old_temp;
     static bool old_timeout;
     const celsius_t temp = thermalManager.wholeDegHotend(hotend_status_extruder);
@@ -327,21 +327,46 @@ void lcd_pause_purge_message() {
     if (ui.should_draw() || temp != old_temp || timeout != old_timeout) {
       old_temp = temp;
       old_timeout = timeout;
-      MenuItem_static::draw(0, timeout ? GET_TEXT_F(MSG_HEATER_TIMEOUT) : pause_header(), SS_DEFAULT|SS_INVERT);
+      FSTR_P const header = heating ? GET_TEXT_F(MSG_HEATING)
+                          : timeout ? GET_TEXT_F(MSG_HEATER_TIMEOUT)
+                          : pause_prompt_insert ? GET_TEXT_F(MSG_FILAMENT_CHANGE_HEADER_LOAD)
+                          : pause_header();
+      const char * const label = heating ? nullptr
+                               : timeout ? GET_TEXT(MSG_REHEAT)
+                               : pause_prompt_insert ? GET_TEXT(MSG_BUTTON_CONTINUE)
+                               : GET_TEXT(MSG_RESUME_PRINT);
+      MenuItem_static::draw(0, header, SS_DEFAULT|SS_INVERT);
       ui.draw_hotend_status(1, hotend_status_extruder);
-      ui.draw_pause_buttons(timeout, marlin.user_resume, []{ ui.goto_screen(lcd_pause_confirm_stop); });
+      ui.draw_pause_buttons(label, marlin.user_resume, []{
+        pause_stop_origin = ui.currentScreen;
+        ui.goto_screen(lcd_pause_confirm_stop);
+      });
     }
     ui.refresh(LCDVIEW_CALL_NO_REDRAW); // Keep calling, to follow the temperature
   }
 
+  // The same screen stays up after the nozzle times out, with "Reheat" in place of "Resume" or
+  // "Continue". See wait_for_confirmation().
+  void lcd_pause_prompt()         { _lcd_pause_prompt(false); }
+  void lcd_pause_heating_prompt() { _lcd_pause_prompt(true); }
+
 #endif
 
 FORCE_INLINE screenFunc_t ap_message_screen(const PauseMessage message) {
+  #if ENABLED(PAUSE_STOP_BUTTON)
+    // Offer to stop the print in the waits of a pause. Not in M701 and M702, with no print parked.
+    if (message == PAUSE_MESSAGE_WAITING || (message == PAUSE_MESSAGE_INSERT && pause_prompt_open)) {
+      pause_prompt_insert = message == PAUSE_MESSAGE_INSERT;
+      return lcd_pause_prompt;
+    }
+    if (message == PAUSE_MESSAGE_HEATING && pause_can_stop()) return lcd_pause_heating_prompt;
+  #endif
+
   switch (message) {
     case PAUSE_MESSAGE_PARKING:  return lcd_pause_parking_message;
     case PAUSE_MESSAGE_CHANGING: return lcd_pause_changing_message;
     case PAUSE_MESSAGE_UNLOAD:   return lcd_pause_unload_message;
-    case PAUSE_MESSAGE_WAITING:  return TERN(PAUSE_STOP_BUTTON, lcd_pause_prompt, lcd_pause_waiting_message);
+    case PAUSE_MESSAGE_WAITING:  return lcd_pause_waiting_message;
     case PAUSE_MESSAGE_INSERT:   return lcd_pause_insert_message;
     case PAUSE_MESSAGE_LOAD:     return lcd_pause_load_message;
     case PAUSE_MESSAGE_PURGE:    return lcd_pause_purge_message;

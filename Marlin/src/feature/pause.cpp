@@ -145,8 +145,12 @@ static xyze_pos_t resume_position;
 
 #if ENABLED(PAUSE_STOP_BUTTON)
 
-  bool sd_print_paused; // = false
+  bool pause_prompt_open, // = false
+       pause_prompt_stop, // = false
+       sd_print_paused;   // = false
   static bool print_parked; // = false. pause_print() began, and the print has not resumed or ended yet.
+
+  bool pause_can_stop() { return print_parked; }
 
   // A paused host print was stopped with ui.abort_print(), which clears the pause counter
   static bool host_print_stopped() { return print_parked && !sd_print_paused && !paused_for_filament_change; }
@@ -175,7 +179,7 @@ static xyze_pos_t resume_position;
 
   // Stop the paused print
   static void stop_paused_print() {
-    if (host_print_stopped()) {           // Already stopped, and the host knows
+    if (pause_prompt_stop || host_print_stopped()) { // Already stopped, and the host knows
       marlin.end_waiting();
       return ui.return_to_status();
     }
@@ -274,6 +278,7 @@ bool load_filament(
   }
 
   if (pause_for_user) {
+    TERN_(PAUSE_STOP_BUTTON, pause_prompt_open = show_lcd && print_parked); // Not for M701
     if (show_lcd) ui.pause_show_message(PAUSE_MESSAGE_INSERT, mode);
     SERIAL_ECHO_MSG(_PMSG(STR_FILAMENT_CHANGE_INSERT));
 
@@ -295,6 +300,7 @@ bool load_filament(
         marlin.user_resume();
       marlin.idle_no_sleep();
     }
+    TERN_(PAUSE_STOP_BUTTON, pause_prompt_open = false);
     if (sd_print_gone()) return false;
   }
 
@@ -535,7 +541,10 @@ bool pause_print(
   // Guard if the printer is already paused
   if (paused_for_filament_change) return false;
   ++paused_for_filament_change;
-  TERN_(PAUSE_STOP_BUTTON, print_parked = true);
+  #if ENABLED(PAUSE_STOP_BUTTON)
+    print_parked = true;
+    pause_prompt_stop = false;
+  #endif
 
   #if ENABLED(HOST_ACTION_COMMANDS)
     #ifdef ACTION_ON_PAUSED
@@ -683,17 +692,14 @@ void show_continue_prompt(const bool is_reload) {
 
 #if ENABLED(PAUSE_STOP_BUTTON)
 
-  bool pause_prompt_open, // = false
-       pause_prompt_stop; // = false
-
   // Look after the prompt while waiting
-  static void pause_prompt_task() {
-    if (sd_print_gone()) {                      // Don't wait for a touch, in a filament change either
-      pause_prompt_stop = true;
+  static void pause_prompt_task(const bool is_reload) {
+    if (sd_print_gone()) {                      // Don't wait for a touch
       stop_paused_print();
+      pause_prompt_stop = true;
     }
-    else if (pause_prompt_open && ui.on_status_screen()) // Keep the prompt up
-      ui.pause_show_message(PAUSE_MESSAGE_WAITING);
+    else if (ui.on_status_screen())             // Keep the prompt up
+      ui.pause_show_message(is_reload ? PAUSE_MESSAGE_INSERT : PAUSE_MESSAGE_WAITING);
   }
 
 #endif
@@ -702,12 +708,11 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
   DEBUG_SECTION(wfc, "wait_for_confirmation", true);
   DEBUG_ECHOLNPGM("... is_reload:", is_reload, " maxbeep:", max_beep_count DXC_SAY);
 
+  if (sd_print_gone()) return;  // Stopped while parking or unloading: no prompt, resume_print() ends the print
+
   bool nozzle_timed_out = false;
 
-  #if ENABLED(PAUSE_STOP_BUTTON)
-    pause_prompt_open = !is_reload;
-    pause_prompt_stop = false;
-  #endif
+  TERN_(PAUSE_STOP_BUTTON, pause_prompt_open = true);
 
   show_continue_prompt(is_reload);
 
@@ -741,7 +746,7 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
     impatient_beep(max_beep_count);
 
     #if ENABLED(PAUSE_STOP_BUTTON)
-      pause_prompt_task();
+      pause_prompt_task(is_reload);
       if (pause_prompt_stop) break;       // Stopped from the prompt, the menu or a host
     #endif
 
@@ -765,8 +770,7 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
     // Wait for the user to press the button to re-heat the nozzle, then
     // re-heat the nozzle, re-show the continue prompt, restart idle timers, start over
     if (nozzle_timed_out) {
-      if (!TERN0(PAUSE_STOP_BUTTON, pause_prompt_open)) // The Resume / Stop prompt shows the timeout itself
-        ui.pause_show_message(PAUSE_MESSAGE_HEAT);
+      IF_DISABLED(PAUSE_STOP_BUTTON, ui.pause_show_message(PAUSE_MESSAGE_HEAT)); // The prompt with the Stop button shows the timeout itself
       #if ENABLED(SOVOL_SV06_RTS)
         rts.updateTempE0();
         rts.gotoPage(ID_HeatNozzle_L, ID_HeatNozzle_D);
@@ -782,9 +786,8 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
       #endif
 
       #if ENABLED(PAUSE_STOP_BUTTON)
-        for (marlin.wait_start(); marlin.wait_for_user; marlin.idle_no_sleep()) pause_prompt_task(); // Wait for a button or M108
+        for (marlin.wait_start(); marlin.wait_for_user; marlin.idle_no_sleep()) pause_prompt_task(is_reload); // Wait for a button or M108
         if (pause_prompt_stop || sd_print_gone()) break;  // Don't reheat
-        if (!pause_prompt_open) while (ui.button_pressed()) safe_delay(50); // As in wait_for_user_response
       #else
         TERN_(HAS_RESUME_CONTINUE, marlin.wait_for_user_response(0, true)); // Wait for LCD click or M108
       #endif
@@ -798,6 +801,7 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
 
       // Wait for the heaters to reach the target temperatures
       ensure_safe_temperature(false);
+      if (sd_print_gone()) break; // Stopped while heating: keep the "aborted" messages
 
       // Show the prompt to continue
       show_continue_prompt(is_reload);
@@ -830,7 +834,7 @@ void wait_for_confirmation(const bool is_reload/*=false*/, const int8_t max_beep
       if (!pause_prompt_stop) ui.return_to_status();
       finish_stopped_print();
     }
-    if (pause_prompt_open && !paused_for_filament_change) {
+    if (!paused_for_filament_change) {
       // resume_print() will do nothing, so close the prompt and leave no nozzle timed out
       if (!pause_prompt_stop) ui.return_to_status();
       HOTEND_LOOP() thermalManager.reset_hotend_idle_timer(e);
@@ -912,6 +916,7 @@ void resume_print(
 
   if (targetTemp > 0) {
     thermalManager.setTargetHotend(targetTemp, motion.extruder);
+    TERN_(PAUSE_STOP_BUTTON, if (show_lcd) ui.pause_show_message(PAUSE_MESSAGE_HEATING)); // With the Stop button
     thermalManager.wait_for_hotend(motion.extruder, false);
   }
 
