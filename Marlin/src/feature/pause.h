@@ -85,9 +85,10 @@ typedef struct FilamentChangeSettings {
 extern uint8_t paused_for_filament_change;
 
 #if ENABLED(PAUSE_STOP_BUTTON)
-  extern bool pause_prompt_open,  // The Resume / Stop prompt is in use, so touches must reach its buttons
-              pause_prompt_stop,  // The print was stopped from the prompt
+  extern bool pause_prompt_open,  // A prompt with the Stop button waits for the user, so touches must reach its buttons
+              pause_prompt_stop,  // The print was stopped during this pause
               sd_print_paused;    // An SD print was paused, and has not resumed or ended yet
+  bool pause_can_stop();          // A print is parked, so a wait can offer to stop it
   bool sd_print_gone();           // The paused print is over (stopped or media removed): end any wait
 #endif
 

@@ -4654,7 +4654,8 @@
 #define HIDE_STATUS_STOP_BUTTON
 
 // FLSUN Q5 fork: "Resume Print" and "Stop Print" buttons on the TFT Color UI while a paused print
-// waits. After a nozzle timeout the first one reads "Reheat". Stop asks for confirmation.
+// waits. After a nozzle timeout the first one reads "Reheat", and while M600 waits for filament
+// "Continue". While the nozzle heats there is only "Stop Print". Stop asks for confirmation.
 // A touch elsewhere does nothing, instead of resuming the print.
 #define PAUSE_STOP_BUTTON
 

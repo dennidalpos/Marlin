@@ -632,7 +632,7 @@ public:
         static void draw_hotend_status(const uint8_t row, const uint8_t extruder);
       #endif
       #if ENABLED(PAUSE_STOP_BUTTON)
-        static void draw_pause_buttons(const bool timeout, const screenFunc_t onResume, const screenFunc_t onStop);
+        static void draw_pause_buttons(const char * const label, const screenFunc_t onContinue, const screenFunc_t onStop);
       #endif
 
       #if HAS_TOUCH_BUTTONS
