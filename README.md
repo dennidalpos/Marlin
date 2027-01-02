@@ -117,7 +117,7 @@ avvisato: se ignora l'avviso e continua a inviare comandi, la stampante li esegu
 | Voce | Cosa fa |
 | --- | --- |
 | 1 Delta: parametri | H, Ex/Ey/Ez, raggio, angoli torri, braccio. La mesh resta: dopo una correzione grande rifai *4 Mesh* |
-| 2 Mesh: modifica punti | parte solo con una mesh in uso. Chiede *Sonda tolta?*, home, *Togli la sonda* a 25 mm, mappa dei punti con regolazione a carta (`G29 P4`). Porta sempre l'ugello a contatto con la carta prima di confermare: un punto confermato senza regolarlo viene salvato 0,2 mm più alto. Dalla mappa si torna alla schermata principale: poi salva con *3 Mesh: salva*. Fallo prima di rientrare nella voce: *Annulla* a 25 mm e *Interrompi taratura* ricaricano i valori salvati, e le modifiche non salvate (mesh, delta, PID, E-steps) si perdono |
+| 2 Mesh: modifica punti | parte solo con una mesh in uso. Chiede *Sonda tolta?*, home, *Togli la sonda* a 25 mm, mappa dei punti con regolazione a carta (`G29 P4`). Porta sempre l'ugello a contatto con la carta prima di confermare: con la build `38b4be73de` un punto confermato senza regolarlo viene salvato 0,2 mm più alto, da `b87ff9c36e` resta invariato. Dalla mappa si torna alla schermata principale: poi salva con *3 Mesh: salva*. Fallo prima di rientrare nella voce: *Annulla* a 25 mm e *Interrompi taratura* ricaricano i valori salvati, e le modifiche non salvate (mesh, delta, PID, E-steps) si perdono |
 | 3 Mesh: salva | `G29 S0` e `M500`, solo se è caricata una mesh valida |
 | 4 Altezza ugello -/+ | chiede *Sonda tolta?*, home, *Togli la sonda* a 25 mm, ugello a Z0 al centro, schermata −/+ |
 | 5 PID: valori | Kp, Ki, Kd di ugello e piano |
@@ -126,8 +126,9 @@ avvisato: se ignora l'avviso e continua a inviare comandi, la stampante li esegu
 | 8 Annulla modifiche | `M501`, con conferma |
 
 Per non confondere, i menu standard che ripetono la calibrazione sono nascosti (opzione del fork
-`HIDE_STOCK_CALIBRATION_MENUS`): *Sonda e livella*, *Configurazione → Calibrazione delta* (dove un
-solo tocco avviava `G33` senza conferma) e *Configurazione → Impostazioni cinematica*. Da host
+`HIDE_STOCK_CALIBRATION_MENUS`): *Sonda e livella* e, in *Configurazione*, *Calibrazione delta* (dove un
+solo tocco avviava `G33` senza conferma) e *Impostazioni cinematica*. Dalla build `b87ff9c36e` Marlin divide
+*Configurazione* in categorie (movimento, temperatura, filamento e altre): le voci di sempre sono lì dentro. Da host
 `G33`, `G29`, `M851` e `M665` funzionano come sempre. Durante la stampa il babystep resta in *Regola*.
 
 Se i tocchi attivano la voce accanto a quella premuta, il touch non è calibrato: prima di usare il
@@ -147,7 +148,11 @@ ugello e piano, `G33`, mesh, altezza ugello). La variante `4tmc` non è mai stat
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
-La build più recente è `38b4be73de` (`4tmc` `bc11b67654`) del 27/12, installata la sera stessa ma con le novità non
+La build più recente è `b87ff9c36e` (`4tmc` `67238f7027`) del 2/1/2027: le stesse funzioni Q5 riallineate a Marlin
+`0aad136baf`. È compilata ma **non ancora installata né provata**. Il formato della EEPROM non cambia, ma prima del flash
+salva comunque l'output di `M503` e `M420 V`.
+
+Sulla stampante c'è `38b4be73de` (`4tmc` `bc11b67654`) del 27/12, con le novità non
 ancora provate. Ha un nuovo disegno in *9 Test primo layer* e, rispetto a `5fb3ea143b`, ignora `M108` da host sui messaggi che chiedono di togliere la sonda, e *Arresta stampa* ferma davvero anche una
 stampa via USB: prima, fuori dalla pausa, avvisava solo il PC, e in pausa o in `M600` un `M109` o `M190` in coda poteva
 riaccendere un riscaldatore.
@@ -179,13 +184,13 @@ temperatura; interruzione che non si perde se la SD viene rimessa e tolta di nuo
 USB in pausa; riscaldatori spenti e nessuna ripresa se si arresta dal menu una stampa via USB in qualsiasi momento della
 pausa o di un `M600`; attesa del piano prima di una `G29` interrotta quando si arresta la stampa; spurgo completo anche tenendo il
 dito su *Riprendi stampa*; rifiuto di una mesh salvata con altezze assurde (oltre 10 mm). Da Marlin arrivano una correzione all'avvio della microSD, i movimenti di sola Z o solo estrusore non più
-spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra descrivono la build `38b4be73de`.
+spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra valgono per `38b4be73de` e per `b87ff9c36e`, salvo dove è indicata una differenza.
 
-Limiti noti delle due build, letti nel codice:
+Limiti noti, letti nel codice e validi anche per `b87ff9c36e`:
 
 - Durante un `M600` non c'è un tasto per fermare la stampa: mentre aspetta il filamento, un tocco vale come *Continua*.
   Per fermarla invia `M524` da host oppure, se stampi da SD, togli la scheda. Il tasto manca anche mentre la testa si
-  parcheggia o l'ugello si riscalda.
+  parcheggia o l'ugello si riscalda. È previsto che arrivi con la prossima build.
 - Se fermi la stampa o togli la SD durante un `M600`, la stampa si chiude quando finisce il movimento in corso (fino a
   circa 30 secondi).
 - Dopo `M502` il G-code iniziale dei profili Cura (`G29 L0`) ricarica comunque la vecchia mesh: non stampare prima di

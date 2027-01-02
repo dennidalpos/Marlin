@@ -69,7 +69,7 @@ I valori cambiano subito ma solo in memoria: per tenerli usa **7 Salva impostazi
 | Voce | Cosa fa |
 | --- | --- |
 | **1 Delta: parametri** | altezza H, finecorsa Ex/Ey/Ez, raggio, angoli torri Tx/Ty/Tz, braccio. La mesh resta: dopo una correzione grande rifai *4 Mesh (G29)*. |
-| **2 Mesh: modifica punti** | serve una mesh in uso (altrimenti compare *Nessuna mesh: fai 2 Completo*). Chiede *Sonda tolta?*, fa l'homing, si ferma a 25 mm e chiede *Togli la sonda*, poi apre la mappa: scegli un punto, l'ugello ci va e regoli l'altezza con la carta. Porta sempre l'ugello a contatto prima di confermare: un punto confermato senza regolarlo viene salvato 0,2 mm più alto. Dalla mappa si torna alla schermata principale: rientra in *Tarature manuali* e salva con **3 Mesh: salva**. |
+| **2 Mesh: modifica punti** | serve una mesh in uso (altrimenti compare *Nessuna mesh: fai 2 Completo*). Chiede *Sonda tolta?*, fa l'homing, si ferma a 25 mm e chiede *Togli la sonda*, poi apre la mappa: scegli un punto, l'ugello ci va e regoli l'altezza con la carta. Porta sempre l'ugello a contatto prima di confermare: con la build `38b4be73de` un punto confermato senza regolarlo viene salvato 0,2 mm più alto, da `b87ff9c36e` resta invariato. Dalla mappa si torna alla schermata principale: rientra in *Tarature manuali* e salva con **3 Mesh: salva**. |
 | **3 Mesh: salva** | salva la mesh modificata nello slot 0 e le impostazioni. Se non c'è una mesh valida caricata (per esempio dopo `M502`) non salva e lo dice. |
 | **4 Altezza ugello -/+** | chiede *Sonda tolta?*, homing, si ferma a 25 mm e chiede *Togli la sonda*, ugello al centro su Z0, poi la stessa schermata −/+ della prova della carta (senza scaldare il piano). |
 | **5 PID: valori** | Kp, Ki, Kd di ugello e piano. |

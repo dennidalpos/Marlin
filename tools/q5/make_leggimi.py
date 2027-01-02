@@ -372,7 +372,7 @@ def render(folder, branch):
      ugello si spengono e le misure non vengono salvate. Controlla che la sonda sia agganciata e collegata e riprova.
      Se fallisce un PID compare **PID fallito: non salvato** e restano i valori di prima.
    - La sonda scende al massimo 5 mm oltre il punto atteso; senza sonda l'ugello resta comunque sopra il piano.
-   - I menu standard che ripetono la calibrazione (*Sonda e livella*, *Configurazione → Calibrazione delta* e
+   - I menu standard che ripetono la calibrazione (*Sonda e livella* e, in *Configurazione*, *Calibrazione delta* e
      *Impostazioni cinematica*) sono nascosti. Da host `G33`, `G29`, `M851` e `M665` funzionano come sempre.
 3. Altezza dell'ugello (primo layer): chiude i flussi 1, 2, 3 e la voce 5. L'effettore si ferma a 25 mm e chiede di
    togliere la sonda (sporge circa 19 mm sotto l'ugello), anche se la voce 5 lo aveva già chiesto; con ✓ l'ugello scende a Z0 al centro e si apre da sola la
@@ -381,8 +381,8 @@ def render(folder, branch):
    il piano; *No* rimette l'altezza di prima, sale e spegne il piano. A mano: *{menu} → Tarature manuali → 4 Altezza ugello -/+*.
    - *{menu} → Tarature manuali*: i valori cambiano in RAM; *7 Salva impostazioni* li salva, *8 Annulla modifiche*
      ricarica quelli salvati. *1 Delta: parametri* tiene la mesh: dopo una correzione grande rifai *4 Mesh*.
-     *2 Mesh: modifica punti* (solo con una mesh in uso; sonda tolta, richiesta di nuovo a 25 mm) corregge i singoli punti con la carta (porta sempre l'ugello a
-     contatto prima di confermare, altrimenti il punto viene salvato 0,2 mm più alto), poi *3 Mesh: salva*."""
+     *2 Mesh: modifica punti* (solo con una mesh in uso; sonda tolta, richiesta di nuovo a 25 mm) corregge i singoli punti con la carta (porta l'ugello a
+     contatto prima di confermare; un punto confermato senza regolarlo resta com'era), poi *3 Mesh: salva*."""
   elif auto_cal:
     cal_steps = f"""2. Calibrazione dal menu *{menu}* (guida breve: `QUICKCONFIG.md` in questa cartella):
    - **prima** aggancia la sonda stock sotto l'effettore (connettore inserito), **poi** conferma la voce.
