@@ -301,8 +301,9 @@ def render(folder, branch):
     notes.append("- **Stop di una stampa:** menu principale → *Arresta stampa*. La schermata principale non ha l'icona "
                  "di Stop, per evitare che un tocco fantasma annulli la stampa (al suo posto c'è l'icona SD in grigio). "
                  + ("In pausa la schermata mostra *Riprendi stampa* e *Arresta stampa* (con conferma); un tocco altrove "
-                    f"non fa nulla. Dopo {adv.get('PAUSE_PARK_NOZZLE_TIMEOUT', '45')} secondi l'ugello si spegne e gli stessi "
-                    "tasti restano disponibili: *Riprendi stampa* lo riscalda e poi chiede di nuovo."
+                    f"non fa nulla. Dopo {adv.get('PAUSE_PARK_NOZZLE_TIMEOUT', '45')} secondi l'ugello si spegne e il primo "
+                    "tasto diventa *Riscalda*: a temperatura raggiunta torna *Riprendi stampa*. *Arresta stampa* c'è anche "
+                    "mentre l'ugello si riscalda e, accanto a *Continua*, quando un `M600` aspetta il filamento."
                     if "PAUSE_STOP_BUTTON" in adv else
                     "In pausa qualsiasi tocco riprende la stampa: riprendi, poi arresta."))
   if "LIN_ADVANCE" in adv:

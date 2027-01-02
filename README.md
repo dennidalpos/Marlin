@@ -69,7 +69,9 @@ tocco fantasma annulli la stampa (opzione del fork `HIDE_STATUS_STOP_BUTTON`): a
 SD in grigio, non attiva. Per fermare la stampa: menu principale → **Arresta stampa**. In pausa la
 schermata mostra due tasti, **Riprendi stampa** e **Arresta stampa** (con conferma), e un tocco altrove non
 fa nulla (opzione del fork `PAUSE_STOP_BUTTON`). Dopo 45 secondi l'ugello si spegne e il primo tasto
-diventa **Riscalda**: a temperatura raggiunta torna *Riprendi stampa* e serve un secondo tocco. Se la SD viene
+diventa **Riscalda**: a temperatura raggiunta torna *Riprendi stampa* e serve un secondo tocco. Dalla build `152a8b027e`
+*Arresta stampa* c'è anche mentre l'ugello si riscalda e durante un cambio filamento (`M600`), che mentre aspetta il
+filamento mostra **Continua** e **Arresta stampa**: anche lì un tocco altrove non fa nulla. Se la SD viene
 tolta durante la pausa, anche mentre la testa si parcheggia, la stampa finisce e i riscaldatori si spengono.
 *Arresta stampa* chiude nello stesso modo anche una stampa via USB, in pausa o no: riscaldatori spenti, comandi già
 ricevuti dal PC scartati e homing XY. Un comando lungo in corso (`G28`, `G29`) finisce prima. Il programma sul PC viene
@@ -148,8 +150,8 @@ ugello e piano, `G33`, mesh, altezza ugello). La variante `4tmc` non è mai stat
 scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
 la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
-La build più recente è `b87ff9c36e` (`4tmc` `67238f7027`) del 2/1/2027: le stesse funzioni Q5 riallineate a Marlin
-`0aad136baf`. È compilata ma **non ancora installata né provata**. Il formato della EEPROM non cambia, ma prima del flash
+La build più recente è `152a8b027e` (`4tmc` `99ed59a3c7`) del 2/1/2027: le stesse funzioni Q5 riallineate a Marlin
+`0aad136baf`, più il tasto *Arresta stampa* durante un `M600` e mentre l'ugello si riscalda in pausa. È compilata ma **non ancora installata né provata**. Il formato della EEPROM non cambia, ma prima del flash
 salva comunque l'output di `M503` e `M420 V`.
 
 Sulla stampante c'è `38b4be73de` (`4tmc` `bc11b67654`) del 27/12, con le novità non
@@ -184,13 +186,15 @@ temperatura; interruzione che non si perde se la SD viene rimessa e tolta di nuo
 USB in pausa; riscaldatori spenti e nessuna ripresa se si arresta dal menu una stampa via USB in qualsiasi momento della
 pausa o di un `M600`; attesa del piano prima di una `G29` interrotta quando si arresta la stampa; spurgo completo anche tenendo il
 dito su *Riprendi stampa*; rifiuto di una mesh salvata con altezze assurde (oltre 10 mm). Da Marlin arrivano una correzione all'avvio della microSD, i movimenti di sola Z o solo estrusore non più
-spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra valgono per `38b4be73de` e per `b87ff9c36e`, salvo dove è indicata una differenza.
+spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra valgono per `38b4be73de` e per `152a8b027e`, salvo dove è indicata una differenza.
 
-Limiti noti, letti nel codice e validi anche per `b87ff9c36e`:
+Limiti noti, letti nel codice e validi anche per `152a8b027e`:
 
-- Durante un `M600` non c'è un tasto per fermare la stampa: mentre aspetta il filamento, un tocco vale come *Continua*.
-  Per fermarla invia `M524` da host oppure, se stampi da SD, togli la scheda. Il tasto manca anche mentre la testa si
-  parcheggia o l'ugello si riscalda. È previsto che arrivi con la prossima build.
+- Il tasto *Arresta stampa* manca mentre la testa si parcheggia e durante scarico, carico e spurgo del filamento. Con la
+  build `38b4be73de` manca per tutto l'`M600`, dove un tocco vale come *Continua*, e mentre l'ugello si riscalda. In questi
+  casi invia `M524` da host oppure, se stampi da SD, togli la scheda.
+- Se l'ugello arriva in temperatura mentre è aperta la conferma di *Arresta stampa*, la conferma si chiude: tocca di
+  nuovo il tasto.
 - Se fermi la stampa o togli la SD durante un `M600`, la stampa si chiude quando finisce il movimento in corso (fino a
   circa 30 secondi).
 - Dopo `M502` il G-code iniziale dei profili Cura (`G29 L0`) ricarica comunque la vecchia mesh: non stampare prima di
