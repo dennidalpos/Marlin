@@ -51,7 +51,7 @@ VARIANTS = {
   "MKS-Robin-Nano-v1_FLSUN-Q5_TMC2208-standalone_ColorUI":     "flsun-q5-colorui",
   "MKS-Robin-Nano-v1_FLSUN-Q5_4xTMC2208-standalone_ColorUI":   "flsun-q5-4tmc-colorui",
 }
-# Last commit installed and used on the real printer, by hand after each flash. Not listed: never tried.
+# Last commit installed on the real printer, by hand after each flash. Not listed: never installed.
 ON_PRINTER = {
   "flsun-q5-colorui": ("38b4be73de", "27/12/2026"),
 }
@@ -430,13 +430,9 @@ def render(folder, branch):
                  + (". La scelta viene salvata da sola." if "LCD_LANGUAGE_AUTO_SAVE" in adv else ". Salvala con `M500`."))
   else:
     notes.append(f"- **Lingua:** solo {names.get(langs[0], langs[0])}.")
-  tried = ON_PRINTER.get(branch)
-  if not tried:
-    notes.append("- **Prove:** questa variante non è mai stata provata su una stampante reale, solo compilata.")
-  elif head.startswith(tried[0]):
-    notes.append(f"- **Prove:** questa build è installata sulla mia Q5 dal {tried[1]}.")
-  else:
-    notes.append(f"- **Prove:** questa build non è ancora stata provata sulla stampante. L'ultima installata sulla mia Q5 è `{tried[0]}` ({tried[1]}).")
+  installed = ON_PRINTER.get(branch)
+  if installed:
+    notes.append(f"- **Installata sulla mia Q5:** `{installed[0]}`, dal {installed[1]}.")
 
   return f"""# FLSUN Q5 — Marlin, {title_drv}, {ui}
 

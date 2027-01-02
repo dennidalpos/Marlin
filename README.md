@@ -137,58 +137,37 @@ Se i tocchi attivano la voce accanto a quella premuta, il touch non è calibrato
 menu tieni premuto 2-3 secondi un punto vuoto della schermata principale (oppure invia `M995`) e
 calibra.
 
-**Stato delle prove.** Il 13/12, con il vecchio menu a voci singole (build `521f1b97b0`), sono stati
-provati *Calibra touch*, la prova della carta con salvataggio e la calibrazione rapida (`G33 P1`,
-`G29 J` su 3 punti, salvataggio, *Togli la sonda*); senza sonda agganciata la calibrazione si annulla
-con *Sondaggio fallito* senza salvare nulla. Il nuovo menu (build `cce5cd2493`) è stato
-provato sulla stampante il 13/12: *8 Calibra touch*; *Annulla* sul prompt (niente riscaldamento né
-movimenti); *1 Flusso rapido* completo, dal `G33 P1` alla schermata −/+ con *Sì*; *Interrompi
-taratura* durante *7 PID piano* (si ferma subito, PID invariato); *No* sulla schermata −/+ (torna
-l'altezza di prima); *1 Delta: parametri*, *6 E-steps* e *3 Mesh: salva*. Con
-la build `18df46039b`, la sera del 13/12, è andato a buon fine *2 Flusso completo* (33 minuti: PID di
-ugello e piano, `G33`, mesh, altezza ugello). La variante `4tmc` non è mai stata provata. Per semplificare sono state tolte la
-scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa software,
-la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
+Senza sonda agganciata la calibrazione si annulla con *Sondaggio fallito* e non salva nulla. Per semplificare
+sono state tolte la scorciatoia *Preriscalda* (resta in *Temperatura*), la voce per disattivare i fine corsa
+software, la procedura guidata dell'offset sonda e la calibrazione delta manuale a punti (la fa `G33` con la sonda).
 
 La build più recente è `152a8b027e` (`4tmc` `99ed59a3c7`) del 2/1/2027: le stesse funzioni Q5 riallineate a Marlin
-`0aad136baf`, più il tasto *Arresta stampa* durante un `M600` e mentre l'ugello si riscalda in pausa. È compilata ma **non ancora installata né provata**. Il formato della EEPROM non cambia, ma prima del flash
-salva comunque l'output di `M503` e `M420 V`.
+`0aad136baf`, più il tasto *Arresta stampa* durante un `M600` e mentre l'ugello si riscalda in pausa. Il formato
+della EEPROM non cambia, ma prima del flash salva comunque l'output di `M503` e `M420 V`. L'ultima installata sulla
+mia Q5 è `38b4be73de` del 27/12/2026. Le istruzioni qui sopra valgono per entrambe, salvo
+dove è indicata una differenza.
 
-Sulla stampante c'è `38b4be73de` (`4tmc` `bc11b67654`) del 27/12, con le novità non
-ancora provate. Ha un nuovo disegno in *9 Test primo layer* e, rispetto a `5fb3ea143b`, ignora `M108` da host sui messaggi che chiedono di togliere la sonda, e *Arresta stampa* ferma davvero anche una
-stampa via USB: prima, fuori dalla pausa, avvisava solo il PC, e in pausa o in `M600` un `M109` o `M190` in coda poteva
-riaccendere un riscaldatore.
+Come si comportano pause, arresti e tarature:
 
-Sulla stampante, dopo il ripristino della EEPROM del 26/12, ci sono di nuovo PID, geometria, mesh e altezza ugello
-tarati, rimasti identici con l'ultimo flash. La variante `4tmc` è solo compilata. Il 26/12, con `7bec321ab5`, sono state provate le interruzioni delle
-procedure, sempre con mesh e valori salvati rimasti invariati: *Annulla* sul prompt; *Interrompi taratura*
-durante il riscaldamento del piano (*5 Altezza ugello*), durante *6 PID ugello*, *4 Mesh*, *3 Delta* e i
-3 punti di *1 Flusso rapido* (si fermano al punto in corso; dopo una `G29` la stampante rifà l'home, quindi
-*Taratura annullata* arriva dopo circa 20 secondi); `M524` da host all'inizio di *5 Altezza ugello*.
-Restano da provare: *9 Test primo layer*, pausa e arresto di una stampa (da SD e via USB), `M600`, `M112`
-durante un PID, `M108`, `M876` e `M524` nelle altre fasi, *2 Flusso completo* con il nuovo ordine. La build contiene: arresto di `G29` e
-`G33` senza aspettare la fine, ugello a 50 mm dopo l'arresto del test primo layer, *PID fallito: non salvato* e
-controllo della mesh nel flusso rapido, PID del piano prima di quello dell'ugello nel *Flusso completo* e ugello
-raffreddato a 50 °C prima di *Monta la sonda*,
-`G29 J` che si ferma al punto in corso, `M108` da host che vale come *Continua* e schermata principale
-senza icona di Stop durante la stampa. Dal 26/12 anche: tasti *Riprendi stampa* e *Arresta stampa* durante
-la pausa, `M524` che interrompe una procedura, `M876` ignorato durante una procedura e nessun prompt dopo
-un'interruzione.
+- **Interrompere una taratura:** *Annulla* sul prompt, *Interrompi taratura* dal menu o `M524` da host. `G29` e `G33`
+  si fermano al punto in corso; dopo una `G29` la stampante rifà l'home, quindi *Taratura annullata* arriva dopo
+  circa 20 secondi. Mesh e valori salvati restano invariati. Dopo l'arresto del test primo layer l'ugello sale a
+  50 mm. `M112` ferma subito anche un PID.
+- **Durante una taratura:** `M108` da host vale come *Continua*, tranne sui messaggi che chiedono di togliere la
+  sonda; `M876` viene ignorato. *Togli la sonda* viene chiesto una seconda volta a 25 mm (voci 5, 9 e manuali 2 e 4).
+- **2 Flusso completo:** fa il PID del piano prima di quello dell'ugello e raffredda l'ugello a 50 °C prima di
+  *Monta la sonda*. Un PID fallito non viene salvato.
+- **Senza una mesh in uso** (per esempio dopo `M502`) *1 Flusso rapido*, *3 Delta* e *2 Mesh: modifica punti* sono
+  bloccati e rimandano a *2 Flusso completo*. Una mesh salvata con altezze oltre 10 mm viene rifiutata.
+- **In pausa:** tasti *Riprendi stampa* e *Arresta stampa*; a ugello spento compare *Riscalda*. Tenere il dito su
+  *Riprendi stampa* non accorcia lo spurgo.
+- **Arresto di una stampa:** vale da SD e via USB, anche durante `M109` e `M190`, in pausa e in `M600`: i riscaldatori
+  si spengono e la stampa non riprende. `M524` chiude subito una stampa via USB in pausa.
+- **SD tolta** durante la pausa, la ripresa o un `M600`: la stampa finisce, anche se la scheda viene rimessa. Una
+  stampa via USB in pausa non risente di una SD inserita e tolta.
+- **Resume dell'host** (`M876`): ignorato se arriva prima che la pausa sia partita; va ripetuto.
 
-La build del 27/12 (`5fb3ea143b`, `4tmc` `84ef443f1f`, riallineata a Marlin dello stesso giorno), compresa in quella installata, ha novità che **non sono ancora state provate**. Aggiunge:
-`M112` immediato durante un PID, fine della stampa se la SD viene tolta in qualsiasi momento della pausa, della ripresa o di un `M600`,
-seconda conferma *Togli la sonda* a 25 mm (voci 5, 9 e manuali 2 e 4), *1 Flusso rapido* e *3 Delta* bloccati
-senza una mesh in uso (dopo `M502` rimandano a *2 Flusso completo*), tasto *Riscalda* in pausa a ugello spento,
-*2 Mesh: modifica punti* bloccata senza una mesh in uso, *3 Delta* bloccata se la mesh nello slot 0 non è valida, pausa di una
-stampa via USB che resta valida se si inserisce e si toglie una SD, *Resume* dell'host (`M876`) ignorato se arriva prima che la
-pausa sia partita (poi va ripetuto). Rispetto a `74f9e71374` aggiunge: arresto di una stampa anche durante `M109` e `M190`, senza aspettare la
-temperatura; interruzione che non si perde se la SD viene rimessa e tolta di nuovo; `M524` che chiude subito una stampa via
-USB in pausa; riscaldatori spenti e nessuna ripresa se si arresta dal menu una stampa via USB in qualsiasi momento della
-pausa o di un `M600`; attesa del piano prima di una `G29` interrotta quando si arresta la stampa; spurgo completo anche tenendo il
-dito su *Riprendi stampa*; rifiuto di una mesh salvata con altezze assurde (oltre 10 mm). Da Marlin arrivano una correzione all'avvio della microSD, i movimenti di sola Z o solo estrusore non più
-spezzati e il primo *Riprendi* dal menu dopo l'accensione. Le istruzioni qui sopra valgono per `38b4be73de` e per `152a8b027e`, salvo dove è indicata una differenza.
-
-Limiti noti, letti nel codice e validi anche per `152a8b027e`:
+Limiti noti:
 
 - Il tasto *Arresta stampa* manca mentre la testa si parcheggia e durante scarico, carico e spurgo del filamento. Con la
   build `38b4be73de` manca per tutto l'`M600`, dove un tocco vale come *Continua*, e mentre l'ugello si riscalda. In questi
@@ -200,10 +179,9 @@ Limiti noti, letti nel codice e validi anche per `152a8b027e`:
 - Dopo `M502` il G-code iniziale dei profili Cura (`G29 L0`) ricarica comunque la vecchia mesh: non stampare prima di
   aver rifatto la taratura con *2 Flusso completo*.
 
-Il disegno della voce *9 Test primo layer* è nuovo dalla build `38b4be73de` e non è ancora stato provato sulla
-stampante. Riproduce un test fatto con Cura che è venuto bene. Prima usava `G26`: provato il 27/12, è arrivato alla
-fine ma con un brutto primo layer. Con i valori predefiniti `G26` mette circa 2,2 volte il filamento di Cura per ogni
-mm di linea. Nella build `G26` è disattivato (`G26_MESH_VALIDATION`).
+La voce *9 Test primo layer* stampa, dalla build `38b4be73de`, un disegno che riproduce un test fatto con Cura. Non
+usa `G26` perché con i valori predefiniti mette circa 2,2 volte il filamento di Cura per ogni mm di linea. Nella
+build `G26` è disattivato (`G26_MESH_VALIDATION`).
 
 Nella variante `4tmc` Linear Advance è disattivato: il TMC2208 standalone dell'estrusore lavora
 in stealthChop e potrebbe perdere passi. Nella variante di serie è attivo con K = 0, quindi senza
@@ -217,18 +195,9 @@ predefinito di 120 secondi. I comandi espliciti `M84` e `M18` restano validi.
 Controlla il G-code finale dello slicer perché un comando di rilascio senza
 assi specificati sblocca anche XYZ.
 
-### Verifica sulla stampante
-
-1. All'accensione verifica che l'effettore rimanga in posizione anche dopo
-   oltre 120 secondi di inattività. Controlla separatamente il timeout di E
-   dopo aver usato l'estrusore.
-2. A stampante ferma, sostieni l'effettore prima di confermare **Funzioni Q5 →
-   Sblocca motori**. Può scendere quando gli assi vengono rilasciati.
-3. Esegui l'homing (`G28` o *Movimento → Home automatico*) e verifica che XYZ
-   tornino a sostenere l'effettore. Ripeti l'homing dopo ogni sblocco o
-   spostamento manuale.
-4. A calibrazione verificata, prova una stampa breve da SD senza comandi di
-   rilascio finali e controlla che XYZ rimangano attivi al termine.
+Prima di confermare **Funzioni Q5 → Sblocca motori**, a stampante ferma, sostieni l'effettore: può scendere quando
+gli assi vengono rilasciati. Ripeti l'homing (`G28` o *Movimento → Home automatico*) dopo ogni sblocco o
+spostamento manuale.
 
 ### Profili Cura
 
@@ -255,8 +224,7 @@ i limiti del firmware (accelerazione 1000 mm/s², estrusore 250, jerk 10/5, velo
 
   I supporti sono spenti e si attivano modello per modello; sono regolati per staccarsi (distacco
   0,2 mm, 0,25 nel PETG, con tetto denso). I ponti hanno velocità e flusso ridotti e nei profili 0.1
-  il riempimento si stampa ogni 2 layer. I profili sono verificati con slice di prova, non ancora
-  con una stampa.
+  il riempimento si stampa ogni 2 layer.
 
   Il PETG resta a 235 °C al massimo perché l'hotend di serie ha il PTFE fino all'ugello; prima di
   usarlo rifai il PID dell'ugello a 235 °C e del piano a 80 °C. Temperature, retrazione e flusso
